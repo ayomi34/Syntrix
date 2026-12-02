@@ -48,10 +48,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
-      <body className="flex min-h-screen flex-col">
+      {/* The bottom padding clears the fixed mobile tab bar on phones only. */}
+      <body className="flex min-h-screen flex-col pb-[68px] lg:pb-0">
         <SiteHeader />
-        {/* Bottom padding clears the mobile tab bar on phones only. */}
-        <main className="flex-1 pb-[68px] lg:pb-0">{children}</main>
+        <main className="flex-1">{children}</main>
         <SiteFooter />
         <MobileTabBar />
       </body>
