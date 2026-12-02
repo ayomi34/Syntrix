@@ -4,25 +4,25 @@
 
 @layer base {
   :root {
-    /* SYNTRIX brand: premium green & white */
-    --background: 248 250 252; /* #F8FAFC */
-    --foreground: 15 23 42;
+    /* SYNTRIX brand: green and white only */
+    --background: 246 253 249; /* #F6FDF9 */
+    --foreground: 6 78 59; /* #064E3B */
     --card: 0 0 0;
-    --card-foreground: 15 23 42;
+    --card-foreground: 6 78 59;
     --popover: 0 0 0;
-    --popover-foreground: 15 23 42;
+    --popover-foreground: 6 78 59;
     --primary: 16 185 129; /* #10B981 */
     --primary-foreground: 255 255 255;
     --secondary: 5 150 105; /* #059669 */
     --secondary-foreground: 255 255 255;
-    --muted: 241 245 249;
-    --muted-foreground: 100 116 139;
+    --muted: 236 253 245; /* #ECFDF5 */
+    --muted-foreground: 47 107 87; /* #2F6B57 */
     --accent: 236 253 245; /* #ECFDF5 */
     --accent-foreground: 6 78 59; /* #064E3B */
-    --destructive: 220 38 38;
+    --destructive: 6 78 59; /* #064E3B */
     --destructive-foreground: 255 255 255;
-    --border: 226 232 240;
-    --input: 226 232 240;
+    --border: 213 243 229; /* #D5F3E5 */
+    --input: 200 238 219;
     --ring: 16 185 129;
     --radius: 0.5rem;
   }
