@@ -1,0 +1,36 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# next.js
+.next/
+out/
+next-env.d.ts
+
+# production
+build/
+
+# env
+.env
+.env.local
+.env.production
+.env*.local
+
+# misc
+.DS_Store
+*.pem
+*.log
+npm-debug.log*
+
+# typescript
+*.tsbuildinfo
+
+# python
+python/__pycache__/
+python/.venv/
+*.pyc
+
+# workspace
+.vscode/
+.idea/

@@ -1,0 +1,105 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* SYNTRIX brand: premium green & white */
+    --background: 248 250 252; /* #F8FAFC */
+    --foreground: 15 23 42;
+    --card: 0 0 0;
+    --card-foreground: 15 23 42;
+    --popover: 0 0 0;
+    --popover-foreground: 15 23 42;
+    --primary: 16 185 129; /* #10B981 */
+    --primary-foreground: 255 255 255;
+    --secondary: 5 150 105; /* #059669 */
+    --secondary-foreground: 255 255 255;
+    --muted: 241 245 249;
+    --muted-foreground: 100 116 139;
+    --accent: 236 253 245; /* #ECFDF5 */
+    --accent-foreground: 6 78 59; /* #064E3B */
+    --destructive: 220 38 38;
+    --destructive-foreground: 255 255 255;
+    --border: 226 232 240;
+    --input: 226 232 240;
+    --ring: 16 185 129;
+    --radius: 0.5rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04";
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-semibold tracking-tight text-slate-900;
+  }
+}
+
+@layer components {
+  /* Lean page section rhythm — generous whitespace, no card overload. */
+  .section {
+    @apply py-12 md:py-16;
+  }
+
+  .page-header {
+    @apply border-b border-slate-200 bg-white;
+  }
+
+  .link-underline {
+    @apply underline decoration-slate-300 underline-offset-4 transition-colors hover:decoration-emerald-500;
+  }
+
+  /* Lightweight markdown rendering for lessons, rules and descriptions. */
+  .md-body {
+    @apply text-[15px] leading-7 text-slate-700;
+  }
+  .md-body h2 {
+    @apply mb-3 mt-8 text-xl font-semibold text-slate-900;
+  }
+  .md-body h3 {
+    @apply mb-2 mt-6 text-lg font-semibold text-slate-900;
+  }
+  .md-body p {
+    @apply mb-4;
+  }
+  .md-body ul {
+    @apply mb-4 list-disc space-y-1 pl-5;
+  }
+  .md-body ol {
+    @apply mb-4 list-decimal space-y-1 pl-5;
+  }
+  .md-body a {
+    @apply text-emerald-700 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-800;
+  }
+  .md-body code {
+    @apply rounded bg-slate-100 px-1.5 py-0.5 text-[13px] text-emerald-800;
+  }
+  .md-body pre {
+    @apply mb-4 overflow-x-auto rounded-lg bg-slate-900 p-4 text-[13px] text-slate-100;
+  }
+  .md-body pre code {
+    @apply bg-transparent p-0 text-slate-100;
+  }
+  .md-body blockquote {
+    @apply mb-4 border-l-4 border-emerald-300 pl-4 text-slate-600;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
