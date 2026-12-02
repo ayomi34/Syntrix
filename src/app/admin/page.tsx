@@ -11,6 +11,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatDateTime, formatNumber } from "@/lib/format";
+import { Container } from "@/components/layout/container";
+import { ConfigNotice } from "@/components/shared/config-notice";
 
 export const metadata: Metadata = { title: "Admin analytics" };
 
@@ -28,7 +30,15 @@ async function count(
 }
 
 export default async function AdminAnalyticsPage() {
-  const supabase = createClient()!;
+  const supabase = createClient();
+
+  if (!supabase) {
+    return (
+      <Container className="py-12">
+        <ConfigNotice service="Supabase database" />
+      </Container>
+    );
+  }
 
   const [
     users,
@@ -84,7 +94,7 @@ export default async function AdminAnalyticsPage() {
           <Link
             key={card.label}
             href={card.href}
-            className="rounded-lg border border-slate-200 bg-white p-4 transition-colors hover:border-emerald-300"
+            className="rounded-xl border border-slate-200 bg-white shadow-card p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
           >
             <div className="text-2xl font-semibold text-slate-900">
               {formatNumber(card.value)}
@@ -100,7 +110,7 @@ export default async function AdminAnalyticsPage() {
           Every privileged action — role changes, moderation decisions, scoring runs
           and verification — is recorded here.
         </p>
-        <div className="mt-4 rounded-lg border border-slate-200 bg-white">
+        <div className="mt-4 rounded-xl border border-slate-200 bg-white shadow-card">
           <Table>
             <TableHeader>
               <TableRow>

@@ -2,16 +2,24 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
+/**
+ * Alerts stay inside the green palette. The former sky/amber variants are
+ * now neutral and green tints, so a warning can never render light blue or
+ * yellow.
+ */
 const alertVariants = cva(
-  "relative w-full rounded-lg border px-4 py-3 text-sm [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-3.5 [&>svg+h-4]:pl-7",
+  "relative w-full rounded-xl border px-4 py-3 text-sm [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-3.5 [&>svg+h-4]:pl-7",
   {
     variants: {
       variant: {
         default: "border-slate-200 bg-white text-slate-700",
-        info: "border-sky-200 bg-sky-50 text-sky-900 [&>svg]:text-sky-600",
-        success: "border-emerald-200 bg-emerald-50 text-emerald-900 [&>svg]:text-emerald-600",
-        warning: "border-amber-200 bg-amber-50 text-amber-900 [&>svg]:text-amber-600",
-        destructive: "border-red-200 bg-red-50 text-red-900 [&>svg]:text-red-600",
+        info: "border-emerald-200 bg-emerald-50 text-emerald-900 [&>svg]:text-emerald-600",
+        success:
+          "border-emerald-200 bg-emerald-50 text-emerald-900 [&>svg]:text-emerald-600",
+        warning:
+          "border-emerald-300 bg-emerald-50 text-emerald-900 [&>svg]:text-emerald-700",
+        destructive:
+          "border-red-200 bg-red-50 text-red-900 [&>svg]:text-red-600",
       },
     },
     defaultVariants: { variant: "default" },
@@ -28,16 +36,17 @@ Alert.displayName = "Alert";
 
 const AlertTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLHeadingElement>>(
   ({ className, ...props }, ref) => (
-    <h5 ref={ref} className={cn("mb-1 font-medium leading-none tracking-tight", className)} {...props} />
+    <h5 ref={ref} className={cn("mb-1 font-semibold leading-tight", className)} {...props} />
   )
 );
 AlertTitle.displayName = "AlertTitle";
 
-const AlertDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("text-sm [&_p]:leading-relaxed", className)} {...props} />
-  )
-);
+const AlertDescription = React.forwardRef<
+  HTMLParagraphElement,
+  React.HTMLAttributes<HTMLParagraphElement>
+>(({ className, ...props }, ref) => (
+  <div ref={ref} className={cn("text-sm [&_p]:leading-relaxed", className)} {...props} />
+));
 AlertDescription.displayName = "AlertDescription";
 
 export { Alert, AlertTitle, AlertDescription };

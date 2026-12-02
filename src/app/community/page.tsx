@@ -5,6 +5,7 @@ import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ConfigNotice } from "@/components/shared/config-notice";
+import { TabNav } from "@/components/shared/tab-nav";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -74,33 +75,18 @@ export default async function CommunityPage({
         ) : (
           <div className="grid gap-8 lg:grid-cols-[1fr_260px]">
             <div>
-              <div className="mb-5 flex flex-wrap items-center gap-2">
-                <Link
-                  href="/community"
-                  className={cn(
-                    "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
-                    !category
-                      ? "border-emerald-500 bg-emerald-50 text-emerald-800"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
-                  )}
-                >
-                  All
-                </Link>
-                {COMMUNITY_CATEGORIES.map((item) => (
-                  <Link
-                    key={item.key}
-                    href={`/community?category=${item.key}`}
-                    className={cn(
-                      "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
-                      category === item.key
-                        ? "border-emerald-500 bg-emerald-50 text-emerald-800"
-                        : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
-                    )}
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
+              <TabNav
+                label="Filter by category"
+                className="mb-5"
+                items={[
+                  { href: "/community", label: "All", active: !category },
+                  ...COMMUNITY_CATEGORIES.map((item) => ({
+                    href: `/community?category=${item.key}`,
+                    label: item.label,
+                    active: category === item.key,
+                  })),
+                ]}
+              />
 
               {posts.length === 0 ? (
                 <EmptyState
@@ -114,9 +100,9 @@ export default async function CommunityPage({
                   }
                 />
               ) : (
-                <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white">
+                <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
                   {posts.map((post) => (
-                    <li key={post.id} className="p-5">
+                    <li key={post.id} className="p-4 transition-colors hover:bg-slate-50 sm:p-5">
                       <div className="flex items-start gap-3">
                         <div className="flex w-10 shrink-0 flex-col items-center rounded-md bg-slate-50 py-2">
                           <span className="text-sm font-semibold text-slate-900">
@@ -170,7 +156,7 @@ export default async function CommunityPage({
             </div>
 
             <aside className="space-y-6">
-              <div className="rounded-lg border border-slate-200 bg-white p-5">
+              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
                 <h2 className="text-sm font-semibold text-slate-900">Sort</h2>
                 <div className="mt-3 flex flex-col gap-1.5">
                   <Link
@@ -198,7 +184,7 @@ export default async function CommunityPage({
                 </div>
               </div>
 
-              <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-5">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5">
                 <h2 className="text-sm font-semibold text-emerald-900">
                   Community guidelines
                 </h2>
@@ -211,7 +197,7 @@ export default async function CommunityPage({
                 </ul>
               </div>
 
-              <div className="rounded-lg border border-slate-200 bg-white p-5">
+              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
                 <h2 className="text-sm font-semibold text-slate-900">Looking for collaborators?</h2>
                 <p className="mt-2 text-xs leading-5 text-slate-600">
                   Use the Collaboration category to find project partners by skill,

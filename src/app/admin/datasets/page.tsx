@@ -69,7 +69,7 @@ export default async function AdminDatasetsPage({
           </p>
         ) : (
           datasets.map((dataset) => (
-            <div key={dataset.id} className="rounded-lg border border-slate-200 bg-white p-5">
+            <div key={dataset.id} className="rounded-xl border border-slate-200 bg-white shadow-card p-5">
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">

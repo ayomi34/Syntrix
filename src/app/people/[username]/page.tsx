@@ -206,7 +206,7 @@ export default async function PublicProfilePage({
                   <Link
                     key={project.id}
                     href={`/projects/${project.slug}`}
-                    className="rounded-lg border border-slate-200 bg-white p-4 hover:border-emerald-300"
+                    className="rounded-xl border border-slate-200 bg-white shadow-card p-4 hover:border-emerald-300"
                   >
                     <div className="text-sm font-semibold text-slate-900">{project.title}</div>
                     <p className="mt-1.5 text-xs leading-5 text-slate-600">{project.summary}</p>

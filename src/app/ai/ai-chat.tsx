@@ -59,7 +59,7 @@ export function AiChat() {
   }
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white">
+    <div className="rounded-xl border border-slate-200 bg-white shadow-card">
       <div className="max-h-[520px] min-h-[320px] space-y-4 overflow-y-auto p-5">
         {messages.length === 0 ? (
           <div>
@@ -73,7 +73,7 @@ export function AiChat() {
                   key={suggestion}
                   type="button"
                   onClick={() => send(suggestion)}
-                  className="block w-full rounded-md border border-slate-200 px-3.5 py-2.5 text-left text-sm text-slate-600 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"
+                  className="block w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-left text-sm text-slate-600 transition-colors hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800"
                 >
                   {suggestion}
                 </button>

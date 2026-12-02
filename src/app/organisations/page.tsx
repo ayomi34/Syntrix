@@ -108,7 +108,7 @@ export default async function OrganisationsPage({
                   <Link
                     key={organisation.id}
                     href={`/organisations/${organisation.slug}`}
-                    className="rounded-lg border border-slate-200 bg-white p-5 transition-colors hover:border-emerald-300"
+                    className="rounded-xl border border-slate-200 bg-white shadow-card p-5 transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100">

@@ -83,7 +83,7 @@ export default async function PeoplePage({
                     <Link
                       key={profile.id}
                       href={`/people/${profile.username}`}
-                      className="rounded-lg border border-slate-200 bg-white p-5 transition-colors hover:border-emerald-300"
+                      className="rounded-xl border border-slate-200 bg-white shadow-card p-5 transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
                     >
                       <div className="flex items-start gap-3">
                         <Avatar className="h-11 w-11">

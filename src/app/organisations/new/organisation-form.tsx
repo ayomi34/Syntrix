@@ -205,7 +205,7 @@ export function OrganisationForm() {
         />
       </div>
 
-      <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-xs leading-5 text-slate-600">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-5 text-slate-600">
         By submitting, you confirm that you are authorised to represent this
         organisation on SYNTRIX and that the information provided is accurate.
         Verification reviews identity and authority only — it does not create a

@@ -85,7 +85,7 @@ export default async function CompetitionLeaderboardPage({
             }
           />
         ) : (
-          <div className="rounded-lg border border-slate-200 bg-white">
+          <div className="rounded-xl border border-slate-200 bg-white shadow-card">
             <Table>
               <TableHeader>
                 <TableRow>

@@ -5,13 +5,13 @@ import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ConfigNotice } from "@/components/shared/config-notice";
+import { TabNav } from "@/components/shared/tab-nav";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionContext } from "@/lib/auth";
 import { CompetitionCard } from "@/components/competitions/competition-card";
 import type { Competition } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Competitions",
@@ -74,22 +74,15 @@ export default async function CompetitionsPage({
           <ConfigNotice service="Supabase database" />
         ) : (
           <>
-            <nav className="mb-6 flex flex-wrap gap-2" aria-label="Filter by status">
-              {STATUS_FILTERS.map((filter) => (
-                <Link
-                  key={filter.key}
-                  href={filter.key ? `/competitions?status=${filter.key}` : "/competitions"}
-                  className={cn(
-                    "rounded-full border px-4 py-1.5 text-sm font-medium transition-colors",
-                    status === filter.key
-                      ? "border-emerald-500 bg-emerald-50 text-emerald-800"
-                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
-                  )}
-                >
-                  {filter.label}
-                </Link>
-              ))}
-            </nav>
+            <TabNav
+              label="Filter by status"
+              className="mb-6"
+              items={STATUS_FILTERS.map((filter) => ({
+                href: filter.key ? `/competitions?status=${filter.key}` : "/competitions",
+                label: filter.label,
+                active: status === filter.key,
+              }))}
+            />
 
             {competitions.length === 0 ? (
               <EmptyState
@@ -110,9 +103,9 @@ export default async function CompetitionsPage({
               </div>
             )}
 
-            <div className="mt-10 rounded-lg border border-slate-200 bg-white p-6">
-              <div className="flex items-start gap-3">
-                <Badge variant="info">For organisations</Badge>
+            <div className="mt-10 overflow-hidden rounded-xl border border-emerald-200 bg-emerald-50 p-6">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+                <Badge variant="solid">For organisations</Badge>
                 <div>
                   <h2 className="text-base font-semibold text-slate-900">
                     Bring your challenge to Nigeria&apos;s data community
@@ -123,7 +116,7 @@ export default async function CompetitionsPage({
                     Organisations must complete verification first — SYNTRIX does not
                     assume any affiliation before that.
                   </p>
-                  <div className="mt-4 flex gap-2">
+                  <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                     <Button asChild size="sm">
                       <Link href="/organisations/new">Verify your organisation</Link>
                     </Button>

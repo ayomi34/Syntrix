@@ -68,11 +68,11 @@ export default async function CompetitionSubmitPage({
       <Container className="py-10">
         <div className="max-w-2xl">
           {!registered ? (
-            <div className="rounded-lg border border-amber-200 bg-amber-50 p-6">
-              <h2 className="text-base font-semibold text-amber-900">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-6">
+              <h2 className="text-base font-semibold text-slate-900">
                 You are not registered for this competition
               </h2>
-              <p className="mt-2 text-sm leading-6 text-amber-800">
+              <p className="mt-2 text-sm leading-6 text-slate-600">
                 Register first — it takes one click — then return here to submit your
                 solution.
               </p>
@@ -81,7 +81,7 @@ export default async function CompetitionSubmitPage({
               </Button>
             </div>
           ) : !accepting ? (
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-6">
+            <div className="rounded-xl border border-slate-200 bg-slate-50 p-6">
               <h2 className="text-base font-semibold text-slate-900">
                 {deadlinePassed ? "The submission deadline has passed" : "Submissions are not open yet"}
               </h2>
