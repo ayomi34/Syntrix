@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ExternalLink } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { AccountHeader } from "@/components/dashboard/account-header";
 import { requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { ProfileForm } from "./profile-form";
@@ -18,26 +21,24 @@ export default async function DashboardProfilePage() {
         .eq("profile_id", session.profile.id)
         .maybeSingle()
     : { data: null };
+
   return (
-    <div>
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">My profile</h1>
-          <p className="mt-1.5 text-sm text-slate-600">
-            This information appears on your public profile and is used for
-            competitions, certificates and community features.
-          </p>
-        </div>
-        <Link
-          href={`/people/${session.profile.username}`}
-          className="text-sm font-medium text-emerald-700 hover:underline"
-        >
-          View public profile
-        </Link>
-      </div>
-      <div className="mt-8">
-        <ProfileForm profile={session.profile} phoneInitial={privateData?.phone ?? ""} />
-      </div>
+    <div className="space-y-6">
+      <AccountHeader
+        eyebrow="Account"
+        title="My profile"
+        description="This information appears on your public profile and is used for competitions, certificates and community features."
+        actions={
+          <Button asChild variant="outline" size="sm">
+            <Link href={`/people/${session.profile.username}`}>
+              <ExternalLink className="h-4 w-4" />
+              View public profile
+            </Link>
+          </Button>
+        }
+      />
+
+      <ProfileForm profile={session.profile} phoneInitial={privateData?.phone ?? ""} />
     </div>
   );
 }

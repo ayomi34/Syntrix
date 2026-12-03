@@ -2,23 +2,39 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
+  Award,
   BookOpen,
   Database,
-  FileUp,
   FolderKanban,
+  Sparkles,
   Trophy,
   Upload,
-  UserPlus,
+  Users,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/misc";
+import { AccountHeader } from "@/components/dashboard/account-header";
+import { AccountPanel } from "@/components/dashboard/account-panel";
+import { AccountStat } from "@/components/dashboard/account-stat";
 import { requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDate, formatNumber, formatRelative } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
 export const dynamic = "force-dynamic";
+
+type ActivityItem = {
+  id: string;
+  kind: "Dataset" | "Submission" | "Project" | "Course";
+  title: string;
+  href: string;
+  date: string;
+  status: string;
+  statusVariant: "default" | "muted" | "warning" | "destructive";
+  score?: number | null;
+};
 
 export default async function DashboardPage() {
   const session = await requireSession();
@@ -32,210 +48,415 @@ export default async function DashboardPage() {
     enrollmentsResult,
     certificatesResult,
     notificationsResult,
+    publishedDatasetsResult,
+    scoredSubmissionsResult,
   ] = supabase
     ? await Promise.all([
-        supabase.from("datasets").select("id, status, title, slug, created_at", { count: "exact" }).eq("uploaded_by", userId).order("created_at", { ascending: false }).limit(3),
-        supabase.from("submissions").select("id, score, status, created_at, competitions(title, slug)", { count: "exact" }).eq("profile_id", userId).order("created_at", { ascending: false }).limit(3),
-        supabase.from("projects").select("id, title, slug, status, created_at", { count: "exact" }).eq("owner_id", userId).order("created_at", { ascending: false }).limit(3),
-        supabase.from("enrollments").select("id, progress_pct, enrolled_at, courses(title, slug)", { count: "exact" }).eq("profile_id", userId).order("enrolled_at", { ascending: false }).limit(3),
-        supabase.from("certificates").select("id, title, code, issued_at", { count: "exact" }).eq("profile_id", userId).order("issued_at", { ascending: false }).limit(3),
-        supabase.from("notifications").select("id, title, body, link, created_at, is_read").eq("profile_id", userId).order("created_at", { ascending: false }).limit(4),
+        supabase
+          .from("datasets")
+          .select("id, status, title, slug, created_at", { count: "exact" })
+          .eq("uploaded_by", userId)
+          .order("created_at", { ascending: false })
+          .limit(5),
+        supabase
+          .from("submissions")
+          .select(
+            "id, score, status, created_at, competitions(title, slug)",
+            { count: "exact" }
+          )
+          .eq("profile_id", userId)
+          .order("created_at", { ascending: false })
+          .limit(5),
+        supabase
+          .from("projects")
+          .select("id, title, slug, status, created_at", { count: "exact" })
+          .eq("owner_id", userId)
+          .order("created_at", { ascending: false })
+          .limit(5),
+        supabase
+          .from("enrollments")
+          .select(
+            "id, progress_pct, enrolled_at, courses(title, slug)",
+            { count: "exact" }
+          )
+          .eq("profile_id", userId)
+          .order("enrolled_at", { ascending: false })
+          .limit(4),
+        supabase
+          .from("certificates")
+          .select("id, title, code, issued_at", { count: "exact" })
+          .eq("profile_id", userId)
+          .order("issued_at", { ascending: false })
+          .limit(5),
+        supabase
+          .from("notifications")
+          .select("id, title, body, link, created_at, is_read")
+          .eq("profile_id", userId)
+          .order("created_at", { ascending: false })
+          .limit(4),
+        supabase
+          .from("datasets")
+          .select("id", { count: "exact", head: true })
+          .eq("uploaded_by", userId)
+          .eq("status", "approved"),
+        supabase
+          .from("submissions")
+          .select("id", { count: "exact", head: true })
+          .eq("profile_id", userId)
+          .eq("status", "scored"),
       ])
     : [];
 
+  const datasets = datasetsResult?.data ?? [];
+  const submissions = (submissionsResult?.data ?? []) as unknown as {
+    id: string;
+    score: number | null;
+    status: string;
+    created_at: string;
+    competitions: { title: string; slug: string } | null;
+  }[];
+  const projects = projectsResult?.data ?? [];
+  const enrollments = (enrollmentsResult?.data ?? []) as unknown as {
+    id: string;
+    progress_pct: number;
+    enrolled_at: string;
+    courses: { title: string; slug: string } | null;
+  }[];
+  const certificates = certificatesResult?.data ?? [];
+  const notifications = notificationsResult?.data ?? [];
+
+  const activity: ActivityItem[] = [
+    ...submissions.map((sub) => ({
+      id: `sub-${sub.id}`,
+      kind: "Submission" as const,
+      title: sub.competitions?.title ?? "Competition submission",
+      href: sub.competitions ? `/competitions/${sub.competitions.slug}` : "/dashboard/competitions",
+      date: sub.created_at,
+      status: sub.status,
+      statusVariant:
+        sub.status === "scored"
+          ? ("default" as const)
+          : sub.status === "failed"
+            ? ("destructive" as const)
+            : ("muted" as const),
+      score: sub.score,
+    })),
+    ...datasets.map((dataset) => ({
+      id: `ds-${dataset.id}`,
+      kind: "Dataset" as const,
+      title: dataset.title,
+      href: `/datasets/${dataset.slug}`,
+      date: dataset.created_at,
+      status: dataset.status,
+      statusVariant:
+        dataset.status === "approved"
+          ? ("default" as const)
+          : dataset.status === "rejected"
+            ? ("destructive" as const)
+            : ("warning" as const),
+    })),
+    ...projects.map((project) => ({
+      id: `pr-${project.id}`,
+      kind: "Project" as const,
+      title: project.title,
+      href: `/projects/${project.slug}`,
+      date: project.created_at,
+      status: project.status,
+      statusVariant:
+        project.status === "published"
+          ? ("default" as const)
+          : ("muted" as const),
+    })),
+  ]
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 8);
+
+  const publishedDatasets = publishedDatasetsResult?.count ?? 0;
+  const scoredSubmissions = scoredSubmissionsResult?.count ?? 0;
+
   const stats = [
-    { label: "Datasets", count: datasetsResult?.count ?? 0, href: "/dashboard/datasets", icon: Database },
-    { label: "Submissions", count: submissionsResult?.count ?? 0, href: "/dashboard/competitions", icon: Trophy },
-    { label: "Projects", count: projectsResult?.count ?? 0, href: "/dashboard/projects", icon: FolderKanban },
-    { label: "Certificates", count: certificatesResult?.count ?? 0, href: "/dashboard/learning", icon: BookOpen },
+    {
+      label: "Datasets",
+      value: datasetsResult?.count ?? 0,
+      hint: `${publishedDatasets} published`,
+      icon: Database,
+      href: "/dashboard/datasets",
+    },
+    {
+      label: "Submissions",
+      value: submissionsResult?.count ?? 0,
+      hint: `${scoredSubmissions} scored`,
+      icon: Trophy,
+      href: "/dashboard/competitions",
+    },
+    {
+      label: "Projects",
+      value: projectsResult?.count ?? 0,
+      hint: "Portfolio work",
+      icon: FolderKanban,
+      href: "/dashboard/projects",
+    },
+    {
+      label: "Certificates",
+      value: certificatesResult?.count ?? 0,
+      hint: "Verified completion",
+      icon: Award,
+      href: "/dashboard/learning",
+    },
   ];
 
-  return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Welcome back, {session.profile.full_name || session.profile.username}
-        </h1>
-        <p className="mt-1.5 text-sm text-slate-600">
-          {session.profile.professional_title
-            ? `${session.profile.professional_title} · `
-            : ""}
-          {session.profile.country}
-          {session.profile.state ? `, ${session.profile.state}` : ""} ·{" "}
-          <span className="font-medium text-emerald-700">
-            {formatNumber(session.profile.points)} points
-          </span>
-        </p>
-      </div>
+  const firstName = (session.profile.full_name || session.profile.username).split(
+    " "
+  )[0];
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+  return (
+    <div className="space-y-6">
+      <AccountHeader
+        eyebrow="Account overview"
+        title={`Welcome back, ${firstName}`}
+        description={
+          session.profile.professional_title
+            ? `${session.profile.professional_title} · ${session.profile.country}${
+                session.profile.state ? `, ${session.profile.state}` : ""
+              }`
+            : `Your work on SYNTRIX — datasets, submissions, projects and courses in one place.`
+        }
+        actions={
+          <>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/dashboard/profile">
+                <Sparkles className="h-4 w-4" />
+                Edit profile
+              </Link>
+            </Button>
+            <Button asChild size="sm">
+              <Link href={`/people/${session.profile.username}`}>
+                Public profile
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
+          </>
+        }
+      />
+
+      {/* Stat tiles */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {stats.map((stat) => (
-          <Link
+          <AccountStat
             key={stat.label}
+            label={stat.label}
+            value={formatNumber(stat.value)}
+            hint={stat.hint}
+            icon={stat.icon}
             href={stat.href}
-            className="rounded-xl border border-slate-200 bg-white shadow-card p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
-          >
-            <stat.icon className="h-5 w-5 text-emerald-600" />
-            <div className="mt-2 text-2xl font-semibold text-slate-900">
-              {stat.count}
-            </div>
-            <div className="text-xs text-slate-500">{stat.label}</div>
-          </Link>
+          />
         ))}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section>
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">Recent activity</h2>
-          </div>
-          <div className="mt-3 space-y-2">
-            {(submissionsResult?.data ?? []).map((sub) => (
-              <div
-                key={sub.id}
-                className="flex items-center justify-between rounded-md border border-slate-200 bg-white px-4 py-3"
-              >
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-medium text-slate-900">
-                    {(sub.competitions as unknown as { title: string } | null)?.title ??
-                      "Competition submission"}
-                  </div>
-                  <div className="text-xs text-slate-500">
-                    {formatDate(sub.created_at)}
-                  </div>
-                </div>
-                <Badge variant={sub.status === "scored" ? "default" : "muted"}>
-                  {sub.status === "scored" && sub.score !== null
-                    ? `Score ${Number(sub.score).toLocaleString("en-NG", { maximumFractionDigits: 4 })}`
-                    : sub.status}
-                </Badge>
-              </div>
-            ))}
-            {(datasetsResult?.data ?? []).map((dataset) => (
-              <div
-                key={dataset.id}
-                className="flex items-center justify-between rounded-md border border-slate-200 bg-white px-4 py-3"
-              >
-                <div className="min-w-0">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        {/* Continue learning */}
+        <AccountPanel
+          title="Continue learning"
+          description="Pick up where you left off."
+          icon={<BookOpen className="h-4 w-4 text-emerald-600" />}
+          action={{ href: "/dashboard/learning", label: "All learning" }}
+          bodyClassName="p-2 sm:p-3"
+        >
+          {enrollments.length === 0 ? (
+            <div className="px-3 py-8 text-center">
+              <p className="text-sm text-slate-500">
+                You are not enrolled in a course yet.
+              </p>
+              <Button asChild size="sm" className="mt-4">
+                <Link href="/learning">Browse courses</Link>
+              </Button>
+            </div>
+          ) : (
+            <ul className="space-y-1">
+              {enrollments.map((enrollment) => (
+                <li key={enrollment.id}>
                   <Link
-                    href={`/datasets/${dataset.slug}`}
-                    className="truncate text-sm font-medium text-slate-900 hover:text-emerald-700"
+                    href={`/learning/${enrollment.courses?.slug ?? ""}`}
+                    className="group block rounded-lg px-3 py-3 transition-colors hover:bg-slate-50"
                   >
-                    {dataset.title}
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="truncate text-sm font-medium text-slate-900 group-hover:text-emerald-700">
+                        {enrollment.courses?.title ?? "Course"}
+                      </span>
+                      <span className="shrink-0 text-xs font-semibold text-emerald-700">
+                        {enrollment.progress_pct}%
+                      </span>
+                    </div>
+                    <Progress value={enrollment.progress_pct} className="mt-2" />
+                    <p className="mt-1.5 text-xs text-slate-500">
+                      Enrolled {formatDate(enrollment.enrolled_at)}
+                    </p>
                   </Link>
-                  <div className="text-xs text-slate-500">{formatDate(dataset.created_at)}</div>
-                </div>
-                <Badge variant={dataset.status === "approved" ? "default" : "warning"}>
-                  {dataset.status}
-                </Badge>
-              </div>
-            ))}
-            {(submissionsResult?.data ?? []).length === 0 &&
-            (datasetsResult?.data ?? []).length === 0 ? (
-              <p className="rounded-md border border-dashed border-slate-300 bg-white px-4 py-6 text-center text-sm text-slate-500">
-                No activity yet. Your submissions and uploads will appear here.
-              </p>
-            ) : null}
-          </div>
-        </section>
+                </li>
+              ))}
+            </ul>
+          )}
+        </AccountPanel>
 
-        <section>
-          <h2 className="text-base font-semibold text-slate-900">Notifications</h2>
-          <div className="mt-3 space-y-2">
-            {(notificationsResult?.data ?? []).map((notification) => (
-              <div
-                key={notification.id}
-                className={`rounded-md border px-4 py-3 ${
-                  notification.is_read
-                    ? "border-slate-200 bg-white"
-                    : "border-emerald-200 bg-emerald-50"
-                }`}
-              >
-                <div className="text-sm font-medium text-slate-900">
-                  {notification.link ? (
-                    <Link href={notification.link} className="hover:text-emerald-700">
-                      {notification.title}
-                    </Link>
-                  ) : (
-                    notification.title
-                  )}
-                </div>
-                <div className="mt-1 text-xs text-slate-600">{notification.body}</div>
-              </div>
-            ))}
-            {(notificationsResult?.data ?? []).length === 0 ? (
-              <p className="rounded-md border border-dashed border-slate-300 bg-white px-4 py-6 text-center text-sm text-slate-500">
-                No notifications yet.
-              </p>
-            ) : null}
-            <Link
-              href="/notifications"
-              className="inline-flex items-center gap-1 text-xs font-medium text-emerald-700 hover:underline"
-            >
-              All notifications <ArrowRight className="h-3 w-3" />
-            </Link>
-          </div>
-        </section>
+        {/* Notifications */}
+        <AccountPanel
+          title="Notifications"
+          icon={<Sparkles className="h-4 w-4 text-emerald-600" />}
+          action={{ href: "/notifications", label: "All" }}
+          bodyClassName="p-2 sm:p-3"
+        >
+          {notifications.length === 0 ? (
+            <p className="px-3 py-8 text-center text-sm text-slate-500">
+              No notifications yet.
+            </p>
+          ) : (
+            <ul className="space-y-1">
+              {notifications.map((notification) => (
+                <li key={notification.id}>
+                  <Link
+                    href={notification.link ?? "/notifications"}
+                    className={`block rounded-lg px-3 py-2.5 transition-colors ${
+                      notification.is_read
+                        ? "hover:bg-slate-50"
+                        : "bg-emerald-50 hover:bg-emerald-100"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-sm font-medium text-slate-900">
+                        {notification.title}
+                      </span>
+                      {!notification.is_read ? (
+                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+                      ) : null}
+                    </div>
+                    <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-slate-600">
+                      {notification.body}
+                    </p>
+                    <p className="mt-1 text-[11px] text-slate-400">
+                      {formatRelative(notification.created_at)}
+                    </p>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </AccountPanel>
       </div>
 
-      <section>
-        <h2 className="text-base font-semibold text-slate-900">Quick actions</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
-          <Button asChild variant="outline" className="justify-start">
-            <Link href="/datasets/new">
-              <Upload className="h-4 w-4" />
-              Upload a dataset
-            </Link>
-          </Button>
-          <Button asChild variant="outline" className="justify-start">
-            <Link href="/competitions">
-              <FileUp className="h-4 w-4" />
-              Find a competition
-            </Link>
-          </Button>
-          <Button asChild variant="outline" className="justify-start">
-            <Link href="/people">
-              <UserPlus className="h-4 w-4" />
-              Follow professionals
-            </Link>
-          </Button>
-        </div>
-      </section>
-
-      <section>
-        <h2 className="text-base font-semibold text-slate-900">Learning in progress</h2>
-        <div className="mt-3 space-y-2">
-          {(enrollmentsResult?.data ?? []).map((enrollment) => {
-            const course = enrollment.courses as unknown as { title: string; slug: string } | null;
-            return (
-              <Link
-                key={enrollment.id}
-                href={`/learning/${course?.slug ?? ""}`}
-                className="flex items-center justify-between rounded-md border border-slate-200 bg-white px-4 py-3 hover:border-emerald-300"
-              >
-                <div>
-                  <div className="text-sm font-medium text-slate-900">
-                    {course?.title ?? "Course"}
-                  </div>
-                  <div className="text-xs text-slate-500">
-                    {enrollment.progress_pct}% complete
-                  </div>
-                </div>
-                <ArrowRight className="h-4 w-4 text-slate-400" />
-              </Link>
-            );
-          })}
-          {(enrollmentsResult?.data ?? []).length === 0 ? (
-            <p className="rounded-md border border-dashed border-slate-300 bg-white px-4 py-6 text-center text-sm text-slate-500">
-              Not enrolled in any course yet.{" "}
-              <Link href="/learning" className="font-medium text-emerald-700 hover:underline">
-                Browse the learning centre
-              </Link>
-              .
+      {/* Recent activity */}
+      <AccountPanel
+        title="Recent activity"
+        description="Everything you have submitted, uploaded or published."
+        icon={<Sparkles className="h-4 w-4 text-emerald-600" />}
+        bodyClassName="p-2 sm:p-3"
+      >
+        {activity.length === 0 ? (
+          <div className="px-3 py-10 text-center">
+            <p className="text-sm text-slate-500">
+              Nothing here yet. Your submissions, uploads and projects will appear
+              as soon as you start.
             </p>
-          ) : null}
-        </div>
-      </section>
+            <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row">
+              <Button asChild size="sm">
+                <Link href="/datasets/new">
+                  <Upload className="h-4 w-4" />
+                  Upload a dataset
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="sm">
+                <Link href="/competitions">
+                  <Trophy className="h-4 w-4" />
+                  Find a competition
+                </Link>
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <ul className="divide-y divide-slate-100">
+            {activity.map((item) => (
+              <li key={item.id}>
+                <Link
+                  href={item.href}
+                  className="flex items-center justify-between gap-3 rounded-lg px-3 py-3 transition-colors hover:bg-slate-50"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <Badge variant="outline" className="shrink-0">
+                      {item.kind}
+                    </Badge>
+                    <span className="min-w-0">
+                      <span className="block truncate text-sm font-medium text-slate-900">
+                        {item.title}
+                      </span>
+                      <span className="block text-xs text-slate-500">
+                        {formatRelative(item.date)}
+                      </span>
+                    </span>
+                  </div>
+                  <span className="shrink-0">
+                    {item.score !== undefined && item.score !== null ? (
+                      <span className="text-sm font-semibold text-emerald-700">
+                        {Number(item.score).toLocaleString("en-NG", {
+                          maximumFractionDigits: 4,
+                        })}
+                      </span>
+                    ) : (
+                      <Badge variant={item.statusVariant}>{item.status}</Badge>
+                    )}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </AccountPanel>
+
+      {/* Quick actions */}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          {
+            href: "/datasets/new",
+            icon: Upload,
+            title: "Upload a dataset",
+            text: "Share data you have the right to distribute.",
+          },
+          {
+            href: "/competitions",
+            icon: Trophy,
+            title: "Find a competition",
+            text: "Solve a real Nigerian problem.",
+          },
+          {
+            href: "/projects/new",
+            icon: FolderKanban,
+            title: "Publish a project",
+            text: "Build a portfolio recruiters can read.",
+          },
+          {
+            href: "/people",
+            icon: Users,
+            title: "Find collaborators",
+            text: "Follow analysts, researchers and builders.",
+          },
+        ].map((action) => (
+          <Link
+            key={action.href}
+            href={action.href}
+            className="group flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-card transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50">
+              <action.icon className="h-4 w-4 text-emerald-600" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm font-semibold text-slate-900 group-hover:text-emerald-700">
+                {action.title}
+              </span>
+              <span className="mt-0.5 block text-xs leading-5 text-slate-500">
+                {action.text}
+              </span>
+            </span>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }

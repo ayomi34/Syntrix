@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Bell } from "lucide-react";
-import { Container } from "@/components/layout/container";
-import { PageHeader } from "@/components/shared/page-header";
+import { AccountHeader } from "@/components/dashboard/account-header";
+import { AccountPanel } from "@/components/dashboard/account-panel";
+import { AccountShell } from "@/components/dashboard/account-shell";
 import { EmptyState } from "@/components/shared/empty-state";
 import { requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -27,17 +28,19 @@ export default async function NotificationsPage() {
   const unread = rows.filter((n) => !n.is_read).length;
 
   return (
-    <>
-      <PageHeader
-        title="Notifications"
-        description={
-          unread > 0
-            ? `You have ${unread} unread notification${unread === 1 ? "" : "s"}.`
-            : "Updates about your submissions, datasets, competitions and account."
-        }
-        actions={unread > 0 ? <MarkAllReadButton /> : undefined}
-      />
-      <Container className="py-8">
+    <AccountShell session={session}>
+      <div className="space-y-6">
+        <AccountHeader
+          eyebrow="Community"
+          title="Notifications"
+          description={
+            unread > 0
+              ? `You have ${unread} unread notification${unread === 1 ? "" : "s"} — moderation decisions, competition results, role changes and platform announcements.`
+              : "Updates about your submissions, datasets, competitions and account."
+          }
+          actions={unread > 0 ? <MarkAllReadButton /> : undefined}
+        />
+
         {rows.length === 0 ? (
           <EmptyState
             icon={Bell}
@@ -45,38 +48,46 @@ export default async function NotificationsPage() {
             description="You will be notified about moderation decisions, competition results, role changes and platform announcements."
           />
         ) : (
-          <ul className="space-y-2">
-            {rows.map((notification) => (
-              <li
-                key={notification.id}
-                className={`rounded-lg border px-4 py-3.5 ${
-                  notification.is_read
-                    ? "border-slate-200 bg-white"
-                    : "border-emerald-200 bg-emerald-50"
-                }`}
-              >
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <div className="text-sm font-semibold text-slate-900">
-                      {notification.link ? (
-                        <Link href={notification.link} className="hover:text-emerald-700">
+          <AccountPanel
+            title="All notifications"
+            description={`${rows.length} notification${rows.length === 1 ? "" : "s"} on your account.`}
+            icon={<Bell className="h-4 w-4 text-emerald-600" />}
+            bodyClassName="p-2 sm:p-3"
+          >
+            <ul className="space-y-1">
+              {rows.map((notification) => (
+                <li key={notification.id}>
+                  <Link
+                    href={notification.link ?? "/notifications"}
+                    className={`flex items-start justify-between gap-4 rounded-lg px-3 py-3 transition-colors ${
+                      notification.is_read
+                        ? "hover:bg-slate-50"
+                        : "bg-emerald-50 hover:bg-emerald-100"
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        {!notification.is_read ? (
+                          <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+                        ) : null}
+                        <span className="text-sm font-semibold text-slate-900">
                           {notification.title}
-                        </Link>
-                      ) : (
-                        notification.title
-                      )}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-sm leading-6 text-slate-600">
+                        {notification.body}
+                      </p>
                     </div>
-                    <p className="mt-1 text-sm text-slate-600">{notification.body}</p>
-                  </div>
-                  <span className="shrink-0 text-xs text-slate-400">
-                    {formatRelative(notification.created_at)}
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
+                    <span className="shrink-0 whitespace-nowrap text-xs text-slate-400">
+                      {formatRelative(notification.created_at)}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </AccountPanel>
         )}
-      </Container>
-    </>
+      </div>
+    </AccountShell>
   );
 }
