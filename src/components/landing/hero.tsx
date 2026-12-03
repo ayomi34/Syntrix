@@ -5,10 +5,11 @@ import Link from "next/link";
 import { ArrowRight, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type HeroLiveItem = {
+export type HeroActivityItem = {
   id: string;
   title: string;
-  slug: string;
+  href: string;
+  tag: string;
   meta: string;
   time: string;
 };
@@ -46,9 +47,9 @@ const AUDIENCES = [
 
 /**
  * Kaggle-style hero: an audience switcher, one sharp headline, a large
- * search field and a horizontally scrolling rail of live competitions.
+ * search field and a horizontally scrolling rail of platform activity.
  */
-export function Hero({ live }: { live: HeroLiveItem[] }) {
+export function Hero({ activity }: { activity: HeroActivityItem[] }) {
   const [active, setActive] = React.useState(0);
   const audience = AUDIENCES[active];
 
@@ -157,29 +158,34 @@ export function Hero({ live }: { live: HeroLiveItem[] }) {
           </div>
         </div>
 
-        {/* Live rail — mirrors the Kaggle hero's scrolling activity row. */}
-        {live.length > 0 ? (
+        {/* Activity rail — mirrors the Kaggle hero's scrolling activity row. */}
+        {activity.length > 0 ? (
           <div className="mt-12 lg:mt-16">
             <div className="mb-3 flex items-center justify-between gap-4">
               <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-emerald-700">
-                Live now
+                Happening on SYNTRIX
               </h2>
               <Link
-                href="/competitions"
+                href="/datasets"
                 className="text-sm font-medium text-emerald-700 hover:text-emerald-800"
               >
-                All competitions →
+                Browse the repository →
               </Link>
             </div>
             <ul className="no-scrollbar -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-              {live.map((item) => (
-                <li key={item.id} className="w-[260px] shrink-0 snap-start sm:w-[300px]">
+              {activity.map((item) => (
+                <li key={`${item.tag}-${item.id}`} className="w-[260px] shrink-0 snap-start sm:w-[300px]">
                   <Link
-                    href={`/competitions/${item.slug}`}
+                    href={item.href}
                     className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
                   >
-                    <span className="text-xs font-medium text-emerald-700">{item.time}</span>
-                    <span className="mt-1.5 text-sm font-semibold leading-snug text-slate-900">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700">
+                        {item.tag}
+                      </span>
+                      <span className="text-[11px] text-slate-400">{item.time}</span>
+                    </div>
+                    <span className="mt-2 text-sm font-semibold leading-snug text-slate-900">
                       {item.title}
                     </span>
                     <span className="mt-auto pt-3 text-xs text-slate-500">{item.meta}</span>
