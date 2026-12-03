@@ -1,8 +1,10 @@
 import { z } from "zod";
 import {
+  ALLOWED_COURSE_MATERIAL_EXTENSIONS,
   ALLOWED_DATASET_EXTENSIONS,
   ALLOWED_SUBMISSION_EXTENSIONS,
   DATASET_CATEGORIES,
+  MAX_COURSE_MATERIAL_BYTES,
   MAX_UPLOAD_BYTES,
 } from "@/lib/constants";
 
@@ -157,4 +159,171 @@ export function validateSubmissionFile(file: File): string | null {
   }
   if (file.size === 0) return "The submission file is empty.";
   return null;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                  LMS                                       */
+/* -------------------------------------------------------------------------- */
+
+const slugSchema = z
+  .string()
+  .min(3, "Slug must be at least 3 characters")
+  .max(80)
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, numbers and hyphens");
+
+const optionalUrl = z
+  .string()
+  .trim()
+  .refine((v) => v === "" || /^https?:\/\/\S+$/i.test(v), "Enter a valid http(s) link")
+  .optional()
+  .or(z.literal(""));
+
+const optionalText = (max: number) => z.string().max(max).optional().or(z.literal(""));
+
+export const courseSchema = z.object({
+  title: z.string().min(8, "Give the course a clear title").max(180),
+  slug: slugSchema,
+  description: z.string().min(60, "Describe the course in at least 60 characters").max(6000),
+  category: z.string().min(2, "Choose a category").max(60),
+  level: z.enum(["beginner", "intermediate", "advanced"]),
+  durationHours: z.coerce.number().min(0).max(500),
+  estimatedMinutes: z.coerce.number().int().min(0).max(60000),
+  thumbnailUrl: optionalUrl,
+  learningObjectives: z.array(z.string().min(4).max(240)).max(20).optional(),
+  tags: z.array(z.string().min(1).max(40)).max(12).optional(),
+  visibility: z.enum(["public", "unlisted", "private"]),
+  isPublished: z.boolean(),
+  instructorId: z.string().uuid().optional().or(z.literal("")),
+});
+
+export const moduleSchema = z.object({
+  title: z.string().min(4, "Name the module").max(180),
+  summary: optionalText(600),
+  position: z.coerce.number().int().min(0).max(999).optional(),
+});
+
+export const lessonSchema = z
+  .object({
+    title: z.string().min(4, "Name the lesson").max(180),
+    description: optionalText(600),
+    lessonType: z.enum(["text", "video", "embed", "pdf", "dataset", "exercise", "quiz", "external"]),
+    contentMd: optionalText(40000),
+    videoUrl: optionalUrl,
+    externalUrl: optionalUrl,
+    durationMinutes: z.coerce.number().int().min(0).max(6000),
+    position: z.coerce.number().int().min(0).max(999).optional(),
+    isFreePreview: z.boolean().optional(),
+  })
+  .refine((v) => v.lessonType !== "text" || (v.contentMd ?? "").trim().length >= 20, {
+    message: "Text lessons need at least 20 characters of content",
+    path: ["contentMd"],
+  })
+  .refine((v) => v.lessonType !== "video" || /\S/.test(v.videoUrl ?? ""), {
+    message: "Add a video link",
+    path: ["videoUrl"],
+  })
+  .refine((v) => !["embed", "external"].includes(v.lessonType) || /\S/.test(v.externalUrl ?? ""), {
+    message: "Add the resource link",
+    path: ["externalUrl"],
+  });
+
+export const reviewSchema = z.object({
+  rating: z.coerce.number().int().min(1, "Choose a star rating").max(5),
+  title: z.string().max(120).optional().or(z.literal("")),
+  body: z
+    .string()
+    .max(4000)
+    .refine((value) => value.trim() === "" || value.trim().length >= 10, {
+      message: "If you write a review, use at least 10 characters.",
+    })
+    .optional()
+    .or(z.literal("")),
+});
+
+export const quizSchema = z.object({
+  title: z.string().min(4, "Name the assessment").max(180),
+  instructions: optionalText(4000),
+  passPct: z.coerce.number().int().min(1).max(100),
+  maxAttempts: z.coerce.number().int().min(1).max(20),
+  timeLimitMinutes: z.coerce.number().int().min(0).max(600).optional().nullable(),
+  isPublished: z.boolean(),
+});
+
+export const questionSchema = z
+  .object({
+    prompt: z.string().min(6, "Write the question").max(2000),
+    questionType: z.enum(["single_choice", "multiple_choice", "true_false", "short_answer"]),
+    options: z.array(z.string().max(400)).max(8).optional(),
+    correctIndex: z.coerce.number().int().min(-1).max(7).optional(),
+    correctIndices: z.array(z.coerce.number().int().min(0).max(7)).max(8).optional(),
+    expectedAnswer: optionalText(400),
+    explanation: optionalText(2000),
+    points: z.coerce.number().int().min(1).max(100),
+  })
+  .superRefine((v, ctx) => {
+    if (v.questionType === "single_choice") {
+      const opts = (v.options ?? []).filter((o) => o.trim().length > 0);
+      if (opts.length < 2) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["options"], message: "Add at least two options" });
+      }
+      if (v.correctIndex === undefined || v.correctIndex < 0 || v.correctIndex >= opts.length) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["correctIndex"], message: "Pick the correct option" });
+      }
+    }
+    if (v.questionType === "true_false") {
+      if (v.correctIndex !== 0 && v.correctIndex !== 1) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["correctIndex"], message: "Choose true or false" });
+      }
+    }
+    if (v.questionType === "multiple_choice") {
+      const opts = (v.options ?? []).filter((o) => o.trim().length > 0);
+      if (opts.length < 2) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["options"], message: "Add at least two options" });
+      }
+      const idx = v.correctIndices ?? [];
+      if (idx.length < 1) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["correctIndices"], message: "Select the correct options" });
+      }
+      if (idx.some((i) => i >= opts.length)) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["correctIndices"], message: "Answer points outside the options" });
+      }
+    }
+    if (v.questionType === "short_answer" && (v.expectedAnswer ?? "").trim().length < 1) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ["expectedAnswer"], message: "Add the expected answer" });
+    }
+  });
+
+export const codingExerciseSchema = z.object({
+  title: z.string().min(4, "Name the exercise").max(180),
+  promptMd: z.string().min(20, "Describe the task").max(8000),
+  starterCode: z.string().max(20000).optional().or(z.literal("")),
+  solutionCode: optionalText(20000),
+  difficulty: z.enum(["beginner", "intermediate", "advanced"]),
+  points: z.coerce.number().int().min(1).max(100),
+  isPublished: z.boolean(),
+});
+
+/** Validate a course material upload before touching storage. */
+export function validateCourseMaterialFile(file: File): string | null {
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  if (!ALLOWED_COURSE_MATERIAL_EXTENSIONS.includes(ext)) {
+    return `Unsupported file type ".${ext}". Allowed: ${ALLOWED_COURSE_MATERIAL_EXTENSIONS.join(", ")}.`;
+  }
+  if (file.size > MAX_COURSE_MATERIAL_BYTES) {
+    return "File exceeds the 100 MB course material limit.";
+  }
+  if (file.size === 0) return "The file is empty.";
+  return null;
+}
+
+/** Turn free text into a URL-safe slug. */
+export function slugify(input: string): string {
+  return input
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .slice(0, 80);
 }

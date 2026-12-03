@@ -14,6 +14,7 @@ export const dynamic = "force-dynamic";
 
 const ROLE_LABELS: Record<string, string> = {
   user: "Member",
+  instructor: "Instructor",
   competition_organiser: "Competition organiser",
   dataset_moderator: "Dataset moderator",
   community_moderator: "Community moderator",

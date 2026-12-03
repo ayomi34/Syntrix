@@ -298,6 +298,49 @@ export const LEARNING_LEVELS = [
   { key: "advanced", label: "Advanced" },
 ] as const;
 
+/** Lesson delivery formats supported by the LMS. */
+export const LESSON_TYPES = [
+  { key: "text", label: "Text lesson", hint: "Markdown article written in the editor" },
+  { key: "video", label: "Video lesson", hint: "YouTube, Vimeo or an MP4 file link" },
+  { key: "embed", label: "Embedded resource", hint: "External embed URL (slides, notebooks, demos)" },
+  { key: "pdf", label: "PDF document", hint: "Upload a PDF to course storage" },
+  { key: "dataset", label: "Dataset", hint: "Upload a dataset to course storage" },
+  { key: "exercise", label: "Coding exercise", hint: "Python practice run in the sandbox" },
+  { key: "quiz", label: "Interactive quiz", hint: "Inline knowledge check" },
+  { key: "external", label: "External resource", hint: "Link learners to an outside course or article" },
+] as const;
+
+export const COURSE_VISIBILITIES = [
+  { key: "public", label: "Public", hint: "Listed in the catalogue and open for enrolment" },
+  { key: "unlisted", label: "Unlisted", hint: "Reachable by direct link, not listed" },
+  { key: "private", label: "Private", hint: "Instructor and administrators only" },
+] as const;
+
+export const QUESTION_TYPES = [
+  { key: "single_choice", label: "Multiple choice (one answer)" },
+  { key: "multiple_choice", label: "Multiple select (many answers)" },
+  { key: "true_false", label: "True or false" },
+  { key: "short_answer", label: "Short answer (exact text match)" },
+] as const;
+
+/** Uploads allowed under `course-materials/<course-id>/`. */
+export const MAX_COURSE_MATERIAL_BYTES = 100 * 1024 * 1024;
+export const ALLOWED_COURSE_MATERIAL_EXTENSIONS = [
+  "pdf",
+  "csv",
+  "json",
+  "zip",
+  "mp4",
+  "webm",
+  "png",
+  "jpg",
+  "jpeg",
+  "webp",
+  "xlsx",
+  "docx",
+  "txt",
+];
+
 export const LEARNING_CATEGORIES = [
   "Programming",
   "Databases",
@@ -342,6 +385,7 @@ export const INTEREST_SUGGESTIONS = [
 /** Roles with distinct platform permissions. */
 export const USER_ROLES = [
   { key: "user", label: "Member" },
+  { key: "instructor", label: "Instructor" },
   { key: "competition_organiser", label: "Competition Organiser" },
   { key: "dataset_moderator", label: "Dataset Moderator" },
   { key: "community_moderator", label: "Community Moderator" },

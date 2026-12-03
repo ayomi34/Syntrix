@@ -10,6 +10,7 @@ import {
   FolderOpen,
   LayoutDashboard,
   Settings,
+  Presentation,
   Shield,
   Trophy,
   User,
@@ -62,13 +63,27 @@ export function DashboardNav({
 }) {
   const pathname = usePathname();
   const isAdmin = role === "admin" || role === "super_admin";
+  const canTeach = role === "instructor" || isAdmin;
+  const groups = canTeach
+    ? GROUPS.map((group) =>
+        group.title === "Your work"
+          ? {
+              ...group,
+              items: [
+                ...group.items,
+                { href: "/instructor", label: "Instructor studio", icon: Presentation },
+              ],
+            }
+          : group
+      )
+    : GROUPS;
 
   const isActive = (item: NavItem) =>
     item.exact ? pathname === item.href : pathname.startsWith(item.href);
 
   return (
     <nav aria-label="Account" className="hidden lg:block">
-      {GROUPS.map((group) => (
+      {groups.map((group) => (
         <div key={group.title} className="mb-5 last:mb-0">
           <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
             {group.title}

@@ -7,6 +7,7 @@ import {
   Building2,
   Database,
   Flag,
+  GraduationCap,
   Megaphone,
   Trophy,
   Users,
@@ -19,6 +20,7 @@ const ITEMS = [
   { href: "/admin/organisations", label: "Organisations", icon: Building2 },
   { href: "/admin/datasets", label: "Datasets", icon: Database },
   { href: "/admin/competitions", label: "Competitions", icon: Trophy },
+  { href: "/admin/learning", label: "Learning", icon: GraduationCap },
   { href: "/admin/community", label: "Reports", icon: Flag },
   { href: "/admin/announcements", label: "Announcements", icon: Megaphone },
 ];

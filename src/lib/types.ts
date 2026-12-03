@@ -19,7 +19,7 @@ export interface Profile {
   skills: string[];
   interests: string[];
   avatar_url: string | null;
-  role: "user" | "competition_organiser" | "dataset_moderator" | "community_moderator" | "admin" | "super_admin";
+  role: "user" | "instructor" | "competition_organiser" | "dataset_moderator" | "community_moderator" | "admin" | "super_admin";
   is_verified: boolean;
   points: number;
   created_at: ISODate;
@@ -317,16 +317,47 @@ export interface Comment {
   created_at: ISODate;
 }
 
+export type CourseLevel = "beginner" | "intermediate" | "advanced";
+export type CourseVisibility = "public" | "unlisted" | "private";
+export type LessonType =
+  | "text"
+  | "video"
+  | "embed"
+  | "pdf"
+  | "dataset"
+  | "exercise"
+  | "quiz"
+  | "external";
+
 export interface Course {
   id: string;
   title: string;
   slug: string;
   description: string;
   category: string;
-  level: "beginner" | "intermediate" | "advanced";
+  level: CourseLevel;
   duration_hours: number;
   is_published: boolean;
   created_at: ISODate;
+  instructor_id: string | null;
+  thumbnail_url: string | null;
+  learning_objectives: string[];
+  tags: string[];
+  visibility: CourseVisibility;
+  estimated_minutes: number;
+  enrollment_count: number;
+  average_rating: number;
+  rating_count: number;
+  /** Maintained by database triggers from real lesson rows. */
+  lesson_count: number;
+  updated_at: ISODate;
+}
+
+/** A course row joined with the public profile of its instructor. */
+export interface CourseWithInstructor extends Course {
+  instructor:
+    | Pick<Profile, "id" | "full_name" | "username" | "professional_title" | "avatar_url">
+    | null;
 }
 
 export interface Module {
@@ -344,6 +375,15 @@ export interface Lesson {
   content_md: string;
   duration_minutes: number;
   position: number;
+  lesson_type: LessonType;
+  description: string | null;
+  video_url: string | null;
+  external_url: string | null;
+  file_path: string | null;
+  file_name: string | null;
+  file_size_bytes: number | null;
+  is_free_preview: boolean;
+  updated_at: ISODate;
 }
 
 export interface Certificate {
@@ -354,6 +394,86 @@ export interface Certificate {
   competition_id: string | null;
   title: string;
   issued_at: ISODate;
+  status: "active" | "revoked";
+  revoked_at: ISODate | null;
+}
+
+export interface Enrollment {
+  id: string;
+  profile_id: string;
+  course_id: string;
+  enrolled_at: ISODate;
+  progress_pct: number;
+  completed_at: ISODate | null;
+  status: "active" | "completed" | "withdrawn";
+  last_accessed_at: ISODate | null;
+  last_lesson_id: string | null;
+  updated_at: ISODate;
+}
+
+export interface LessonProgress {
+  id: string;
+  profile_id: string;
+  lesson_id: string;
+  completed_at: ISODate | null;
+  last_accessed_at: ISODate;
+}
+
+export interface CourseReview {
+  id: string;
+  course_id: string;
+  profile_id: string;
+  rating: number;
+  title: string | null;
+  body: string | null;
+  is_published: boolean;
+  is_hidden: boolean;
+  created_at: ISODate;
+  updated_at: ISODate;
+  author?: Pick<Profile, "id" | "full_name" | "username" | "avatar_url"> | null;
+}
+
+export type QuestionType = "single_choice" | "multiple_choice" | "true_false" | "short_answer";
+
+/** A question as authored by an instructor (includes the answer key). */
+export interface QuizQuestionBank extends QuizQuestion {
+  id: string;
+  correct_index: number;
+  correct_indices: number[];
+  expected_answer: string | null;
+  explanation: string | null;
+  question_type: QuestionType;
+}
+
+export interface CodingExercise {
+  id: string;
+  course_id: string | null;
+  lesson_id: string | null;
+  title: string;
+  instructions: string;
+  starter_code: string;
+  /** Reference solution — readable only server-side, never by learners. */
+  solution_code: string | null;
+  test_cases: { name: string; code: string }[] | null;
+  difficulty: CourseLevel;
+  points: number;
+  position: number;
+  is_published: boolean;
+  created_at: ISODate;
+  updated_at: ISODate;
+}
+
+export interface CodingSubmission {
+  id: string;
+  exercise_id: string;
+  profile_id: string;
+  code: string;
+  passed: boolean;
+  passed_tests: number;
+  total_tests: number;
+  test_results: { name: string; passed: boolean; message?: string }[] | null;
+  duration_ms: number | null;
+  created_at: ISODate;
 }
 
 /** A graded final assessment attached to a course. */
@@ -379,6 +499,7 @@ export interface QuizQuestion {
   options: string[];
   points: number;
   question_position: number;
+  question_type: QuestionType;
 }
 
 /** One graded attempt at a course assessment. */
@@ -395,20 +516,25 @@ export interface QuizAttempt {
   submitted_at: ISODate;
 }
 
-/** The learner's answer for a single question. */
+/** The learner's answer for a single question. Only one field is used per type. */
 export interface QuizSubmission {
   question_id: string;
-  answer_index: number;
+  answer_index?: number;
+  answer_indices?: number[];
+  answer_text?: string;
 }
 
 /** Per-question feedback returned after grading. */
 export interface QuizResult {
   question_id: string;
   prompt: string;
+  question_type: QuestionType;
   correct_index: number;
-  correct_option: string;
+  correct_option: string | null;
+  correct_options: string[] | null;
   your_index: number | null;
   your_option: string | null;
+  your_options: string[] | null;
   correct: boolean;
   points: number;
   points_awarded: number;

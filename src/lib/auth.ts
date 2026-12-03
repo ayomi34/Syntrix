@@ -60,3 +60,15 @@ export function isModerator(profile: Pick<Profile, "role"> | null): boolean {
       )
     : false;
 }
+
+/** Roles that may author and manage courses. */
+export function canTeach(profile: Pick<Profile, "role"> | null): boolean {
+  return profile ? ["instructor", "admin", "super_admin"].includes(profile.role) : false;
+}
+
+/** Server-side gate for the instructor workspace. */
+export async function requireInstructor(): Promise<SessionContext> {
+  const context = await requireSession();
+  if (!canTeach(context.profile)) redirect("/dashboard/learning");
+  return context;
+}
