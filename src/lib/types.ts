@@ -158,6 +158,25 @@ export interface LeaderboardEntry {
   last_submission_at: ISODate;
 }
 
+/**
+ * A member's competition record, derived from the public
+ * `profile_competition_results` RPC. Mirrors the column list of that
+ * function exactly — keep the two in sync.
+ */
+export interface ProfileCompetitionResult {
+  competition_id: string;
+  competition_slug: string;
+  competition_title: string;
+  competition_status: string;
+  evaluation_metric: string;
+  evaluation_direction: string;
+  best_score: number | null;
+  rank: number | null;
+  total_ranked: number | null;
+  submission_count: number | null;
+  last_submission_at: ISODate | null;
+}
+
 export interface Project {
   id: string;
   title: string;

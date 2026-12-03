@@ -2,27 +2,54 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  Award,
-  Building2,
   Database,
-  ExternalLink,
   FolderKanban,
-  MapPin,
+  Sparkles,
   Trophy,
+  UserRoundPlus,
+  Users,
 } from "lucide-react";
 import { Container } from "@/components/layout/container";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ConfigNotice } from "@/components/shared/config-notice";
-import { FollowButton } from "@/components/people/follow-button";
+import { TabNav } from "@/components/shared/tab-nav";
+import { ProfileHero } from "@/components/people/profile-hero";
+import {
+  ProfileActivityEmpty,
+  ProfileCompetitionRowItem,
+  ProfileDatasetList,
+  ProfileProjectCard,
+  ProfileStatStrip,
+  type ProfileDataset,
+  type ProfileProject,
+  type ProfileStat,
+} from "@/components/people/profile-activity";
+import {
+  ProfileCertificatesPanel,
+  ProfileInterestsPanel,
+  ProfilePanel,
+  ProfileSkillsPanel,
+} from "@/components/people/profile-panels";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionContext } from "@/lib/auth";
-import { getInitials } from "@/lib/utils";
-import { formatDate, formatNumber } from "@/lib/format";
-import type { Profile } from "@/lib/types";
+import { formatNumber } from "@/lib/format";
+import type { Profile, ProfileCompetitionResult } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
+
+const TABS = [
+  { key: "overview", label: "Overview" },
+  { key: "projects", label: "Projects" },
+  { key: "competitions", label: "Competitions" },
+  { key: "datasets", label: "Datasets" },
+] as const;
+
+type TabKey = (typeof TABS)[number]["key"];
+
+function resolveTab(value: string | undefined): TabKey {
+  const match = TABS.find((tab) => tab.key === value);
+  return match ? match.key : "overview";
+}
 
 export async function generateMetadata({
   params,
@@ -33,21 +60,34 @@ export async function generateMetadata({
   if (!supabase) return { title: "Profile" };
   const { data } = await supabase
     .from("profiles")
-    .select("full_name, username, professional_title")
+    .select("full_name, username, professional_title, bio, avatar_url")
     .eq("username", params.username)
     .single();
-  return data
-    ? {
-        title: `${data.full_name || data.username}`,
-        description: `${data.professional_title ?? "SYNTRIX member"} — SYNTRIX profile.`,
-      }
-    : { title: "Profile" };
+  if (!data) return { title: "Profile" };
+
+  const name = data.full_name || data.username;
+  const description =
+    data.bio?.slice(0, 160) ??
+    `${data.professional_title ?? "SYNTRIX member"} — profile on SYNTRIX.`;
+
+  return {
+    title: `${name} (@${data.username})`,
+    description,
+    openGraph: {
+      title: `${name} (@${data.username})`,
+      description,
+      type: "profile",
+      images: data.avatar_url ? [{ url: data.avatar_url }] : undefined,
+    },
+  };
 }
 
 export default async function PublicProfilePage({
   params,
+  searchParams,
 }: {
   params: { username: string };
+  searchParams: { tab?: string };
 }) {
   const supabase = createClient();
   const session = await getSessionContext();
@@ -72,10 +112,11 @@ export default async function PublicProfilePage({
     followersResult,
     followingResult,
     projectsResult,
+    projectsCountResult,
     datasetsCountResult,
     certificatesResult,
-    submissionsResult,
     datasetsResult,
+    resultsResult,
   ] = await Promise.all([
     supabase
       .from("follows")
@@ -92,7 +133,13 @@ export default async function PublicProfilePage({
       .eq("status", "published")
       .eq("visibility", "public")
       .order("created_at", { ascending: false })
-      .limit(6),
+      .limit(24),
+    supabase
+      .from("projects")
+      .select("id", { count: "exact", head: true })
+      .eq("owner_id", profile.id)
+      .eq("status", "published")
+      .eq("visibility", "public"),
     supabase
       .from("datasets")
       .select("id", { count: "exact", head: true })
@@ -103,318 +150,244 @@ export default async function PublicProfilePage({
       .select("id, title, code, issued_at")
       .eq("profile_id", profile.id)
       .order("issued_at", { ascending: false })
-      .limit(6),
-    supabase
-      .from("submissions")
-      .select(
-        "id, score, status, created_at, competitions(title, slug, evaluation_metric)"
-      )
-      .eq("profile_id", profile.id)
-      .eq("status", "scored")
-      .order("score", { ascending: true })
-      .limit(6),
+      .limit(12),
     supabase
       .from("datasets")
-      .select("id, title, slug")
+      .select("id, title, slug, category, download_count, created_at")
       .eq("uploaded_by", profile.id)
       .eq("status", "approved")
       .order("created_at", { ascending: false })
-      .limit(6),
+      .limit(24),
+    // Public competition record. The `submissions` table is not readable
+    // across accounts, so this comes from the security-definer
+    // `profile_competition_results` RPC instead.
+    supabase.rpc("profile_competition_results", {
+      target_profile: profile.id,
+    }),
   ]);
 
   const isSelf = session?.profile.id === profile.id;
-  const location = [profile.city, profile.state, profile.country]
-    .filter(Boolean)
-    .join(", ");
+  const projects = (projectsResult.data ?? []) as ProfileProject[];
+  const datasets = (datasetsResult.data ?? []) as ProfileDataset[];
+  const certificates = certificatesResult.data ?? [];
+  const competitionResults = (resultsResult.data ??
+    []) as unknown as ProfileCompetitionResult[];
 
-  const stats = [
-    { label: "Points", value: formatNumber(profile.points) },
-    { label: "Followers", value: formatNumber(followersResult.count ?? 0) },
-    { label: "Following", value: formatNumber(followingResult.count ?? 0) },
-    { label: "Datasets", value: formatNumber(datasetsCountResult.count ?? 0) },
-    { label: "Member since", value: formatDate(profile.created_at) },
+  const followers = followersResult.count ?? 0;
+  const following = followingResult.count ?? 0;
+  const projectCount = projectsCountResult.count ?? 0;
+  const datasetCount = datasetsCountResult.count ?? 0;
+
+  const stats: ProfileStat[] = [
+    { label: "Points", value: formatNumber(profile.points), icon: Sparkles },
+    {
+      label: "Competitions",
+      value: formatNumber(competitionResults.length),
+      icon: Trophy,
+    },
+    { label: "Projects", value: formatNumber(projectCount), icon: FolderKanban },
+    { label: "Datasets", value: formatNumber(datasetCount), icon: Database },
+    { label: "Followers", value: formatNumber(followers), icon: Users },
+    { label: "Following", value: formatNumber(following), icon: UserRoundPlus },
   ];
+
+  const activeTab = resolveTab(searchParams.tab);
+  const basePath = `/people/${profile.username}`;
+  const hasActivity =
+    projects.length > 0 || competitionResults.length > 0 || datasets.length > 0;
 
   return (
     <>
-      {/* Identity band */}
-      <div className="relative overflow-hidden border-b border-slate-200 bg-white">
-        <div
-          aria-hidden="true"
-          className="h-40 w-full bg-gradient-to-br from-emerald-500 via-emerald-600 to-emerald-900 sm:h-48"
-        />
-        <Container className="pb-8">
-          <div className="-mt-14 flex flex-col gap-6 sm:-mt-16 md:flex-row md:items-end md:justify-between">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-              <Avatar className="h-28 w-28 shrink-0 border-4 border-white shadow-card sm:h-32 sm:w-32">
-                <AvatarImage src={profile.avatar_url ?? undefined} alt="" />
-                <AvatarFallback className="text-2xl">
-                  {getInitials(profile.full_name || profile.username)}
-                </AvatarFallback>
-              </Avatar>
+      <ProfileHero profile={profile} isSelf={isSelf} followerCount={followers} />
 
-              <div className="min-w-0 pb-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-balance font-bold text-headline text-slate-900">
-                    {profile.full_name || profile.username}
-                  </h1>
-                  {profile.is_verified ? <Badge variant="info">Verified</Badge> : null}
-                </div>
-                <p className="mt-1.5 text-sm text-slate-600">
-                  {profile.professional_title ?? "SYNTRIX member"} ·{" "}
-                  <span className="text-slate-400">@{profile.username}</span>
-                </p>
-                <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-slate-500">
-                  {profile.institution ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Building2 className="h-3.5 w-3.5" />
-                      {profile.institution}
-                    </span>
-                  ) : null}
-                  {location ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <MapPin className="h-3.5 w-3.5" />
-                      {location}
-                    </span>
-                  ) : null}
-                  {profile.website ? (
-                    <a
-                      href={profile.website}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-emerald-700 hover:underline"
+      <Container className="pb-12 pt-6 sm:pt-8">
+        <ProfileStatStrip stats={stats} />
+
+        <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-10">
+          {/* ── Main column ─────────────────────────────────────────── */}
+          <div className="min-w-0">
+            <TabNav
+              label="Profile sections"
+              className="mb-6 -mx-4 px-4 sm:mx-0 sm:px-0"
+              items={TABS.map((tab) => ({
+                href:
+                  tab.key === "overview"
+                    ? basePath
+                    : `${basePath}?tab=${tab.key}`,
+                label: tab.label,
+                active: activeTab === tab.key,
+              }))}
+            />
+
+            {activeTab === "overview" ? (
+              hasActivity ? (
+                <div className="space-y-6">
+                  {projects.length > 0 ? (
+                    <ProfilePanel
+                      icon={FolderKanban}
+                      title="Featured projects"
+                      count={projectCount}
                     >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      Website
-                    </a>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-
-            <div className="flex w-full shrink-0 items-center gap-2 md:w-auto">
-              {isSelf ? (
-                <Button asChild variant="outline" className="w-full md:w-auto">
-                  <Link href="/dashboard/profile">Edit profile</Link>
-                </Button>
-              ) : (
-                <FollowButton
-                  profileId={profile.id}
-                  initialFollowers={followersResult.count ?? 0}
-                />
-              )}
-            </div>
-          </div>
-
-          {profile.bio ? (
-            <p className="mt-6 max-w-3xl text-lead text-slate-700">{profile.bio}</p>
-          ) : null}
-
-          <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-3 lg:grid-cols-5">
-            {stats.map((stat) => (
-              <div key={stat.label} className="bg-white px-4 py-3.5">
-                <dt className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-                  {stat.label}
-                </dt>
-                <dd className="mt-1 text-lg font-bold text-slate-900">{stat.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </Container>
-      </div>
-
-      <Container className="grid gap-8 py-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-10">
-        <div className="space-y-8">
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-            <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-4 sm:px-5">
-              <FolderKanban className="h-4 w-4 text-emerald-600" />
-              <h2 className="text-base font-semibold text-slate-900">
-                Portfolio projects
-              </h2>
-            </div>
-            <div className="p-4 sm:p-5">
-              {(projectsResult.data ?? []).length === 0 ? (
-                <p className="text-sm text-slate-500">No published projects yet.</p>
-              ) : (
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {(projectsResult.data ?? []).map((project) => (
-                    <Link
-                      key={project.id}
-                      href={`/projects/${project.slug}`}
-                      className="group rounded-lg border border-slate-200 p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
-                    >
-                      <div className="text-sm font-semibold text-slate-900 group-hover:text-emerald-700">
-                        {project.title}
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {projects.slice(0, 4).map((project) => (
+                          <ProfileProjectCard key={project.id} project={project} />
+                        ))}
                       </div>
-                      <p className="mt-1.5 text-xs leading-5 text-slate-600">
-                        {project.summary}
-                      </p>
-                      {(project.tags ?? []).length > 0 ? (
-                        <div className="mt-2.5 flex flex-wrap gap-1">
-                          {(project.tags ?? []).slice(0, 4).map((tag: string) => (
-                            <Badge key={tag} variant="muted">
-                              {tag}
-                            </Badge>
-                          ))}
+                      {projectCount > 4 ? (
+                        <div className="mt-4 border-t border-slate-100 pt-4">
+                          <Link
+                            href={`${basePath}?tab=projects`}
+                            className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-800 hover:underline"
+                          >
+                            View all {formatNumber(projectCount)} projects
+                          </Link>
                         </div>
                       ) : null}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-          </section>
+                    </ProfilePanel>
+                  ) : null}
 
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-            <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-4 sm:px-5">
-              <Trophy className="h-4 w-4 text-emerald-600" />
-              <h2 className="text-base font-semibold text-slate-900">
-                Competition achievements
-              </h2>
-            </div>
-            <div className="p-2 sm:p-3">
-              {(submissionsResult.data ?? []).length === 0 ? (
-                <p className="px-3 py-6 text-sm text-slate-500">
-                  No scored submissions yet.
-                </p>
-              ) : (
-                <ul className="space-y-1">
-                  {(submissionsResult.data ?? []).map((submission) => {
-                    const comp = submission.competitions as unknown as
-                      | { title: string; slug: string; evaluation_metric: string }
-                      | null;
-                    return (
-                      <li key={submission.id}>
+                  <ProfilePanel
+                    icon={Trophy}
+                    title="Competition record"
+                    count={competitionResults.length}
+                  >
+                    {competitionResults.length > 0 ? (
+                      <ul className="-mx-3 divide-y divide-slate-100">
+                        {competitionResults.slice(0, 5).map((result) => (
+                          <ProfileCompetitionRowItem
+                            key={result.competition_id}
+                            result={result}
+                          />
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="text-sm leading-6 text-slate-500">
+                        No scored competition results yet. Ranks appear here as
+                        soon as this member&apos;s submissions are scored.
+                      </p>
+                    )}
+                    {competitionResults.length > 5 ? (
+                      <div className="mt-4 border-t border-slate-100 pt-4">
                         <Link
-                          href={`/competitions/${comp?.slug ?? ""}`}
-                          className="flex items-center justify-between gap-3 rounded-lg px-3 py-3 transition-colors hover:bg-slate-50"
+                          href={`${basePath}?tab=competitions`}
+                          className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-800 hover:underline"
                         >
-                          <div className="min-w-0">
-                            <div className="truncate text-sm font-medium text-slate-900">
-                              {comp?.title ?? "Competition"}
-                            </div>
-                            <div className="text-xs text-slate-500">
-                              {comp?.evaluation_metric.toUpperCase()} ·{" "}
-                              {formatDate(submission.created_at)}
-                            </div>
-                          </div>
-                          <span className="shrink-0 text-sm font-semibold text-emerald-700">
-                            {submission.score !== null
-                              ? Number(submission.score).toLocaleString("en-NG", {
-                                  maximumFractionDigits: 4,
-                                })
-                              : "—"}
-                          </span>
+                          View full competition record
                         </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
-            </div>
-          </section>
+                      </div>
+                    ) : null}
+                  </ProfilePanel>
+
+                  {datasets.length > 0 ? (
+                    <ProfilePanel
+                      icon={Database}
+                      title="Datasets shared"
+                      count={datasetCount}
+                    >
+                      <ProfileDatasetList datasets={datasets.slice(0, 5)} />
+                      {datasetCount > 5 ? (
+                        <div className="mt-4 border-t border-slate-100 pt-4">
+                          <Link
+                            href={`${basePath}?tab=datasets`}
+                            className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 transition-colors hover:text-emerald-800 hover:underline"
+                          >
+                            View all {formatNumber(datasetCount)} datasets
+                          </Link>
+                        </div>
+                      ) : null}
+                    </ProfilePanel>
+                  ) : null}
+                </div>
+              ) : (
+                <ProfileActivityEmpty
+                  icon={FolderKanban}
+                  title="Nothing published yet"
+                  description="This member has not published any projects, datasets or competition results. Their profile fills in as their work goes live."
+                />
+              )
+            ) : null}
+
+            {activeTab === "projects" ? (
+              projects.length > 0 ? (
+                <ProfilePanel icon={FolderKanban} title="Portfolio projects" count={projectCount}>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {projects.map((project) => (
+                      <ProfileProjectCard key={project.id} project={project} />
+                    ))}
+                  </div>
+                </ProfilePanel>
+              ) : (
+                <ProfileActivityEmpty
+                  icon={FolderKanban}
+                  title="No published projects"
+                  description="Projects appear here once their owner publishes them and makes them public."
+                />
+              )
+            ) : null}
+
+            {activeTab === "competitions" ? (
+              competitionResults.length > 0 ? (
+                <ProfilePanel
+                  icon={Trophy}
+                  title="Competition record"
+                  count={competitionResults.length}
+                >
+                  <ul className="-mx-3 divide-y divide-slate-100">
+                    {competitionResults.map((result) => (
+                      <ProfileCompetitionRowItem
+                        key={result.competition_id}
+                        result={result}
+                      />
+                    ))}
+                  </ul>
+                </ProfilePanel>
+              ) : (
+                <ProfileActivityEmpty
+                  icon={Trophy}
+                  title="No competition results yet"
+                  description="Scored submissions are ranked publicly on each competition leaderboard, and they roll up here automatically."
+                  action={
+                    <Button asChild>
+                      <Link href="/competitions">Browse competitions</Link>
+                    </Button>
+                  }
+                />
+              )
+            ) : null}
+
+            {activeTab === "datasets" ? (
+              datasets.length > 0 ? (
+                <ProfilePanel icon={Database} title="Datasets shared" count={datasetCount}>
+                  <ProfileDatasetList datasets={datasets} />
+                </ProfilePanel>
+              ) : (
+                <ProfileActivityEmpty
+                  icon={Database}
+                  title="No approved datasets yet"
+                  description="Datasets appear on a member's profile once a moderator approves them for the public catalogue."
+                  action={
+                    <Button asChild variant="outline">
+                      <Link href="/datasets">Browse datasets</Link>
+                    </Button>
+                  }
+                />
+              )
+            ) : null}
+          </div>
+
+          {/* ── Sidebar ─────────────────────────────────────────────── */}
+          <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
+            <ProfileSkillsPanel skills={profile.skills ?? []} />
+            <ProfileInterestsPanel interests={profile.interests ?? []} />
+            <ProfileCertificatesPanel certificates={certificates} />
+
+            <p className="px-1 text-xs leading-5 text-slate-400">
+              Profile details are provided by the member. Phone numbers and
+              email addresses are never shown publicly under SYNTRIX&apos;s
+              privacy rules.
+            </p>
+          </aside>
         </div>
-
-        <aside className="space-y-6">
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-            <div className="border-b border-slate-100 px-4 py-4 sm:px-5">
-              <h2 className="text-sm font-semibold text-slate-900">Skills</h2>
-            </div>
-            <div className="flex flex-wrap gap-1.5 p-4 sm:p-5">
-              {(profile.skills ?? []).length > 0 ? (
-                (profile.skills ?? []).map((skill) => (
-                  <Badge key={skill} variant="default">
-                    {skill}
-                  </Badge>
-                ))
-              ) : (
-                <p className="text-sm text-slate-500">No skills listed yet.</p>
-              )}
-            </div>
-          </section>
-
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-            <div className="border-b border-slate-100 px-4 py-4 sm:px-5">
-              <h2 className="text-sm font-semibold text-slate-900">Interests</h2>
-            </div>
-            <div className="flex flex-wrap gap-1.5 p-4 sm:p-5">
-              {(profile.interests ?? []).length > 0 ? (
-                (profile.interests ?? []).map((interest) => (
-                  <Badge key={interest} variant="outline">
-                    {interest}
-                  </Badge>
-                ))
-              ) : (
-                <p className="text-sm text-slate-500">No interests listed yet.</p>
-              )}
-            </div>
-          </section>
-
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-            <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-4 sm:px-5">
-              <Award className="h-4 w-4 text-emerald-600" />
-              <h2 className="text-sm font-semibold text-slate-900">
-                Verified certificates
-              </h2>
-            </div>
-            <div className="p-3">
-              {(certificatesResult.data ?? []).length === 0 ? (
-                <p className="px-2 py-4 text-sm text-slate-500">
-                  No certificates yet.
-                </p>
-              ) : (
-                <ul className="space-y-2">
-                  {(certificatesResult.data ?? []).map((certificate) => (
-                    <li key={certificate.id}>
-                      <Link
-                        href={`/certificates/${certificate.code}`}
-                        className="block rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm transition-colors hover:border-emerald-300 hover:bg-emerald-100"
-                      >
-                        <div className="font-medium text-emerald-900">
-                          {certificate.title}
-                        </div>
-                        <div className="mt-0.5 text-xs text-emerald-700">
-                          Issued {formatDate(certificate.issued_at)} · Code{" "}
-                          {certificate.code}
-                        </div>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </section>
-
-          <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-            <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-4 sm:px-5">
-              <Database className="h-4 w-4 text-emerald-600" />
-              <h2 className="text-sm font-semibold text-slate-900">Datasets shared</h2>
-            </div>
-            <div className="p-4 sm:p-5">
-              {(datasetsResult.data ?? []).length === 0 ? (
-                <p className="text-sm text-slate-500">No approved datasets yet.</p>
-              ) : (
-                <ul className="space-y-1.5">
-                  {(datasetsResult.data ?? []).map((dataset) => (
-                    <li key={dataset.id}>
-                      <Link
-                        href={`/datasets/${dataset.slug}`}
-                        className="text-sm text-emerald-700 hover:underline"
-                      >
-                        {dataset.title}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          </section>
-
-          <p className="px-1 text-xs leading-5 text-slate-400">
-            Profile information is provided by the member. Phone numbers and email
-            addresses are never shown publicly under SYNTRIX&apos;s privacy rules.
-          </p>
-        </aside>
       </Container>
     </>
   );
