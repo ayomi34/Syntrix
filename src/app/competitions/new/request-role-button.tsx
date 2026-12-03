@@ -73,7 +73,7 @@ export function RequestRoleButton() {
         )}
         Request organiser role
       </Button>
-      {error ? <p className="mt-2 text-xs text-red-600">{error}</p> : null}
+      {error ? <p className="mt-2 text-xs font-medium text-emerald-800">{error}</p> : null}
     </div>
   );
 }

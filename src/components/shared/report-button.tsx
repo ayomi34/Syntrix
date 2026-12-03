@@ -104,7 +104,7 @@ export function ReportButton({
           </p>
         ) : null}
         {result === "error" ? (
-          <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+          <p className="rounded-md border-l-4 border-emerald-600 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
             Could not submit the report. Make sure you are signed in and try again.
           </p>
         ) : null}

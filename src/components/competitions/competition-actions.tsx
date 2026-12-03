@@ -178,7 +178,7 @@ export function CompetitionActions({
           className={`mt-3 rounded-md px-3 py-2 text-sm ${
             message.type === "ok"
               ? "bg-emerald-50 text-emerald-800"
-              : "bg-red-50 text-red-700"
+              : "border-l-4 border-emerald-600 bg-emerald-50 px-3 py-2 text-emerald-900"
           }`}
           role="status"
         >

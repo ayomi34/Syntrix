@@ -4,25 +4,25 @@
 
 @layer base {
   :root {
-    /* ── SYNTRIX tokens: brand green on white ─────────────────────────── */
+    /* ── SYNTRIX tokens: green and white, strictly two colours ───────── */
     --background: 0 0% 100%; /* #FFFFFF */
-    --foreground: 156 19% 11%; /* #16201C */
+    --foreground: 158 33% 11%; /* #102A21 */
     --card: 0 0% 100%;
-    --card-foreground: 156 19% 11%;
+    --card-foreground: 158 33% 11%;
     --popover: 0 0% 100%;
-    --popover-foreground: 156 19% 11%;
-    --primary: 150 71% 44%; /* #20BE70 — Kaggle green */
+    --popover-foreground: 158 33% 11%;
+    --primary: 150 71% 44%; /* #20BE70 — brand green */
     --primary-foreground: 0 0% 100%;
     --secondary: 150 77% 37%; /* #16A75F */
     --secondary-foreground: 0 0% 100%;
-    --muted: 150 25% 95%; /* #EEF3F0 */
-    --muted-foreground: 150 11% 34%; /* #4C5B54 */
-    --accent: 150 63% 95%; /* #ECF9F1 */
-    --accent-foreground: 150 87% 18%; /* #0A5131 */
-    --destructive: 6 64% 45%; /* #B73527 */
+    --muted: 148 30% 95%; /* #E9F4EE */
+    --muted-foreground: 150 14% 34%; /* #3F6755 */
+    --accent: 148 52% 96%; /* #F1FBF5 */
+    --accent-foreground: 158 87% 11%; /* #102A21 */
+    --destructive: 158 87% 12%; /* #0A5131 — deep green, never red */
     --destructive-foreground: 0 0% 100%;
-    --border: 150 20% 90%; /* #E1E9E5 */
-    --input: 150 18% 82%; /* #CBD8D2 */
+    --border: 145 33% 88%; /* #D7E9DF */
+    --input: 143 27% 78%; /* #B6D3C4 */
     --ring: 150 71% 44%; /* #20BE70 */
     --radius: 0.625rem;
   }

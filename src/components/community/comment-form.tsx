@@ -73,7 +73,7 @@ export function CommentForm({
         onChange={(e) => setBody(e.target.value)}
       />
       {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p>
+        <p className="rounded-md border-l-4 border-emerald-600 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{error}</p>
       ) : null}
       <Button type="submit" disabled={loading || body.trim().length < 2}>
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : null}

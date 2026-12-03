@@ -266,7 +266,7 @@ export function CourseContent({
           </div>
 
           {error ? (
-            <p className="mt-3 rounded-md bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>
+            <p className="mt-3 rounded-md border-l-4 border-emerald-600 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">{error}</p>
           ) : null}
         </div>
 

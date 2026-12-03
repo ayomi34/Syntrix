@@ -19,7 +19,7 @@ const alertVariants = cva(
         warning:
           "border-emerald-300 bg-emerald-50 text-emerald-900 [&>svg]:text-emerald-700",
         destructive:
-          "border-red-200 bg-red-50 text-red-900 [&>svg]:text-red-600",
+          "border-emerald-700 bg-emerald-50 text-emerald-900 [&>svg]:text-emerald-700",
       },
     },
     defaultVariants: { variant: "default" },
