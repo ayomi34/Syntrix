@@ -232,8 +232,8 @@ export default async function SearchPage({
 
             {session ? null : (
               <p className={cn("mt-8 text-sm text-slate-500")}>
-                You are searching as a guest. Signed-in members also see their own
-                unpublished datasets and private projects in their results.
+                You are searching as a guest. Search covers published material
+                for everyone; your own unpublished work stays in your dashboard.
               </p>
             )}
           </>
