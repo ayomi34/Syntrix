@@ -73,7 +73,7 @@ export default function AboutPage() {
             </p>
           </section>
 
-          <section>
+          <section id="data-attribution" className="scroll-mt-24">
             <h2 className="text-lg font-semibold text-slate-900">Data responsibility</h2>
             <p className="mt-3">
               We respect copyright, licensing and the Nigeria Data Protection Act
@@ -83,7 +83,7 @@ export default function AboutPage() {
             </p>
           </section>
 
-          <section>
+          <section id="contact" className="scroll-mt-24">
             <h2 className="text-lg font-semibold text-slate-900">Get involved</h2>
             <div className="mt-4 flex flex-wrap gap-3">
               <Button asChild>
