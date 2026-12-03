@@ -11,7 +11,6 @@ import { Select } from "@/components/ui/select";
 import {
   COMPETITION_THEMES,
   EVALUATION_METRICS,
-  metricDirection,
   PARTICIPATION_TYPES,
 } from "@/lib/constants";
 import { competitionSchema } from "@/lib/validation";
@@ -74,46 +73,56 @@ export function CompetitionForm({
         return;
       }
 
-      const now = new Date();
-      const startsAt = parsed.data.startsAt ? new Date(parsed.data.startsAt) : null;
-      const status = startsAt && startsAt.getTime() > now.getTime() ? "upcoming" : "open";
-      const slug = `${slugify(parsed.data.title)}-${Math.random().toString(36).slice(2, 7)}`;
+      // The database decides the address, the state and the prize table of a
+      // competition. The browser states what it wants and the database says
+      // whether it may be done.
+      const prizeAmount = parsed.data.prizeAmountNgn ?? null;
+      const prizes =
+        prizeAmount && prizeAmount > 0
+          ? [{ position: 1, label: "First place", amount_ngn: prizeAmount }]
+          : null;
 
-      const { data: inserted, error: insertError } = await supabase
-        .from("competitions")
-        .insert({
-          title: parsed.data.title,
-          slug,
-          theme: parsed.data.theme || null,
-          problem_statement: parsed.data.problemStatement,
-          background: parsed.data.background || null,
-          objectives: parsed.data.objectives || null,
-          rules: parsed.data.rules || null,
-          dataset_id: form.datasetId || null,
-          evaluation_metric: parsed.data.evaluationMetric,
-          evaluation_direction: metricDirection(parsed.data.evaluationMetric),
-          submission_format: parsed.data.submissionFormat,
-          starts_at: parsed.data.startsAt || null,
-          deadline: parsed.data.deadline,
-          prize_description: parsed.data.prizeDescription || null,
-          prize_amount_ngn: parsed.data.prizeAmountNgn ?? null,
-          participation_type: parsed.data.participationType,
-          max_team_size: parsed.data.maxTeamSize,
-          organiser_id: user.id,
-          status,
-        })
-        .select("slug")
-        .single();
+      const { data: competitionId, error: createError } = await supabase.rpc(
+        "create_competition",
+        {
+          comp_title: parsed.data.title,
+          comp_slug: slugify(parsed.data.title),
+          comp_problem_statement: parsed.data.problemStatement,
+          comp_metric: parsed.data.evaluationMetric,
+          comp_format: parsed.data.submissionFormat,
+          comp_deadline: new Date(parsed.data.deadline).toISOString(),
+          comp_starts_at: parsed.data.startsAt
+            ? new Date(parsed.data.startsAt).toISOString()
+            : null,
+          comp_theme: parsed.data.theme || null,
+          comp_background: parsed.data.background || null,
+          comp_objectives: parsed.data.objectives || null,
+          comp_rules: parsed.data.rules || null,
+          comp_dataset_id: form.datasetId || null,
+          comp_prize_description: parsed.data.prizeDescription || null,
+          comp_participation_type: parsed.data.participationType,
+          comp_max_team_size: parsed.data.maxTeamSize,
+          comp_prizes: prizes,
+        }
+      );
 
-      if (insertError) {
+      if (createError || !competitionId) {
         setError(
-          insertError.message.includes("policy")
+          createError?.message.includes("organiser")
             ? "Your account does not have competition publishing permissions yet."
-            : `Could not publish the competition: ${insertError.message}`
+            : `Could not publish the competition: ${createError?.message ?? "unknown error"}`
         );
         return;
       }
-      router.push(`/competitions/${inserted.slug}`);
+
+      // The database names the competition; read back the address to visit.
+      const { data: created } = await supabase
+        .from("competitions")
+        .select("slug")
+        .eq("id", competitionId)
+        .single();
+
+      router.push(`/competitions/${created?.slug ?? competitionId}`);
       router.refresh();
     } catch {
       setError("Something went wrong. Check your connection and try again.");

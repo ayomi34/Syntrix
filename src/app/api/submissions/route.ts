@@ -66,7 +66,7 @@ export async function POST(request: Request) {
   // Load the submission (RLS guarantees the caller owns it).
   const { data: submission, error: submissionError } = await supabase
     .from("submissions")
-    .select("id, competition_id, profile_id, file_path, status, score")
+    .select("id, competition_id, profile_id, team_id, file_path, status, score, created_at")
     .eq("id", submissionId)
     .single();
 
@@ -94,6 +94,64 @@ export async function POST(request: Request) {
       { ok: false, message: "Competition not found." },
       { status: 404 }
     );
+  }
+
+  // ─── The moment of scoring has rules of its own ─────────────────────────
+  // An entry is checked when it is written, but the score is attached
+  // later, and by then the competition may have been withdrawn, the entry
+  // may have been made after the deadline, and the member who made it may
+  // have withdrawn. The database checks all three again when the score is
+  // attached; these checks give the member an honest answer instead of a
+  // failed write.
+
+  // A draft has not opened. An archived competition has been withdrawn:
+  // its result stands as it is and is not rewritten.
+  if (!["open", "closed", "judging"].includes(competition.status)) {
+    return NextResponse.json(
+      { ok: false, message: "This competition is not accepting scores." },
+      { status: 409 }
+    );
+  }
+
+  // The entry must have been made before the deadline.
+  if (
+    competition.deadline &&
+    new Date(submission.created_at).getTime() > new Date(competition.deadline).getTime()
+  ) {
+    return NextResponse.json(
+      { ok: false, message: "This entry was made after the deadline." },
+      { status: 409 }
+    );
+  }
+
+  // The member who made the entry must still be in the competition.
+  const { data: registrations } = await supabase
+    .from("competition_participants")
+    .select("id, profile_id, team_id")
+    .eq("competition_id", competitionId)
+    .eq("profile_id", user.id);
+
+  if (!registrations || registrations.length === 0) {
+    // A member who entered through a team is registered through the team.
+    const { data: membership } = submission.team_id
+      ? await supabase
+          .from("team_members")
+          .select("team_id")
+          .eq("team_id", submission.team_id)
+          .eq("profile_id", user.id)
+      : { data: [] };
+
+    if (!membership || membership.length === 0) {
+      return NextResponse.json(
+        {
+          ok: false,
+          message: submission.team_id
+            ? "You are no longer a member of that team."
+            : "You are no longer registered for this competition.",
+        },
+        { status: 409 }
+      );
+    }
   }
 
   const admin = createAdminClient();
