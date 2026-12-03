@@ -12,6 +12,7 @@ export const ACCOUNT_PATH_PREFIXES = [
   "/notifications",
   "/admin",
   "/instructor",
+  "/ai-lab",
   "/settings",
   "/datasets/new",
   "/competitions/new",

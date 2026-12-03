@@ -388,15 +388,24 @@ function LessonBody({
 
     case "exercise":
       return exercise ? (
-        <CodePlayground
-          exerciseId={exercise.id}
-          exerciseTitle={exercise.title}
-          promptMd={exercise.instructions}
-          starterCode={exercise.starter_code}
-          tests={exercise.test_cases ?? []}
-          signedIn={signedIn}
-          initiallySolved={exerciseSolved}
-        />
+        <div className="space-y-3">
+          <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+            Need help? Ask the{" "}
+            <a href="/ai-lab/python" className="font-medium underline">
+              AI Lab Python assistant
+            </a>{" "}
+            to explain the approach — then run your code here.
+          </p>
+            <CodePlayground
+            exerciseId={exercise.id}
+            exerciseTitle={exercise.title}
+            promptMd={exercise.instructions}
+            starterCode={exercise.starter_code}
+            tests={exercise.test_cases ?? []}
+            signedIn={signedIn}
+            initiallySolved={exerciseSolved}
+          />
+        </div>
       ) : (
         <div className="rounded-lg border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500">
           The coding exercise for this lesson has not been published yet.

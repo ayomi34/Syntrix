@@ -9,8 +9,10 @@ required by the SYNTRIX architecture. It runs untrusted, data-science workloads
 ```
 python/
   evaluation-service/
-    main.py            FastAPI service: /evaluate, /run, /health
+    main.py            FastAPI service: /evaluate, /run, /sql, /health
+    sql_sandbox.py     Read-only SQLite runner used by /sql
     requirements.txt   Pinned dependencies
+    Dockerfile         Sandbox image (read-only FS, no network, non-root)
 ```
 
 ## Why it is separate

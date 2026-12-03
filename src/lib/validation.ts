@@ -327,3 +327,139 @@ export function slugify(input: string): string {
     .replace(/-+/g, "-")
     .slice(0, 80);
 }
+
+// ─── AI Lab (Phase 4) ───────────────────────────────────────────────────────
+
+export const aiChatSchema = z.object({
+  conversationId: z.string().uuid().nullish(),
+  tool: z
+    .enum(["assistant", "analyst", "python", "sql", "research", "visualisation", "statistics", "report"])
+    .default("assistant"),
+  datasetId: z.string().uuid().nullish(),
+  projectId: z.string().uuid().nullish(),
+  model: z.string().max(120).nullish(),
+  messages: z
+    .array(
+      z.object({
+        role: z.enum(["user", "assistant"]),
+        content: z.string().min(1).max(8000),
+      })
+    )
+    .min(1)
+    .max(24),
+});
+
+export const aiDatasetMetaSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  description: z.string().trim().max(600).nullish(),
+});
+
+export const aiAnalyseSchema = z.object({
+  datasetId: z.string().uuid(),
+  question: z.string().trim().min(8).max(2000),
+  conversationId: z.string().uuid().nullish(),
+  model: z.string().max(120).nullish(),
+});
+
+export const aiChartSchema = z.object({
+  datasetId: z.string().uuid(),
+  prompt: z.string().trim().min(6).max(600),
+  model: z.string().max(120).nullish(),
+});
+
+export const aiChartUpdateSchema = z.object({
+  title: z.string().trim().min(1).max(200).optional(),
+  options: z
+    .object({
+      showLegend: z.boolean().optional(),
+      showGrid: z.boolean().optional(),
+      color: z.string().max(20).optional(),
+    })
+    .optional(),
+});
+
+export const aiStatsSchema = z.object({
+  datasetId: z.string().uuid(),
+  method: z.enum([
+    "describe",
+    "t_test",
+    "anova",
+    "chi_square",
+    "correlation",
+    "regression",
+    "normality",
+    "outliers",
+    "crosstab",
+    "time_series",
+    "missing_values",
+    "confidence_interval",
+  ]),
+  x: z.string().trim().max(120).nullish(),
+  y: z.string().trim().max(120).nullish(),
+  groupBy: z.string().trim().max(120).nullish(),
+  predictors: z.array(z.string().trim().max(120)).max(8).optional(),
+  equalVariance: z.boolean().optional(),
+  confidenceLevel: z.number().min(0.8).max(0.999).optional(),
+  interpret: z.boolean().optional(),
+  model: z.string().max(120).nullish(),
+});
+
+export const aiExecuteSchema = z.object({
+  language: z.enum(["python", "sql"]),
+  code: z.string().min(1).max(20000),
+  datasetId: z.string().uuid().nullish(),
+});
+
+export const aiSaveCodeSchema = z.object({
+  language: z.enum(["python", "sql"]),
+  title: z.string().trim().min(3).max(120),
+  code: z.string().min(1).max(20000),
+  notes: z.string().trim().max(1000).nullish(),
+  datasetId: z.string().uuid().nullish(),
+});
+
+export const aiReportGenerateSchema = z.object({
+  datasetId: z.string().uuid(),
+  analysisIds: z.array(z.string().uuid()).max(10).default([]),
+  title: z.string().trim().min(3).max(160),
+  focus: z.string().trim().max(1000).nullish(),
+  model: z.string().max(120).nullish(),
+});
+
+export const aiReportUpdateSchema = z.object({
+  title: z.string().trim().min(3).max(160).optional(),
+  sections: z
+    .array(z.object({ heading: z.string().trim().min(1).max(120), body: z.string().max(20000) }))
+    .max(20)
+    .optional(),
+  summary: z.string().max(4000).nullish(),
+  status: z.enum(["draft", "final"]).optional(),
+  share: z.boolean().optional(),
+});
+
+export const researchProjectSchema = z.object({
+  title: z.string().trim().min(3).max(160),
+  description: z.string().trim().max(2000).nullish(),
+  researchQuestion: z.string().trim().max(1000).nullish(),
+  objectives: z.array(z.string().trim().min(1).max(400)).max(12).default([]),
+  status: z.enum(["planning", "active", "completed", "archived"]).default("planning"),
+});
+
+export const researchNoteSchema = z.object({
+  projectId: z.string().uuid(),
+  title: z.string().trim().min(2).max(160),
+  body: z.string().trim().min(1).max(20000),
+  kind: z.enum(["note", "question", "method", "literature", "output", "source"]).default("note"),
+  sourceUrl: z.string().url().max(600).nullish(),
+});
+
+/** Validate an AI Lab dataset upload before reading the file body. */
+export function validateAiDatasetFile(file: { name: string; size: number }): string | null {
+  const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+  if (!["csv", "tsv", "txt", "xlsx", "xls"].includes(ext)) {
+    return `Unsupported file type ".${ext}". Upload a CSV, TSV, XLSX or XLS file.`;
+  }
+  if (file.size === 0) return "The file is empty.";
+  if (file.size > 25 * 1024 * 1024) return "Files are limited to 25 MB in the AI Lab. Split large datasets or import them from the repository.";
+  return null;
+}

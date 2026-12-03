@@ -287,9 +287,14 @@ export default async function DatasetDetailPage({
             ) : null}
             {session ? <CollectionPicker datasetId={dataset.id} /> : null}
             {dataset.file_path && dataset.status === "approved" ? (
-              <Button asChild variant="outline">
-                <Link href={`/playground?dataset=${dataset.id}`}>Open in Playground</Link>
-              </Button>
+              <>
+                <Button asChild variant="outline">
+                  <Link href={`/playground?dataset=${dataset.id}`}>Open in Playground</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href={`/ai-lab/datasets?import=${dataset.id}`}>Analyse with AI Lab</Link>
+                </Button>
+              </>
             ) : null}
             <ReportButton entityType="dataset" entityId={dataset.id} />
           </div>

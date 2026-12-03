@@ -39,6 +39,8 @@ from fastapi import FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from sql_sandbox import SqlSandboxError, run_sql
+
 app = FastAPI(title="SYNTRIX Evaluation Service", version="1.0.0")
 
 SERVICE_TOKEN = os.environ.get("SYNTRIX_EVAL_TOKEN", "")
@@ -186,6 +188,14 @@ class SandboxTest(BaseModel):
 class ExecuteRequest(BaseModel):
     code: str = Field(max_length=20_000)
     tests: list[SandboxTest] = Field(default_factory=list, max_length=20)
+    csv: str | None = Field(default=None, max_length=5_000_000)
+
+
+class SqlRequest(BaseModel):
+    columns: list[str] = Field(min_length=1, max_length=200)
+    rows: list[list[object]] = Field(default_factory=list, max_length=20_000)
+    sql: str = Field(min_length=1, max_length=8_000)
+    max_rows: int = Field(default=200, ge=1, le=1_000)
 
 
 @app.get("/health", response_model=HealthResponse)
@@ -345,6 +355,12 @@ SAFE_BUILTINS["__import__"] = _guarded_import
 
 payload = json.loads(sys.stdin.read())
 namespace = {"__builtins__": SAFE_BUILTINS, "__name__": "__sandbox__"}
+
+# A copy of the caller's dataset is placed beside the script so analysis code
+# can read it with pd.read_csv("dataset.csv").
+if payload.get("csv"):
+    with open("dataset.csv", "w", encoding="utf-8") as dataset_file:
+        dataset_file.write(payload["csv"])
 stdout_buffer = io.StringIO()
 stderr_buffer = io.StringIO()
 result = {"ok": True, "stdout": "", "stderr": "", "error": None, "tests": []}
@@ -432,7 +448,11 @@ async def execute(
 
     started = time.perf_counter()
     returncode, stdout, stderr = _run_payload(
-        {"code": request.code, "tests": [test.model_dump() for test in request.tests]}
+        {
+            "code": request.code,
+            "tests": [test.model_dump() for test in request.tests],
+            "csv": request.csv,
+        }
     )
     duration_ms = int((time.perf_counter() - started) * 1000)
 
@@ -469,4 +489,25 @@ async def execute(
 
     result["duration_ms"] = duration_ms
     result["exit_code"] = returncode
+    return JSONResponse(status_code=200, content=result)
+
+
+@app.post("/sql")
+async def execute_sql(
+    request: SqlRequest,
+    x_syntrix_token: str | None = Header(default=None),
+) -> JSONResponse:
+    """
+    Run ONE read-only SELECT over an in-memory SQLite copy of the supplied rows.
+
+    The production database is never reachable from here: the only table is the
+    dataset included in the request. Non-read statements, PRAGMA, ATTACH and
+    multiple statements are rejected, a progress handler aborts slow queries and
+    the result set is capped.
+    """
+    _authorise(x_syntrix_token)
+    try:
+        result = run_sql(request.columns, request.rows, request.sql, request.max_rows)
+    except SqlSandboxError as exc:
+        return JSONResponse(status_code=200, content={"ok": False, "error": str(exc)})
     return JSONResponse(status_code=200, content=result)

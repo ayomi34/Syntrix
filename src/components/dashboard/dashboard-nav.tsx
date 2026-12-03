@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   Bell,
   BookOpen,
+  Sparkles,
   Database,
   FolderKanban,
   FolderOpen,
@@ -41,6 +42,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
       { href: "/dashboard/competitions", label: "Competitions", icon: Trophy },
       { href: "/dashboard/projects", label: "Projects", icon: FolderKanban },
       { href: "/dashboard/learning", label: "Learning", icon: BookOpen },
+      { href: "/ai-lab", label: "AI Lab", icon: Sparkles },
     ],
   },
   {

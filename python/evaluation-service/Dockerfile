@@ -23,6 +23,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY main.py .
+COPY sql_sandbox.py .
 
 USER sandbox
 EXPOSE 8000
