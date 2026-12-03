@@ -10,7 +10,6 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { createClient } from "@/lib/supabase/client";
 import { hasPassed } from "@/lib/format";
-import { slugify } from "@/lib/utils";
 
 type CompetitionBrief = {
   id: string;
@@ -63,9 +62,10 @@ export function CompetitionActions({
         router.push(`/login?next=/competitions/${competition.slug}`);
         return;
       }
-      const { error } = await supabase.from("competition_participants").insert({
-        competition_id: competition.id,
-        profile_id: user.id,
+      // Registration is decided by the database: it knows the state of the
+      // competition, the deadline, and whether the member is already in.
+      const { error } = await supabase.rpc("register_competition", {
+        comp_id: competition.id,
       });
       if (error) {
         setMessage({ type: "error", text: `Could not register: ${error.message}` });
@@ -91,35 +91,14 @@ export function CompetitionActions({
         router.push(`/login?next=/competitions/${competition.slug}`);
         return;
       }
-      const teamSlug = `${slugify(teamName)}-${Math.random().toString(36).slice(2, 6)}`;
-      const { data: created, error: teamError } = await supabase
-        .from("teams")
-        .insert({
-          competition_id: competition.id,
-          name: teamName.trim(),
-          slug: teamSlug,
-          leader_id: user.id,
-        })
-        .select("id")
-        .single();
-      if (teamError || !created) {
+      // The team, its first member and the team's entry in the competition
+      // are written together, or not at all.
+      const { data: teamId, error: teamError } = await supabase.rpc(
+        "create_competition_team",
+        { comp_id: competition.id, team_name: teamName.trim() }
+      );
+      if (teamError || !teamId) {
         setMessage({ type: "error", text: `Could not create the team: ${teamError?.message ?? "unknown error"}` });
-        return;
-      }
-      const { error: memberError } = await supabase.from("team_members").insert({
-        team_id: created.id,
-        profile_id: user.id,
-        role: "leader",
-      });
-      if (memberError) {
-        setMessage({ type: "error", text: `Could not add you to the team: ${memberError.message}` });
-        return;
-      }
-      const { error: participantError } = await supabase
-        .from("competition_participants")
-        .insert({ competition_id: competition.id, team_id: created.id });
-      if (participantError) {
-        setMessage({ type: "error", text: `Team created but registration failed: ${participantError.message}` });
         return;
       }
       setMessage({ type: "ok", text: `Team "${teamName.trim()}" created and registered.` });
@@ -155,10 +134,13 @@ export function CompetitionActions({
     setBusy(`status-${status}`);
     try {
       const supabase = createClient();
-      const { error } = await supabase
-        .from("competitions")
-        .update({ status })
-        .eq("id", competition.id);
+      // The state of a competition follows the platform's transition graph,
+      // and every change is audited in the database.
+      const { error } = await supabase.rpc("set_competition_status", {
+        target: competition.id,
+        new_status: status,
+        note: null,
+      });
       if (error) setMessage({ type: "error", text: error.message });
       else {
         setMessage({ type: "ok", text: `Competition marked as ${status}.` });

@@ -67,19 +67,18 @@ export function SubmissionForm({
         return;
       }
 
-      const { data: submission, error: insertError } = await supabase
-        .from("submissions")
-        .insert({
-          competition_id: competitionId,
-          profile_id: user.id,
-          file_path: path,
-          file_name: file.name,
-          file_size: file.size,
-          status: "queued",
-        })
-        .select("id")
-        .single();
-      if (insertError || !submission) {
+      // The entry is written by the database: it decides which team the
+      // member belongs to, checks the competition, and records the entry.
+      const { data: submissionId, error: insertError } = await supabase.rpc(
+        "create_submission",
+        {
+          comp_id: competitionId,
+          sub_file_path: path,
+          sub_file_name: file.name,
+          sub_file_size: file.size,
+        }
+      );
+      if (insertError || !submissionId) {
         setError(`Could not register the submission: ${insertError?.message ?? "unknown error"}`);
         return;
       }
@@ -88,7 +87,7 @@ export function SubmissionForm({
       const response = await fetch("/api/submissions", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ competitionId, submissionId: submission.id }),
+        body: JSON.stringify({ competitionId, submissionId }),
       });
       const payload = await response.json();
       setResult({
