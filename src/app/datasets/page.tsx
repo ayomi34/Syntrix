@@ -29,6 +29,7 @@ export default async function DatasetsPage({
     q?: string;
     category?: string;
     source?: string;
+    tag?: string;
     sort?: string;
     page?: string;
   };
@@ -40,6 +41,7 @@ export default async function DatasetsPage({
   let datasets: Dataset[] = [];
   let total = 0;
   let sources: string[] = [];
+  let popularTags: { tag: string; count: number }[] = [];
 
   if (supabase) {
     let query = supabase
@@ -61,6 +63,20 @@ export default async function DatasetsPage({
     if (searchParams.source) {
       query = query.eq("source_name", searchParams.source);
     }
+    if (searchParams.tag) {
+      // Narrow to the datasets that actually carry the tag, then filter the
+      // catalogue by that set of ids.
+      const { data: tagged } = await supabase
+        .from("dataset_tags")
+        .select("dataset_id")
+        .eq("tag", searchParams.tag);
+      const ids = (tagged ?? []).map((row) => row.dataset_id);
+      if (ids.length === 0) {
+        query = query.eq("id", "00000000-0000-0000-0000-000000000000");
+      } else {
+        query = query.in("id", ids);
+      }
+    }
 
     const sortField = searchParams.sort === "downloads" ? "download_count" : "created_at";
     query = query
@@ -77,6 +93,19 @@ export default async function DatasetsPage({
       .eq("status", "approved")
       .order("source_name");
     sources = Array.from(new Set((sourceRows ?? []).map((r) => r.source_name)));
+
+    // The real tag vocabulary, with real usage counts.
+    const { data: tagRows } = await supabase
+      .from("dataset_tags")
+      .select("tag");
+    const counts = new Map<string, number>();
+    for (const row of tagRows ?? []) {
+      counts.set(row.tag, (counts.get(row.tag) ?? 0) + 1);
+    }
+    popularTags = Array.from(counts.entries())
+      .map(([tag, count]) => ({ tag, count }))
+      .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
+      .slice(0, 20);
   }
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -86,6 +115,7 @@ export default async function DatasetsPage({
     if (searchParams.q) params.set("q", searchParams.q);
     if (searchParams.category) params.set("category", searchParams.category);
     if (searchParams.source) params.set("source", searchParams.source);
+    if (searchParams.tag) params.set("tag", searchParams.tag);
     if (searchParams.sort) params.set("sort", searchParams.sort);
     params.set("page", String(nextPage));
     return `/datasets?${params.toString()}`;
@@ -117,7 +147,7 @@ export default async function DatasetsPage({
           <ConfigNotice service="Supabase database" />
         ) : (
           <div className="grid gap-6 lg:grid-cols-[250px_1fr] lg:gap-10">
-            <DatasetFilters sources={sources} />
+            <DatasetFilters sources={sources} tags={popularTags} />
 
             <div className="min-w-0">
               {datasets.length === 0 ? (

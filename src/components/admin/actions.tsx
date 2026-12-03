@@ -19,32 +19,6 @@ import {
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 import { USER_ROLES } from "@/lib/constants";
 
-async function adminUpdate(
-  table: string,
-  values: Record<string, unknown>,
-  match: Record<string, string>,
-  auditAction: string,
-  entityId: string
-): Promise<string | null> {
-  const supabase = createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return "Your session has expired. Sign in again.";
-
-  const { error } = await supabase.from(table).update(values).match(match);
-  if (error) return error.message;
-
-  await supabase.from("audit_logs").insert({
-    actor_id: user.id,
-    action: auditAction,
-    entity_type: table,
-    entity_id: entityId,
-    metadata: values,
-  });
-  return null;
-}
-
 /* ── Role assignment (users table) ─────────────────────────────────────── */
 
 export function RoleSelect({
@@ -60,6 +34,7 @@ export function RoleSelect({
   const [role, setRole] = React.useState(currentRole);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [done, setDone] = React.useState(false);
 
   if (!isSupabaseConfigured()) return null;
 
@@ -70,16 +45,42 @@ export function RoleSelect({
   async function save() {
     setBusy(true);
     setError(null);
-    const failure = await adminUpdate(
-      "profiles",
-      { role },
-      { id: profileId },
-      "admin.role_change",
-      profileId
-    );
-    if (failure) setError(failure);
-    else router.refresh();
-    setBusy(false);
+    setDone(false);
+    try {
+      const supabase = createClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        setError("Your session has expired. Sign in again.");
+        return;
+      }
+
+      // The role change goes through the database's audited RPC. The database
+      // decides whether the caller may make the change, records who made it,
+      // and refuses privilege escalation. The browser never writes the role
+      // or the audit entry itself.
+      const { error: rpcError } = await supabase.rpc("set_user_role", {
+        target: profileId,
+        new_role: role,
+      });
+
+      if (rpcError) {
+        setError(rpcError.message);
+        return;
+      }
+
+      setDone(true);
+      router.refresh();
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "The role could not be changed."
+      );
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -98,8 +99,16 @@ export function RoleSelect({
       </Select>
       <Button size="sm" variant="outline" onClick={save} disabled={busy || role === currentRole}>
         {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
+        <span className="sr-only">Save role</span>
       </Button>
-      {error ? <span className="text-xs font-medium text-emerald-800">{error}</span> : null}
+      {done ? (
+        <span className="text-xs font-medium text-emerald-700">Role updated</span>
+      ) : null}
+      {error ? (
+        <span role="alert" className="text-xs font-medium text-rose-700">
+          {error}
+        </span>
+      ) : null}
     </div>
   );
 }
@@ -117,46 +126,27 @@ export function VerifyActions({ organisationId }: { organisationId: string }) {
   async function decide(status: "verified" | "rejected") {
     setBusy(status);
     setError(null);
-    const failure = await adminUpdate(
-      "organisations",
-      {
-        verification_status: status,
+    try {
+      const supabase = createClient();
+      // The database applies the decision, records it in the audit log and
+      // notifies the member. The browser cannot skip any of those steps.
+      const { error: rpcError } = await supabase.rpc("admin_verify_organisation", {
+        target: organisationId,
+        decision: status,
         verification_note: note || null,
-        verified_at: status === "verified" ? new Date().toISOString() : null,
-      },
-      { id: organisationId },
-      `admin.organisation_${status}`,
-      organisationId
-    );
-    if (failure) {
-      setError(failure);
-      setBusy(null);
-      return;
-    }
-
-    // Notify the submitting member.
-    const supabase = createClient();
-    const { data: org } = await supabase
-      .from("organisations")
-      .select("submitted_by, name")
-      .eq("id", organisationId)
-      .single();
-    if (org?.submitted_by) {
-      await supabase.rpc("send_notification", {
-        target: org.submitted_by,
-        title:
-          status === "verified"
-            ? `Organisation verified: ${org.name}`
-            : `Verification decision for ${org.name}`,
-        body:
-          status === "verified"
-            ? "Your organisation is now verified on SYNTRIX. Verified organisations can publish competitions and share datasets."
-            : `Your verification request was not approved. ${note || "Contact support for details."}`,
-        link: "/organisations",
       });
+      if (rpcError) throw rpcError;
+      setNote("");
+      router.refresh();
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "The decision could not be recorded."
+      );
+    } finally {
+      setBusy(null);
     }
-    router.refresh();
-    setBusy(null);
   }
 
   return (
@@ -192,7 +182,11 @@ export function VerifyActions({ organisationId }: { organisationId: string }) {
           Reject
         </Button>
       </div>
-      {error ? <p className="text-xs font-medium text-emerald-800">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="text-xs font-medium text-rose-700">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -216,35 +210,27 @@ export function DatasetModeration({
   async function decide(status: "approved" | "rejected") {
     setBusy(status);
     setError(null);
-    const failure = await adminUpdate(
-      "datasets",
-      { status, moderation_note: note || null },
-      { id: datasetId },
-      `admin.dataset_${status}`,
-      datasetId
-    );
-    if (failure) {
-      setError(failure);
-      setBusy(null);
-      return;
-    }
-    if (uploaderId) {
+    try {
       const supabase = createClient();
-      await supabase.rpc("send_notification", {
-        target: uploaderId,
-        title:
-          status === "approved"
-            ? "Your dataset has been approved"
-            : "Dataset review decision",
-        body:
-          status === "approved"
-            ? "Your dataset is now live in the SYNTRIX repository."
-            : `Your dataset was not approved. ${note || "See the moderation guidelines."}`,
-        link: "/dashboard/datasets",
+      // Moderation, the audit record and the notification are one database
+      // operation, so the record of who decided what is always complete.
+      const { error: rpcError } = await supabase.rpc("admin_moderate_dataset", {
+        target: datasetId,
+        decision: status,
+        moderation_note: note || null,
       });
+      if (rpcError) throw rpcError;
+      setNote("");
+      router.refresh();
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "The decision could not be recorded."
+      );
+    } finally {
+      setBusy(null);
     }
-    router.refresh();
-    setBusy(null);
   }
 
   return (
@@ -280,7 +266,11 @@ export function DatasetModeration({
           Reject
         </Button>
       </div>
-      {error ? <p className="text-xs font-medium text-emerald-800">{error}</p> : null}
+      {error ? (
+        <p role="alert" className="text-xs font-medium text-rose-700">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -292,23 +282,33 @@ export function ReportActions({ reportId }: { reportId: string }) {
   const [busy, setBusy] = React.useState<string | null>(null);
   const [open, setOpen] = React.useState(false);
   const [note, setNote] = React.useState("");
+  const [error, setError] = React.useState<string | null>(null);
 
   if (!isSupabaseConfigured()) return null;
 
   async function resolve(status: "resolved" | "dismissed") {
     setBusy(status);
-    const failure = await adminUpdate(
-      "reports",
-      { status, resolution_note: note || null },
-      { id: reportId },
-      `admin.report_${status}`,
-      reportId
-    );
-    if (!failure) {
+    setError(null);
+    try {
+      const supabase = createClient();
+      const { error: rpcError } = await supabase.rpc("admin_resolve_report", {
+        target: reportId,
+        decision: status,
+        resolution_note: note || null,
+      });
+      if (rpcError) throw rpcError;
       setOpen(false);
+      setNote("");
       router.refresh();
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "The decision could not be recorded."
+      );
+    } finally {
+      setBusy(null);
     }
-    setBusy(null);
   }
 
   return (
@@ -362,6 +362,11 @@ export function ReportActions({ reportId }: { reportId: string }) {
             Dismiss
           </Button>
         </DialogFooter>
+        {error ? (
+          <p role="alert" className="text-sm font-medium text-rose-700">
+            {error}
+          </p>
+        ) : null}
       </DialogContent>
     </Dialog>
   );

@@ -20,6 +20,7 @@ import { AccountStat } from "@/components/dashboard/account-stat";
 import { requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatNumber, formatRelative } from "@/lib/format";
+import type { ReputationEntry } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Dashboard" };
 
@@ -174,6 +175,24 @@ export default async function DashboardPage() {
   const publishedDatasets = publishedDatasetsResult?.count ?? 0;
   const scoredSubmissions = scoredSubmissionsResult?.count ?? 0;
 
+  // The reputation ledger and the profile-completeness check are real
+  // database queries, so the numbers on this page come from the member's
+  // own records.
+  const [reputationResult, completenessResult] = supabase
+    ? await Promise.all([
+        supabase.rpc("my_reputation"),
+        supabase.rpc("profile_completeness", { target_profile: userId }),
+      ])
+    : [{ data: [] }, { data: [] }];
+
+  const reputationEntries = (reputationResult.data ?? []) as unknown as ReputationEntry[];
+  const completeness = (completenessResult.data ?? []) as unknown as {
+    complete: boolean;
+    missing: string[];
+    percentage: number;
+  }[];
+  const profileStatus = completeness[0];
+
   const stats = [
     {
       label: "Datasets",
@@ -202,6 +221,13 @@ export default async function DashboardPage() {
       hint: "Verified completion",
       icon: Award,
       href: "/dashboard/learning",
+    },
+    {
+      label: "Reputation",
+      value: session.profile.points ?? 0,
+      hint: `${reputationEntries.length} award${reputationEntries.length === 1 ? "" : "s"}`,
+      icon: Sparkles,
+      href: `/people/${session.profile.username}`,
     },
   ];
 
@@ -344,6 +370,95 @@ export default async function DashboardPage() {
                 </li>
               ))}
             </ul>
+          )}
+        </AccountPanel>
+      </div>
+
+      {/* Reputation and profile strength */}
+      <div className="grid gap-3 sm:gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <AccountPanel
+          title="Reputation"
+          description="Points you have earned on SYNTRIX."
+          icon={<Sparkles className="h-4 w-4 text-emerald-600" />}
+          action={{
+            href: `/people/${session.profile.username}`,
+            label: "Public profile",
+          }}
+        >
+          {reputationEntries.length === 0 ? (
+            <p className="text-sm leading-6 text-slate-500">
+              No points yet. Pass a course assessment, publish an approved
+              dataset or complete your profile to start earning.
+            </p>
+          ) : (
+            <ul className="-mx-3 divide-y divide-slate-100">
+              {reputationEntries.slice(0, 5).map((entry, index) => (
+                <li
+                  key={`${entry.rule_key}-${entry.created_at}-${index}`}
+                  className="flex items-start gap-3 px-3 py-3"
+                >
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-slate-900">
+                      {entry.rule_label}
+                    </p>
+                    <p className="mt-0.5 text-xs leading-5 text-slate-500">
+                      {entry.reason}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-slate-400">
+                      {formatDate(entry.created_at)}
+                    </p>
+                  </div>
+                  <span className="shrink-0 text-sm font-semibold text-emerald-700">
+                    +{formatNumber(entry.rule_points)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </AccountPanel>
+
+        <AccountPanel
+          title="Profile strength"
+          description="A complete profile helps people find your work."
+          icon={<Users className="h-4 w-4 text-emerald-600" />}
+          action={{ href: "/dashboard/profile", label: "Edit profile" }}
+        >
+          {profileStatus ? (
+            <div>
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-2xl font-bold tracking-tight text-slate-900">
+                  {profileStatus.percentage}%
+                </span>
+                <span className="text-xs text-slate-500">
+                  {profileStatus.complete
+                    ? "Complete"
+                    : `${profileStatus.missing.length} item${
+                        profileStatus.missing.length === 1 ? "" : "s"
+                      } left`}
+                </span>
+              </div>
+              <Progress value={profileStatus.percentage} className="mt-2" />
+              {profileStatus.missing.length > 0 ? (
+                <ul className="mt-4 space-y-1.5">
+                  {profileStatus.missing.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-center gap-2 text-sm text-slate-600"
+                    >
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
+                      Add your {item.toLowerCase()}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm leading-6 text-slate-600">
+                  Your profile is complete. You have earned the profile
+                  completion points.
+                </p>
+              )}
+            </div>
+          ) : (
+            <p className="text-sm text-slate-500">Profile details unavailable.</p>
           )}
         </AccountPanel>
       </div>
