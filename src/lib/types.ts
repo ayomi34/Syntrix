@@ -256,6 +256,79 @@ export interface Certificate {
   issued_at: ISODate;
 }
 
+/** A graded final assessment attached to a course. */
+export interface Quiz {
+  id: string;
+  course_id: string;
+  title: string;
+  instructions: string | null;
+  pass_pct: number;
+  max_attempts: number;
+  time_limit_minutes: number | null;
+  is_published: boolean;
+}
+
+/**
+ * A question as delivered to the learner. The correct answer is deliberately
+ * absent — grading happens inside the database.
+ */
+export interface QuizQuestion {
+  quiz_id: string;
+  question_id: string;
+  prompt: string;
+  options: string[];
+  points: number;
+  question_position: number;
+}
+
+/** One graded attempt at a course assessment. */
+export interface QuizAttempt {
+  id: string;
+  quiz_id: string;
+  course_id: string;
+  profile_id: string;
+  score: number;
+  total_points: number;
+  percentage: number;
+  passed: boolean;
+  answers: QuizSubmission[];
+  submitted_at: ISODate;
+}
+
+/** The learner's answer for a single question. */
+export interface QuizSubmission {
+  question_id: string;
+  answer_index: number;
+}
+
+/** Per-question feedback returned after grading. */
+export interface QuizResult {
+  question_id: string;
+  prompt: string;
+  correct_index: number;
+  correct_option: string;
+  your_index: number | null;
+  your_option: string | null;
+  correct: boolean;
+  points: number;
+  points_awarded: number;
+  explanation: string | null;
+}
+
+/** The outcome of a graded attempt, as returned by `submit_course_quiz`. */
+export interface QuizSubmissionResult {
+  attempt_id: string;
+  score: number;
+  total_points: number;
+  percentage: number;
+  passed: boolean;
+  pass_pct: number;
+  attempts_used: number;
+  attempts_remaining: number;
+  certificate_code: string | null;
+  results: QuizResult[];
+}
+
 export interface Notification {
   id: string;
   profile_id: string;

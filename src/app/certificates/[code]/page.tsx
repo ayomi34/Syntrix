@@ -54,8 +54,8 @@ export default async function CertificatePage({
               Certificate verification
             </h1>
             <p className="mt-1.5 text-sm text-slate-600">
-              This certificate was issued by SYNTRIX on real course completion and
-              can be independently verified by its code.
+              This certificate was issued by SYNTRIX after a passing graded
+              assessment and can be independently verified by its code.
             </p>
           </div>
           <PrintCertificateButton />
@@ -119,9 +119,9 @@ export default async function CertificatePage({
               <span className="font-mono">
                 /certificates/{certificate.code}
               </span>
-              . Certificates are issued only when course completion records reach
-              100%. SYNTRIX certificates are not academic degrees and confer no
-              accreditation beyond the platform.
+              . Certificates are issued only after every lesson is complete and a
+              graded final assessment is passed. SYNTRIX certificates are not
+              academic degrees and confer no accreditation beyond the platform.
             </p>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Award, BookOpen, CheckCircle2, ExternalLink, GraduationCap } from "lucide-react";
+import { Award, BookOpen, CheckCircle2, ClipboardCheck, ExternalLink, GraduationCap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/misc";
@@ -21,20 +21,28 @@ export default async function MyLearningPage() {
   const supabase = createClient();
   const userId = session.profile.id;
 
-  const [{ data: enrollmentData }, { data: certificateData }] = await Promise.all([
-    supabase!
-      .from("enrollments")
-      .select(
-        "id, progress_pct, enrolled_at, completed_at, courses(title, slug, level, duration_hours)"
-      )
-      .eq("profile_id", userId)
-      .order("enrolled_at", { ascending: false }),
-    supabase!
-      .from("certificates")
-      .select("id, code, title, issued_at")
-      .eq("profile_id", userId)
-      .order("issued_at", { ascending: false }),
-  ]);
+  const [{ data: enrollmentData }, { data: certificateData }, { data: attemptData }] =
+    await Promise.all([
+      supabase!
+        .from("enrollments")
+        .select(
+          "id, progress_pct, enrolled_at, completed_at, courses(title, slug, level, duration_hours)"
+        )
+        .eq("profile_id", userId)
+        .order("enrolled_at", { ascending: false }),
+      supabase!
+        .from("certificates")
+        .select("id, code, title, issued_at")
+        .eq("profile_id", userId)
+        .order("issued_at", { ascending: false }),
+      supabase!
+        .from("quiz_attempts")
+        .select(
+          "id, course_id, score, total_points, percentage, passed, submitted_at, courses(title, slug)"
+        )
+        .eq("profile_id", userId)
+        .order("submitted_at", { ascending: false }),
+    ]);
 
   const enrollments = (enrollmentData ?? []) as unknown as {
     id: string;
@@ -49,6 +57,23 @@ export default async function MyLearningPage() {
     } | null;
   }[];
   const certificates = certificateData ?? [];
+
+  const attempts = (attemptData ?? []) as unknown as {
+    id: string;
+    course_id: string;
+    score: number;
+    total_points: number;
+    percentage: number;
+    passed: boolean;
+    submitted_at: string;
+    courses: { title: string; slug: string } | null;
+  }[];
+
+  // Only the most recent attempt per course is worth showing.
+  const latestAttempts = attempts.filter(
+    (attempt, index) =>
+      attempts.findIndex((other) => other.course_id === attempt.course_id) === index
+  );
 
   const completed = enrollments.filter((e) => e.completed_at).length;
   const inProgress = enrollments.length - completed;
@@ -105,7 +130,7 @@ export default async function MyLearningPage() {
             <EmptyState
               icon={BookOpen}
               title="No course enrolments"
-              description="Start a course in the Learning Centre. Progress is tracked lesson by lesson and certificates issue at 100% completion."
+              description="Start a course in the Learning Centre. Progress is tracked lesson by lesson, and a certificate is issued when you pass the final assessment."
               action={
                 <Button asChild>
                   <Link href="/learning">Open learning centre</Link>
@@ -157,8 +182,53 @@ export default async function MyLearningPage() {
       </AccountPanel>
 
       <AccountPanel
+        title="Assessment results"
+        description="Your most recent graded attempt at each course assessment."
+        icon={<ClipboardCheck className="h-4 w-4 text-emerald-600" />}
+      >
+        {latestAttempts.length === 0 ? (
+          <p className="rounded-lg border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">
+            No assessments attempted yet. Finish a course to unlock its final
+            assessment.
+          </p>
+        ) : (
+          <ul className="space-y-1">
+            {latestAttempts.map((attempt) => (
+              <li key={attempt.id}>
+                <Link
+                  href={`/learning/${attempt.courses?.slug ?? ""}#assessment`}
+                  className="group flex flex-col gap-2 rounded-lg px-3 py-3 transition-colors hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="min-w-0">
+                    <div className="truncate text-sm font-semibold text-slate-900 group-hover:text-emerald-700">
+                      {attempt.courses?.title ?? "Course assessment"}
+                    </div>
+                    <div className="mt-0.5 text-xs text-slate-500">
+                      {Number(attempt.score)} of {Number(attempt.total_points)} points
+                      {" · "}
+                      {formatDate(attempt.submitted_at)}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3">
+                    {attempt.passed ? (
+                      <Badge variant="default">Passed</Badge>
+                    ) : (
+                      <Badge variant="warning">Not passed</Badge>
+                    )}
+                    <span className="text-sm font-semibold text-slate-900">
+                      {Number(attempt.percentage).toFixed(0)}%
+                    </span>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </AccountPanel>
+
+      <AccountPanel
         title="Certificates"
-        description="Each certificate carries a unique verification code — no certificate is issued without real completion."
+        description="Each certificate carries a unique verification code — no certificate is issued without a passing, graded assessment."
         icon={<Award className="h-4 w-4 text-emerald-600" />}
       >
         {certificates.length === 0 ? (

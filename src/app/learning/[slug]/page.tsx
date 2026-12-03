@@ -8,7 +8,7 @@ import { ConfigNotice } from "@/components/shared/config-notice";
 import { CourseContent } from "@/components/learning/course-content";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionContext } from "@/lib/auth";
-import type { Course, Lesson, Module } from "@/lib/types";
+import type { Course, Lesson, Module, Quiz } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -70,9 +70,21 @@ export default async function CoursePage({
   let enrolled = false;
   let progressPct = 0;
   let certificateCode: string | null = null;
+  let attemptsUsed = 0;
+
+  // The assessment metadata is public so the course page can describe the
+  // assessment before anyone enrols. The questions themselves are served by
+  // `quiz_questions_for_course`, which only opens once every lesson is done.
+  const { data: quizData } = await supabase
+    .from("quizzes")
+    .select("*")
+    .eq("course_id", course.id)
+    .eq("is_published", true)
+    .maybeSingle();
+  const quiz = (quizData as Quiz | null) ?? null;
 
   if (session) {
-    const [{ data: progressData }, { data: enrollmentData }, { data: certData }] =
+    const [{ data: progressData }, { data: enrollmentData }, { data: certData }, { count: attemptCount }] =
       await Promise.all([
         supabase
           .from("lesson_progress")
@@ -90,11 +102,19 @@ export default async function CoursePage({
           .eq("profile_id", session.profile.id)
           .eq("course_id", course.id)
           .maybeSingle(),
+        quiz
+          ? supabase
+              .from("quiz_attempts")
+              .select("id", { count: "exact", head: true })
+              .eq("profile_id", session.profile.id)
+              .eq("course_id", course.id)
+          : Promise.resolve({ count: 0 } as { count: number }),
       ]);
     completedLessons = (progressData ?? []).map((row) => row.lesson_id);
     enrolled = Boolean(enrollmentData);
     progressPct = enrollmentData?.progress_pct ?? 0;
     certificateCode = certData?.code ?? null;
+    attemptsUsed = attemptCount ?? 0;
   }
 
   const totalLessons = modules.reduce((acc, module) => acc + module.lessons.length, 0);
@@ -131,23 +151,27 @@ export default async function CoursePage({
               {modules.length} modules · {totalLessons} lessons
             </span>
             <span className="font-medium text-emerald-700">
-              Verifiable certificate on completion
+              {quiz
+                ? `Graded assessment · ${quiz.pass_pct}% to pass`
+                : "Verifiable certificate on completion"}
             </span>
           </div>
         </Container>
       </div>
 
       <Container className="py-10">
-        <CourseContent
-          courseId={course.id}
-          courseTitle={course.title}
-          modules={modules}
-          signedIn={Boolean(session)}
-          enrolled={enrolled}
-          completedLessons={completedLessons}
-          initialProgress={progressPct}
-          certificateCode={certificateCode}
-        />
+          <CourseContent
+            courseId={course.id}
+            courseTitle={course.title}
+            modules={modules}
+            signedIn={Boolean(session)}
+            enrolled={enrolled}
+            completedLessons={completedLessons}
+            initialProgress={progressPct}
+            certificateCode={certificateCode}
+            quiz={quiz}
+            attemptsUsed={attemptsUsed}
+          />
       </Container>
     </>
   );
