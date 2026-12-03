@@ -3,22 +3,27 @@
 import * as React from "react";
 import { Download, ExternalLink, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
+/**
+ * Starts a dataset download.
+ *
+ * The request goes to the server route, which counts the download and then
+ * redirects to a short-lived signed URL. The count is therefore made by the
+ * platform when the file is served, not by the browser on its own.
+ */
 export function DatasetDownloadButton({
   datasetId,
-  fileUrl,
   sourceUrl,
   hasFile,
   isCatalogueEntry,
 }: {
   datasetId: string;
-  fileUrl: string | null;
   sourceUrl: string | null;
   hasFile: boolean;
   isCatalogueEntry: boolean;
 }) {
   const [loading, setLoading] = React.useState(false);
+  const [error, setError] = React.useState<string | null>(null);
 
   if (isCatalogueEntry || !hasFile) {
     if (sourceUrl) {
@@ -40,33 +45,43 @@ export function DatasetDownloadButton({
   }
 
   async function handleDownload() {
-    if (!fileUrl) return;
     setLoading(true);
+    setError(null);
     try {
-      if (isSupabaseConfigured()) {
-        const supabase = createClient();
-        // Record the download for the real counter, then serve the file.
-        await supabase.rpc("record_dataset_download", { dataset_id: datasetId });
+      const response = await fetch(`/api/datasets/${datasetId}/download`);
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null);
+        throw new Error(payload?.message ?? "The download could not be started.");
       }
-      window.open(fileUrl, "_blank", "noopener,noreferrer");
+      const { url } = await response.json();
+      window.open(url, "_blank", "noopener,noreferrer");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "The download could not be started.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <Button onClick={handleDownload} disabled={loading}>
-      {loading ? (
-        <>
-          <Loader2 className="h-4 w-4 animate-spin" />
-          Preparing download...
-        </>
-      ) : (
-        <>
-          <Download className="h-4 w-4" />
-          Download dataset
-        </>
-      )}
-    </Button>
+    <span className="inline-flex flex-col items-start gap-1">
+      <Button onClick={handleDownload} disabled={loading}>
+        {loading ? (
+          <>
+            <Loader2 className="h-4 w-4 animate-spin" />
+            Preparing download...
+          </>
+        ) : (
+          <>
+            <Download className="h-4 w-4" />
+            Download dataset
+          </>
+        )}
+      </Button>
+      {error ? (
+        <span role="alert" className="text-xs font-medium text-rose-600">
+          {error}
+        </span>
+      ) : null}
+    </span>
   );
 }

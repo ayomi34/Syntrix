@@ -30,10 +30,16 @@ import {
   ProfilePanel,
   ProfileSkillsPanel,
 } from "@/components/people/profile-panels";
+import { ReputationPanel } from "@/components/people/reputation-panel";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionContext } from "@/lib/auth";
 import { formatNumber } from "@/lib/format";
-import type { Profile, ProfileCompetitionResult } from "@/lib/types";
+import type {
+  Profile,
+  ProfileCompetitionResult,
+  ReputationEntry,
+  ReputationRule,
+} from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -172,6 +178,22 @@ export default async function PublicProfilePage({
   const certificates = certificatesResult.data ?? [];
   const competitionResults = (resultsResult.data ??
     []) as unknown as ProfileCompetitionResult[];
+
+  // The published reputation rules are public. The itemised ledger is
+  // private to its owner, so it is only requested when the viewer is the
+  // member (or an administrator, whose request the database allows).
+  const [rulesResult, ledgerResult] = await Promise.all([
+    supabase
+      .from("reputation_rules")
+      .select("key, label, description, points")
+      .eq("active", true)
+      .order("sort_order"),
+    isSelf
+      ? supabase.rpc("my_reputation")
+      : Promise.resolve({ data: [] as unknown[], error: null }),
+  ]);
+  const reputationRules = (rulesResult.data ?? []) as ReputationRule[];
+  const reputationEntries = (ledgerResult.data ?? []) as unknown as ReputationEntry[];
 
   const followers = followersResult.count ?? 0;
   const following = followingResult.count ?? 0;
@@ -380,6 +402,12 @@ export default async function PublicProfilePage({
             <ProfileSkillsPanel skills={profile.skills ?? []} />
             <ProfileInterestsPanel interests={profile.interests ?? []} />
             <ProfileCertificatesPanel certificates={certificates} />
+            <ReputationPanel
+              balance={profile.points ?? 0}
+              rules={reputationRules}
+              entries={reputationEntries}
+              showHistory={isSelf}
+            />
 
             <p className="px-1 text-xs leading-5 text-slate-400">
               Profile details are provided by the member. Phone numbers and

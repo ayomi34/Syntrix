@@ -22,7 +22,13 @@ import { cn } from "@/lib/utils";
  * slide-over sheet on phones, both driven by the same query string so the
  * URL stays shareable.
  */
-export function DatasetFilters({ sources }: { sources: string[] }) {
+export function DatasetFilters({
+  sources,
+  tags = [],
+}: {
+  sources: string[];
+  tags?: { tag: string; count: number }[];
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -31,11 +37,15 @@ export function DatasetFilters({ sources }: { sources: string[] }) {
 
   const activeCategory = searchParams.get("category") ?? "";
   const activeSource = searchParams.get("source") ?? "";
+  const activeTag = searchParams.get("tag") ?? "";
   const activeSort = searchParams.get("sort") ?? "recent";
 
-  const activeCount = [activeCategory, activeSource, activeSort !== "recent" ? activeSort : ""].filter(
-    Boolean
-  ).length;
+  const activeCount = [
+    activeCategory,
+    activeSource,
+    activeTag,
+    activeSort !== "recent" ? activeSort : "",
+  ].filter(Boolean).length;
 
   function apply(next: Record<string, string>) {
     const params = new URLSearchParams(searchParams.toString());
@@ -53,6 +63,15 @@ export function DatasetFilters({ sources }: { sources: string[] }) {
     const params = new URLSearchParams(searchParams.toString());
     if (category) params.set("category", category);
     else params.delete("category");
+    params.delete("page");
+    const query = params.toString();
+    return query ? `${pathname}?${query}` : pathname;
+  }
+
+  function tagHref(tag: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (tag) params.set("tag", tag);
+    else params.delete("tag");
     params.delete("page");
     const query = params.toString();
     return query ? `${pathname}?${query}` : pathname;
@@ -166,6 +185,37 @@ export function DatasetFilters({ sources }: { sources: string[] }) {
           <option value="downloads">Most downloaded</option>
         </Select>
       </div>
+
+      {tags.length > 0 ? (
+        <div>
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Tags
+          </h3>
+          <ul className="flex flex-wrap gap-1.5">
+            {tags.map(({ tag, count }) => {
+              const active = activeTag === tag;
+              return (
+                <li key={tag}>
+                  <Link
+                    href={tagHref(active ? "" : tag)}
+                    className={cn(
+                      "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs transition-colors",
+                      active
+                        ? "border-emerald-500 bg-emerald-500 text-white"
+                        : "border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700"
+                    )}
+                  >
+                    {tag}
+                    <span className={active ? "text-emerald-100" : "text-slate-400"}>
+                      {count}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
 
       <div className="flex gap-2">
         <Button type="button" className="flex-1" onClick={() => apply({ q })}>

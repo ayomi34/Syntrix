@@ -88,7 +88,7 @@ export function HeaderNav({
   function submitSearch(e: React.FormEvent) {
     e.preventDefault();
     const term = query.trim();
-    router.push(term ? `/datasets?q=${encodeURIComponent(term)}` : "/datasets");
+    router.push(term ? `/search?q=${encodeURIComponent(term)}` : "/search");
     setSearchOpen(false);
   }
 
@@ -143,7 +143,7 @@ export function HeaderNav({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search datasets, competitions…"
+              placeholder="Search everything on SYNTRIX…"
               aria-label="Search SYNTRIX"
               className="h-9 w-full rounded-full border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-emerald-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
             />
@@ -290,7 +290,7 @@ export function HeaderNav({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search datasets, competitions…"
+                placeholder="Search everything on SYNTRIX…"
                 aria-label="Search SYNTRIX"
                 className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 pl-10 pr-4 text-base text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
               />

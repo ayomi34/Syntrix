@@ -16,11 +16,14 @@ import { Separator } from "@/components/ui/misc";
 import { ConfigNotice } from "@/components/shared/config-notice";
 import { ReportButton } from "@/components/shared/report-button";
 import { DatasetDownloadButton } from "@/components/datasets/download-button";
+import { DatasetPreviewTable } from "@/components/datasets/dataset-preview-table";
+import { DatasetRatings } from "@/components/datasets/dataset-ratings";
+import { BookmarkButton } from "@/components/datasets/bookmark-button";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionContext } from "@/lib/auth";
 import { datasetCategoryLabel } from "@/lib/constants";
 import { formatDate, formatFileSize, formatNumber } from "@/lib/format";
-import type { Dataset } from "@/lib/types";
+import type { Dataset, DatasetReview } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -84,6 +87,56 @@ export default async function DatasetDetailPage({
     .neq("id", dataset.id)
     .limit(3);
 
+  // Real tags for this dataset.
+  const { data: tagRows } = await supabase
+    .from("dataset_tags")
+    .select("tag")
+    .eq("dataset_id", dataset.id)
+    .order("tag");
+  const tags = (tagRows ?? []).map((row) => row.tag);
+
+  // Real rating summary and reviews.
+  const { data: ratingSummary } = await supabase.rpc("dataset_rating_summary", {
+    target_dataset: dataset.id,
+  });
+  const averageRating =
+    ratingSummary && ratingSummary.length > 0 ? ratingSummary[0].average_rating : null;
+  const ratingCount =
+    ratingSummary && ratingSummary.length > 0 ? Number(ratingSummary[0].rating_count) : 0;
+
+  const { data: reviewRows } = await supabase
+    .from("dataset_reviews")
+    .select(
+      "id, dataset_id, profile_id, body, status, created_at, updated_at, profiles(username, full_name)"
+    )
+    .eq("dataset_id", dataset.id)
+    .eq("status", "published")
+    .order("created_at", { ascending: false })
+    .limit(20);
+  const reviews = ((reviewRows ?? []) as unknown as (DatasetReview & {
+    profiles: { username: string; full_name: string | null } | null;
+  })[]).map((row) => ({
+    id: row.id,
+    dataset_id: row.dataset_id,
+    profile_id: row.profile_id,
+    body: row.body,
+    status: row.status,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+    author: row.profiles ?? undefined,
+  }));
+
+  // Has the signed-in member already saved this dataset?
+  const { data: bookmarkRows } = session
+    ? await supabase
+        .from("dataset_bookmarks")
+        .select("dataset_id")
+        .eq("dataset_id", dataset.id)
+        .eq("profile_id", session.profile.id)
+        .limit(1)
+    : { data: [] as { dataset_id: string }[] };
+  const isBookmarked = Boolean(bookmarkRows && bookmarkRows.length > 0);
+
   const metaRows: { label: string; value: React.ReactNode }[] = [
     { label: "Source", value: dataset.source_name },
     {
@@ -119,6 +172,13 @@ export default async function DatasetDetailPage({
         : "See publisher documentation",
   });
   metaRows.push({ label: "Added to SYNTRIX", value: formatDate(dataset.created_at) });
+  if (dataset.publisher)
+    metaRows.push({ label: "Publisher", value: dataset.publisher });
+  if (dataset.published_at)
+    metaRows.push({ label: "Published", value: formatDate(dataset.published_at) });
+  metaRows.push({ label: "Version", value: `v${dataset.version}` });
+  if (dataset.last_updated_note)
+    metaRows.push({ label: "Latest change", value: dataset.last_updated_note });
 
   return (
     <>
@@ -154,7 +214,6 @@ export default async function DatasetDetailPage({
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <DatasetDownloadButton
               datasetId={dataset.id}
-              fileUrl={dataset.file_url}
               sourceUrl={dataset.source_url}
               hasFile={Boolean(dataset.file_path)}
               isCatalogueEntry={dataset.is_catalogue_entry}
@@ -164,8 +223,25 @@ export default async function DatasetDetailPage({
               {formatNumber(dataset.download_count)} downloads ·{" "}
               {formatNumber(dataset.view_count)} views
             </span>
+            {session ? (
+              <BookmarkButton datasetId={dataset.id} initialBookmarked={isBookmarked} />
+            ) : null}
             <ReportButton entityType="dataset" entityId={dataset.id} />
           </div>
+          {tags.length > 0 ? (
+            <ul className="mt-4 flex flex-wrap gap-1.5" aria-label="Dataset tags">
+              {tags.map((tag) => (
+                <li key={tag}>
+                  <Link
+                    href={`/datasets?tag=${encodeURIComponent(tag)}`}
+                    className="inline-block rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-emerald-300 hover:text-emerald-700"
+                  >
+                    {tag}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </Container>
       </div>
 
@@ -235,6 +311,37 @@ export default async function DatasetDetailPage({
               </section>
             ) : null}
           </div>
+
+          {dataset.file_path ? (
+            <section className="mt-10">
+              <h2 className="text-lg font-semibold text-slate-900">Data preview</h2>
+              <p className="mt-1 text-sm text-slate-600">
+                The first rows of the published file, with statistics computed
+                from the file itself.
+              </p>
+              <div className="mt-4">
+                <DatasetPreviewTable datasetId={dataset.id} />
+              </div>
+            </section>
+          ) : null}
+
+          <section className="mt-10">
+            <h2 className="text-lg font-semibold text-slate-900">Ratings and reviews</h2>
+            {dataset.status !== "approved" ? (
+              <p className="mt-2 text-sm text-slate-500">
+                Feedback opens once this dataset is published.
+              </p>
+            ) : null}
+            <div className="mt-4">
+              <DatasetRatings
+                datasetId={dataset.id}
+                averageRating={averageRating === null ? null : Number(averageRating)}
+                ratingCount={ratingCount}
+                initialReviews={reviews}
+                canRate={Boolean(session) && dataset.status === "approved"}
+              />
+            </div>
+          </section>
         </div>
 
         <aside>

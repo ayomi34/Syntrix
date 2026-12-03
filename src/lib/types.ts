@@ -83,8 +83,104 @@ export interface Dataset {
   moderation_note: string | null;
   download_count: number;
   view_count: number;
+  publisher: string | null;
+  published_at: ISODate | null;
+  version: number;
+  last_updated_note: string | null;
   created_at: ISODate;
   updated_at: ISODate;
+}
+
+/** A keyword attached to a dataset. */
+export interface DatasetTag {
+  dataset_id: string;
+  tag: string;
+  created_at: ISODate;
+}
+
+/** A dataset a member has saved for later. */
+export interface DatasetBookmark {
+  profile_id: string;
+  dataset_id: string;
+  created_at: ISODate;
+}
+
+/** A member's 1–5 star rating of a dataset. */
+export interface DatasetRating {
+  dataset_id: string;
+  profile_id: string;
+  rating: number;
+  created_at: ISODate;
+  updated_at: ISODate;
+}
+
+/** A written review of a dataset. */
+export interface DatasetReview {
+  id: string;
+  dataset_id: string;
+  profile_id: string;
+  body: string;
+  status: "published" | "hidden";
+  created_at: ISODate;
+  updated_at: ISODate;
+}
+
+/** One release of a dataset. */
+export interface DatasetVersion {
+  id: string;
+  dataset_id: string;
+  version: number;
+  file_path: string | null;
+  file_size: number | null;
+  row_count: number | null;
+  change_note: string | null;
+  published_at: ISODate | null;
+  created_by: string | null;
+  created_at: ISODate;
+}
+
+/** Column-level facts computed from a real preview of a dataset file. */
+export interface DatasetColumnStats {
+  name: string;
+  type: "number" | "integer" | "boolean" | "date" | "text";
+  missing: number;
+  distinct: number;
+  min: number | null;
+  max: number | null;
+  mean: number | null;
+}
+
+/** The result of a dataset preview request. */
+export interface DatasetPreview {
+  datasetId: string;
+  title: string;
+  fileFormat: string | null;
+  fileSize: number | null;
+  totalRows: number | null;
+  sampledRows: number;
+  columns: DatasetColumnStats[];
+  rows: (string | number | null)[][];
+  truncated: boolean;
+}
+
+/** A published SYNTRIX reputation rule. */
+export interface ReputationRule {
+  key: string;
+  label: string;
+  description: string;
+  points: number;
+}
+
+/** One entry from a member's reputation ledger. */
+export interface ReputationEntry {
+  rule_key: string;
+  rule_label: string;
+  rule_description: string;
+  rule_points: number;
+  reason: string;
+  source_type: string | null;
+  source_id: string | null;
+  created_at: ISODate;
 }
 
 export interface Competition {
