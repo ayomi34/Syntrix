@@ -7,6 +7,7 @@ import {
   BookOpen,
   Database,
   FolderKanban,
+  FolderOpen,
   LayoutDashboard,
   Settings,
   Shield,
@@ -35,6 +36,7 @@ const GROUPS: { title: string; items: NavItem[] }[] = [
     title: "Your work",
     items: [
       { href: "/dashboard/datasets", label: "Datasets", icon: Database },
+      { href: "/dashboard/collections", label: "Collections", icon: FolderOpen },
       { href: "/dashboard/competitions", label: "Competitions", icon: Trophy },
       { href: "/dashboard/projects", label: "Projects", icon: FolderKanban },
       { href: "/dashboard/learning", label: "Learning", icon: BookOpen },

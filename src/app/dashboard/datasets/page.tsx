@@ -19,6 +19,7 @@ import { requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatFileSize, formatNumber } from "@/lib/format";
 import type { Dataset } from "@/lib/types";
+import { DatasetActions } from "./dataset-actions";
 
 export const metadata: Metadata = { title: "My datasets" };
 
@@ -135,6 +136,18 @@ export default async function MyDatasetsPage() {
                         {formatNumber(dataset.download_count)}
                       </span>
                       <span>{formatDate(dataset.created_at)}</span>
+                      {dataset.visibility === "private" ? (
+                        <span className="rounded-full bg-slate-100 px-2 py-0.5 font-medium text-slate-600">
+                          Private
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="mt-2">
+                      <DatasetActions
+                        datasetId={dataset.id}
+                        status={dataset.status}
+                        visibility={dataset.visibility ?? "public"}
+                      />
                     </div>
                   </Link>
                 </li>
@@ -156,6 +169,7 @@ export default async function MyDatasetsPage() {
                       </span>
                     </TableHead>
                     <TableHead className="text-right">Uploaded</TableHead>
+                    <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -181,6 +195,9 @@ export default async function MyDatasetsPage() {
                         <Badge variant={statusVariant(dataset.status)}>
                           {STATUS_LABEL[dataset.status] ?? dataset.status}
                         </Badge>
+                        {dataset.visibility === "private" ? (
+                          <div className="mt-1 text-xs text-slate-500">Private</div>
+                        ) : null}
                       </TableCell>
                       <TableCell className="text-right text-slate-600">
                         {formatFileSize(dataset.file_size)}
@@ -190,6 +207,13 @@ export default async function MyDatasetsPage() {
                       </TableCell>
                       <TableCell className="text-right text-slate-500">
                         {formatDate(dataset.created_at)}
+                      </TableCell>
+                      <TableCell>
+                        <DatasetActions
+                          datasetId={dataset.id}
+                          status={dataset.status}
+                          visibility={dataset.visibility ?? "public"}
+                        />
                       </TableCell>
                     </TableRow>
                   ))}

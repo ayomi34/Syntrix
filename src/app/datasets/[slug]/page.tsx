@@ -8,6 +8,7 @@ import {
   FileText,
   MapPin,
   ShieldCheck,
+  Users,
 } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Badge } from "@/components/ui/badge";
@@ -15,10 +16,12 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/misc";
 import { ConfigNotice } from "@/components/shared/config-notice";
 import { ReportButton } from "@/components/shared/report-button";
-import { DatasetDownloadButton } from "@/components/datasets/download-button";
+import { DatasetExportMenu } from "@/components/datasets/dataset-export-menu";
 import { DatasetPreviewTable } from "@/components/datasets/dataset-preview-table";
 import { DatasetRatings } from "@/components/datasets/dataset-ratings";
 import { BookmarkButton } from "@/components/datasets/bookmark-button";
+import { CollectionPicker } from "@/components/datasets/collection-picker";
+import { ContributorManager } from "@/components/datasets/contributor-manager";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionContext } from "@/lib/auth";
 import { datasetCategoryLabel } from "@/lib/constants";
@@ -137,6 +140,62 @@ export default async function DatasetDetailPage({
     : { data: [] as { dataset_id: string }[] };
   const isBookmarked = Boolean(bookmarkRows && bookmarkRows.length > 0);
 
+  // Who is credited on this dataset.
+  const { data: contributorRows } = await supabase
+    .from("dataset_contributors")
+    .select("profile_id, role, credited_name")
+    .eq("dataset_id", dataset.id);
+
+  const contributors = (contributorRows ?? []) as {
+    profile_id: string;
+    role: string;
+    credited_name: string | null;
+  }[];
+
+  const contributorProfileIds = contributors.map((row) => row.profile_id);
+  const { data: contributorProfiles } = contributorProfileIds.length
+    ? await supabase
+        .from("profiles")
+        .select("id, username, full_name, avatar_url")
+        .in("id", contributorProfileIds)
+    : { data: [] as { id: string; username: string; full_name: string | null; avatar_url: string | null }[] };
+
+  const contributorProfileById = new Map(
+    (contributorProfiles ?? []).map((profile) => [profile.id, profile])
+  );
+
+  const shapedContributors = contributors.map((row) => {
+    const profile = contributorProfileById.get(row.profile_id);
+    return {
+      profile_id: row.profile_id,
+      username: profile?.username ?? null,
+      full_name: profile?.full_name ?? null,
+      avatar_url: profile?.avatar_url ?? null,
+      role: row.role,
+      credited_name: row.credited_name,
+    };
+  });
+
+  const isOwner = Boolean(session && dataset.uploaded_by === session.profile.id);
+  const isPrivileged =
+    session !== null &&
+    ["admin", "super_admin", "dataset_moderator"].includes(session.profile.role);
+
+  // The people who may be credited: anybody the dataset owner can see.
+  const { data: memberRows } = isOwner
+    ? await supabase
+        .from("profiles")
+        .select("id, username, full_name")
+        .order("username", { ascending: true })
+        .limit(200)
+    : { data: [] as { id: string; username: string; full_name: string | null }[] };
+
+  const members = (memberRows ?? []) as {
+    id: string;
+    username: string;
+    full_name: string | null;
+  }[];
+
   const metaRows: { label: string; value: React.ReactNode }[] = [
     { label: "Source", value: dataset.source_name },
     {
@@ -212,7 +271,7 @@ export default async function DatasetDetailPage({
             {dataset.description}
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <DatasetDownloadButton
+            <DatasetExportMenu
               datasetId={dataset.id}
               sourceUrl={dataset.source_url}
               hasFile={Boolean(dataset.file_path)}
@@ -225,6 +284,12 @@ export default async function DatasetDetailPage({
             </span>
             {session ? (
               <BookmarkButton datasetId={dataset.id} initialBookmarked={isBookmarked} />
+            ) : null}
+            {session ? <CollectionPicker datasetId={dataset.id} /> : null}
+            {dataset.file_path && dataset.status === "approved" ? (
+              <Button asChild variant="outline">
+                <Link href={`/playground?dataset=${dataset.id}`}>Open in Playground</Link>
+              </Button>
             ) : null}
             <ReportButton entityType="dataset" entityId={dataset.id} />
           </div>
@@ -324,6 +389,25 @@ export default async function DatasetDetailPage({
               </div>
             </section>
           ) : null}
+
+          <section className="mt-10">
+            <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
+              <Users className="h-4 w-4 text-emerald-600" />
+              Credits
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              The people who prepared this dataset. The uploader is recorded as
+              its owner.
+            </p>
+            <div className="mt-4 rounded-xl border border-slate-200 bg-white p-5 shadow-card">
+              <ContributorManager
+                datasetId={dataset.id}
+                initialContributors={shapedContributors}
+                members={members}
+                canEdit={isOwner || isPrivileged}
+              />
+            </div>
+          </section>
 
           <section className="mt-10">
             <h2 className="text-lg font-semibold text-slate-900">Ratings and reviews</h2>
