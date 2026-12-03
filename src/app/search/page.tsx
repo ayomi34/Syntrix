@@ -122,7 +122,7 @@ export default async function SearchPage({
     <>
       <PageHeader
         title="Search SYNTRIX"
-        description="One search across datasets, courses, competitions, projects, community discussions, people and organisations. Results respect your access: private and unpublished material never appears."
+        description="One search across datasets, courses, competitions, projects, community discussions, people and organisations. It covers published material only: datasets still in moderation, private projects and unverified organisations never appear."
       />
 
       <Container className="py-6 md:py-8">

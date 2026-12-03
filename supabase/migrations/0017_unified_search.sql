@@ -17,6 +17,11 @@
 -- member's phone number lives in `profile_private`), so a person search can
 -- only ever reveal what the directory already shows.
 --
+-- Migration 0020 tightens this further: row-level security alone let an
+-- administrator or an owner see their own unpublished material here, which
+-- did not match what the search page promises. The function now applies the
+-- public visibility rule explicitly, for every caller.
+--
 -- A trigram index backs the text matching so the search stays fast as the
 -- catalogue grows.
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -253,5 +258,7 @@ create index if not exists competitions_title_trgm_idx
   on public.competitions using gin (title gin_trgm_ops);
 create index if not exists projects_title_trgm_idx
   on public.projects using gin (title gin_trgm_ops);
-create index if not exists models_name_trgm_idx
+-- The name matches the column it indexes. Migration 0020 also drops the
+-- earlier `models_name_trgm_idx` if an older installation still carries it.
+create index if not exists profiles_username_trgm_idx
   on public.profiles using gin (username gin_trgm_ops);

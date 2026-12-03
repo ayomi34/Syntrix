@@ -7,10 +7,11 @@ import { checkRateLimit, clientIp } from "@/lib/rate-limit";
  *
  * Serves a dataset file and records the download.
  *
- * The count is incremented here, on the server, at the moment the file is
- * actually served — never from the browser. A member therefore cannot inflate
- * the download counter by calling a database function directly, and the
- * number on the dataset page reflects real downloads.
+ * The count is incremented here, on the server, and only once a usable file
+ * URL is in hand — never from the browser. A member therefore cannot inflate
+ * the download counter by calling a database function directly, a request
+ * that cannot produce a file does not move the number, and the count on the
+ * dataset page reflects real downloads.
  *
  * Catalogue entries have no file of their own; they point at the publisher's
  * own page, so there is nothing to serve and nothing to count.
@@ -76,30 +77,45 @@ export async function GET(
     );
   }
 
-  // Count the download server-side, once, for this request.
-  const admin = createAdminClient();
-  if (admin) {
-    await admin.rpc("record_dataset_download", { dataset_id: dataset.id });
-  }
-
   // A file stored on SYNTRIX is served through a short-lived signed URL so
   // the bucket does not have to be world-readable. A catalogue entry falls
   // back to the publisher's page.
+  const admin = createAdminClient();
+  let url: string | null = null;
+  let expiresInSeconds = 60;
+  let external = false;
+
   if (dataset.file_path && admin) {
     const { data: signed, error: signError } = await admin.storage
       .from("datasets")
       .createSignedUrl(dataset.file_path, 60);
     if (!signError && signed?.signedUrl) {
-      return NextResponse.json({ ok: true, url: signed.signedUrl, expiresInSeconds: 60 });
+      url = signed.signedUrl;
     }
   }
 
-  if (dataset.file_url) {
-    return NextResponse.json({ ok: true, url: dataset.file_url, external: true });
+  if (!url && dataset.file_url) {
+    url = dataset.file_url;
+    external = true;
+  }
+
+  if (!url) {
+    return NextResponse.json(
+      { ok: false, message: "The file could not be served right now." },
+      { status: 500 }
+    );
+  }
+
+  // Count the download server-side, once, and only now that a usable file
+  // URL is in hand. A request that fails to produce one is not a download
+  // and must not move the counter.
+  if (admin) {
+    await admin.rpc("record_dataset_download", { dataset_id: dataset.id });
   }
 
   return NextResponse.json(
-    { ok: false, message: "The file could not be served right now." },
-    { status: 500 }
+    external
+      ? { ok: true, url, external: true }
+      : { ok: true, url, expiresInSeconds }
   );
 }

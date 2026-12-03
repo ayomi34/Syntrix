@@ -327,13 +327,18 @@ export default async function DatasetDetailPage({
 
           <section className="mt-10">
             <h2 className="text-lg font-semibold text-slate-900">Ratings and reviews</h2>
+            {dataset.status !== "approved" ? (
+              <p className="mt-2 text-sm text-slate-500">
+                Feedback opens once this dataset is published.
+              </p>
+            ) : null}
             <div className="mt-4">
               <DatasetRatings
                 datasetId={dataset.id}
                 averageRating={averageRating === null ? null : Number(averageRating)}
                 ratingCount={ratingCount}
                 initialReviews={reviews}
-                canRate={Boolean(session)}
+                canRate={Boolean(session) && dataset.status === "approved"}
               />
             </div>
           </section>

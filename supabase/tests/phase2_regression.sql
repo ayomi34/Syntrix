@@ -65,6 +65,23 @@ values ('aaaaaaaa-0000-4000-8000-000000000011', 'aaaaaaaa-0000-4000-8000-0000000
         'Temporary report used by the Phase 2 regression suite.', 'open')
 on conflict (id) do nothing;
 
+-- A published dataset, so the feedback guards can be checked on both sides.
+insert into public.datasets (id, title, slug, description, category, source_name, licence,
+                             geographic_coverage, is_catalogue_entry, status, download_count, view_count, uploaded_by)
+values ('aaaaaaaa-0000-4000-8000-000000000012', 'REGRESSION Published Dataset', 'regression-published-dataset',
+        'Temporary published dataset used by the Phase 2 regression suite.', 'economy_finance',
+        'Regression suite', 'CC0', 'Nigeria', false, 'approved', 0, 0,
+        'aaaaaaaa-0000-4000-8000-000000000001')
+on conflict do nothing;
+
+-- An organisation awaiting verification.
+insert into public.organisations (id, name, slug, category, description, country, city,
+                                  verification_status, submitted_by)
+values ('aaaaaaaa-0000-4000-8000-000000000013', 'REGRESSION Organisation', 'regression-organisation',
+        'technology_company', 'Temporary organisation used by the Phase 2 regression suite.',
+        'Nigeria', 'Lagos', 'pending', 'aaaaaaaa-0000-4000-8000-000000000001')
+on conflict do nothing;
+
 -- Results are collected in a table rather than raised as notices, so the
 -- suite produces the same machine-readable output under psql and under a
 -- programmatic SQL runner.
@@ -419,6 +436,151 @@ begin
 end;
 $$;
 
+-- ═══════════════════════════════════════════════════════════════════════════
+-- 28–36. Search visibility, feedback guards and organisation verification
+-- ═══════════════════════════════════════════════════════════════════════════
+
+-- 28–30. Feedback belongs to published datasets only.
+set local role authenticated;
+select set_config('request.jwt.claims',
+  json_build_object('sub', 'aaaaaaaa-0000-4000-8000-000000000001', 'role', 'authenticated')::text, true);
+
+do $$
+declare
+  v_blocked boolean;
+  v_ratings integer;
+begin
+  -- The fixture dataset is pending again at this point.
+  v_blocked := false;
+  begin
+    insert into public.dataset_ratings (dataset_id, profile_id, rating)
+    values ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000001', 5);
+  exception when others then
+    v_blocked := true;
+  end;
+  perform public.regression_record('a member cannot rate a dataset that is not published',
+                           v_blocked);
+
+  v_blocked := false;
+  begin
+    insert into public.dataset_reviews (dataset_id, profile_id, body)
+    values ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000001',
+            'A review written while the dataset was still in moderation.');
+  exception when others then
+    v_blocked := true;
+  end;
+  perform public.regression_record('a member cannot review a dataset that is not published',
+                           v_blocked);
+
+  -- The published fixture accepts the same feedback.
+  insert into public.dataset_ratings (dataset_id, profile_id, rating)
+  values ('aaaaaaaa-0000-4000-8000-000000000012', 'aaaaaaaa-0000-4000-8000-000000000001', 4);
+
+  select count(*) into v_ratings from public.dataset_ratings
+   where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000012'
+     and profile_id = 'aaaaaaaa-0000-4000-8000-000000000001';
+  perform public.regression_record('a member can rate a published dataset',
+                           v_ratings = 1, 'ratings=' || v_ratings);
+end;
+$$;
+
+-- 31–32. Search is a catalogue of published material, whoever asks.
+set local role authenticated;
+select set_config('request.jwt.claims',
+  json_build_object('sub', 'aaaaaaaa-0000-4000-8000-000000000001', 'role', 'authenticated')::text, true);
+
+do $$
+declare
+  v_found integer;
+begin
+  select count(*) into v_found from public.unified_search('REGRESSION', 50) as u
+   where u.id = 'aaaaaaaa-0000-4000-8000-000000000010';
+  perform public.regression_record('search does not show an unpublished dataset to its owner',
+                           v_found = 0, 'found=' || v_found);
+end;
+$$;
+
+set local role authenticated;
+select set_config('request.jwt.claims',
+  json_build_object('sub', 'aaaaaaaa-0000-4000-8000-000000000002', 'role', 'authenticated')::text, true);
+
+do $$
+declare
+  v_found integer;
+begin
+  select count(*) into v_found from public.unified_search('REGRESSION', 50) as u
+   where u.id = 'aaaaaaaa-0000-4000-8000-000000000010';
+  perform public.regression_record('search does not show an unpublished dataset to an administrator',
+                           v_found = 0, 'found=' || v_found);
+end;
+$$;
+
+-- 33–36. Organisation verification is an audited database decision.
+set local role authenticated;
+select set_config('request.jwt.claims',
+  json_build_object('sub', 'aaaaaaaa-0000-4000-8000-000000000001', 'role', 'authenticated')::text, true);
+
+do $$
+declare
+  v_blocked boolean;
+begin
+  v_blocked := false;
+  begin
+    perform public.admin_verify_organisation(
+      'aaaaaaaa-0000-4000-8000-000000000013', 'verified', 'Not allowed'
+    );
+  exception when others then
+    v_blocked := true;
+  end;
+  perform public.regression_record('a member cannot verify an organisation', v_blocked);
+end;
+$$;
+
+set local role authenticated;
+select set_config('request.jwt.claims',
+  json_build_object('sub', 'aaaaaaaa-0000-4000-8000-000000000002', 'role', 'authenticated')::text, true);
+
+do $$
+declare
+  v_status text;
+  v_audited boolean;
+begin
+  perform public.admin_verify_organisation(
+    'aaaaaaaa-0000-4000-8000-000000000013', 'verified', 'Regression note'
+  );
+  select verification_status into v_status from public.organisations
+   where id = 'aaaaaaaa-0000-4000-8000-000000000013';
+  perform public.regression_record('an administrator can verify an organisation',
+                           v_status = 'verified', 'status=' || coalesce(v_status, 'null'));
+
+  select exists (
+    select 1 from public.audit_logs
+     where action = 'admin.organisation_verified'
+       and entity_id = 'aaaaaaaa-0000-4000-8000-000000000013'
+       and actor_id = 'aaaaaaaa-0000-4000-8000-000000000002'
+  ) into v_audited;
+  perform public.regression_record('the verification decision is audited in the database', v_audited);
+end;
+$$;
+
+-- The notification check runs in the submitter's own context, because a
+-- notification is private to the member it was sent to.
+set local role authenticated;
+select set_config('request.jwt.claims',
+  json_build_object('sub', 'aaaaaaaa-0000-4000-8000-000000000001', 'role', 'authenticated')::text, true);
+
+do $$
+declare
+  v_notified integer;
+begin
+  select count(*) into v_notified from public.notifications
+   where profile_id = 'aaaaaaaa-0000-4000-8000-000000000001'
+     and title like 'Organisation verified:%';
+  perform public.regression_record('the submitter is notified of the verification',
+                           v_notified >= 1, 'notifications=' || v_notified);
+end;
+$$;
+
 -- ─── Cleanup ─────────────────────────────────────────────────────────────
 reset role;
 
@@ -432,18 +594,21 @@ delete from public.audit_logs
                     'aaaaaaaa-0000-4000-8000-000000000003')
     or entity_id in ('aaaaaaaa-0000-4000-8000-000000000010',
                      'aaaaaaaa-0000-4000-8000-000000000011',
+                     'aaaaaaaa-0000-4000-8000-000000000012',
+                     'aaaaaaaa-0000-4000-8000-000000000013',
                      'aaaaaaaa-0000-4000-8000-000000000001');
 delete from public.reputation_ledger
  where profile_id in ('aaaaaaaa-0000-4000-8000-000000000001',
                       'aaaaaaaa-0000-4000-8000-000000000002',
                       'aaaaaaaa-0000-4000-8000-000000000003');
-delete from public.dataset_tags       where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000010';
-delete from public.dataset_bookmarks  where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000010';
-delete from public.dataset_ratings    where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000010';
-delete from public.dataset_reviews    where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000010';
-delete from public.dataset_versions   where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000010';
+delete from public.dataset_tags       where dataset_id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012');
+delete from public.dataset_bookmarks  where dataset_id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012');
+delete from public.dataset_ratings    where dataset_id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012');
+delete from public.dataset_reviews    where dataset_id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012');
+delete from public.dataset_versions   where dataset_id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012');
 delete from public.reports            where id = 'aaaaaaaa-0000-4000-8000-000000000011';
-delete from public.datasets           where id = 'aaaaaaaa-0000-4000-8000-000000000010';
+delete from public.organisations      where id = 'aaaaaaaa-0000-4000-8000-000000000013';
+delete from public.datasets           where id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012');
 delete from public.profiles
  where id in ('aaaaaaaa-0000-4000-8000-000000000001',
               'aaaaaaaa-0000-4000-8000-000000000002',
@@ -456,22 +621,33 @@ delete from auth.users
 commit;
 
 -- ─── Results ─────────────────────────────────────────────────────────────
+-- The results live in the session's temporary schema, so they disappear
+-- with the session and nothing is left behind in the database. The residue
+-- check is folded into the same result set, so one run reports everything.
+drop function public.regression_record(text, boolean, text);
+
 select
+  'RESULT' as section,
   case when passed then 'PASS' else 'FAIL' end as result,
   label,
   coalesce(detail, '') as detail
-from public.regression_results
-order by seq;
+from pg_temp.regress_results
 
-drop table public.regression_results;
-drop function public.regression_record(text, boolean, text);
+union all
 
--- ─── Residue check ───────────────────────────────────────────────────────
 select
-  (select count(*) from auth.users where id::text like 'aaaaaaaa-0000-4000-8000-0000000000%') as leftover_users,
-  (select count(*) from public.profiles where id::text like 'aaaaaaaa-0000-4000-8000-0000000000%') as leftover_profiles,
-  (select count(*) from public.datasets where id = 'aaaaaaaa-0000-4000-8000-000000000010') as leftover_datasets,
-  (select count(*) from public.reports where id = 'aaaaaaaa-0000-4000-8000-000000000011') as leftover_reports,
-  (select count(*) from public.reputation_ledger where profile_id::text like 'aaaaaaaa-0000-4000-8000-0000000000%') as leftover_ledger,
-  (select count(*) from public.audit_logs where actor_id::text like 'aaaaaaaa-0000-4000-8000-0000000000%') as leftover_audit,
-  (select count(*) from public.notifications where profile_id::text like 'aaaaaaaa-0000-4000-8000-0000000000%') as leftover_notifications;
+  'RESIDUE',
+  'INFO',
+  'nothing left behind',
+  json_build_object(
+    'auth_users', (select count(*) from auth.users where id::text like 'aaaaaaaa-0000-4000-8000-0000000000%'),
+    'profiles', (select count(*) from public.profiles where id::text like 'aaaaaaaa-0000-4000-8000-0000000000%'),
+    'datasets', (select count(*) from public.datasets where id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012')),
+    'reports', (select count(*) from public.reports where id = 'aaaaaaaa-0000-4000-8000-000000000011'),
+    'organisations', (select count(*) from public.organisations where id = 'aaaaaaaa-0000-4000-8000-000000000013'),
+    'reputation_ledger', (select count(*) from public.reputation_ledger where profile_id::text like 'aaaaaaaa-0000-4000-8000-0000000000%'),
+    'audit_logs', (select count(*) from public.audit_logs where actor_id::text like 'aaaaaaaa-0000-4000-8000-0000000000%'),
+    'notifications', (select count(*) from public.notifications where profile_id::text like 'aaaaaaaa-0000-4000-8000-0000000000%')
+  )::text
+
+order by section, result, label;
