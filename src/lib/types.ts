@@ -583,3 +583,232 @@ export interface AuditLog {
   metadata: Record<string, unknown> | null;
   created_at: ISODate;
 }
+
+// ─── AI Lab (Phase 4) ───────────────────────────────────────────────────────
+
+export interface AiWorkspace {
+  id: string;
+  profile_id: string;
+  name: string;
+  default_model: string | null;
+  created_at: ISODate;
+  updated_at: ISODate;
+}
+
+export interface AiDatasetColumn {
+  name: string;
+  kind: "number" | "integer" | "boolean" | "date" | "text";
+  missing: number;
+  missingShare: number;
+  unique: number;
+  numeric?: {
+    min: number;
+    max: number;
+    mean: number;
+    median: number;
+    stdDev: number;
+    q1: number;
+    q3: number;
+    sum: number;
+  };
+  categories?: { value: string; count: number; share: number }[];
+}
+
+export interface AiDataset {
+  id: string;
+  workspace_id: string;
+  profile_id: string;
+  name: string;
+  description: string | null;
+  source: "upload" | "repository";
+  repository_dataset_id: string | null;
+  storage_path: string | null;
+  file_name: string | null;
+  file_size: number | null;
+  row_count: number;
+  column_count: number;
+  columns: AiDatasetColumn[];
+  preview: Record<string, unknown>[];
+  checksum: string | null;
+  created_at: ISODate;
+  updated_at: ISODate;
+}
+
+export type AiLabTool =
+  | "assistant"
+  | "analyst"
+  | "python"
+  | "sql"
+  | "research"
+  | "visualisation"
+  | "statistics"
+  | "report";
+
+export interface AiConversation {
+  id: string;
+  workspace_id: string;
+  profile_id: string;
+  tool: AiLabTool;
+  title: string;
+  dataset_id: string | null;
+  model: string | null;
+  is_archived: boolean;
+  created_at: ISODate;
+  updated_at: ISODate;
+}
+
+export interface AiMessage {
+  id: string;
+  conversation_id: string;
+  role: "user" | "assistant" | "system";
+  content: string;
+  model: string | null;
+  prompt_tokens: number;
+  completion_tokens: number;
+  metadata: Record<string, unknown>;
+  created_at: ISODate;
+}
+
+export interface AiAnalysis {
+  id: string;
+  workspace_id: string;
+  profile_id: string;
+  dataset_id: string;
+  conversation_id: string | null;
+  tool: "analyst" | "statistics" | "visualisation";
+  question: string | null;
+  plan: Record<string, unknown>;
+  results: Record<string, unknown>;
+  summary: string | null;
+  status: "completed" | "failed";
+  model: string | null;
+  duration_ms: number | null;
+  created_at: ISODate;
+}
+
+export interface AiChartSpec {
+  chartType: "bar" | "line" | "pie" | "scatter" | "histogram" | "box" | "heatmap" | "area" | "frequency";
+  title: string;
+  subtitle: string | null;
+  xLabel: string | null;
+  yLabel: string | null;
+  series: { name: string; points: { label: string; x: number | null; y: number; group?: string }[] }[];
+  meta: Record<string, unknown>;
+}
+
+export interface AiChart {
+  id: string;
+  workspace_id: string;
+  profile_id: string;
+  dataset_id: string;
+  analysis_id: string | null;
+  title: string;
+  chart_type: AiChartSpec["chartType"];
+  spec: Record<string, unknown>;
+  data: Record<string, unknown>;
+  options: Record<string, unknown>;
+  created_at: ISODate;
+}
+
+export interface AiReportSection {
+  heading: string;
+  body: string;
+}
+
+export interface AiReport {
+  id: string;
+  workspace_id: string;
+  profile_id: string;
+  dataset_id: string | null;
+  analysis_id: string | null;
+  title: string;
+  status: "draft" | "final";
+  sections: AiReportSection[];
+  summary: string | null;
+  model: string | null;
+  version: number;
+  is_public: boolean;
+  share_token: string | null;
+  created_at: ISODate;
+  updated_at: ISODate;
+}
+
+export interface AiReportVersion {
+  id: string;
+  report_id: string;
+  version: number;
+  title: string;
+  sections: AiReportSection[];
+  summary: string | null;
+  model: string | null;
+  created_by: string | null;
+  created_at: ISODate;
+}
+
+export interface AiSavedCode {
+  id: string;
+  workspace_id: string;
+  profile_id: string;
+  language: "python" | "sql";
+  title: string;
+  code: string;
+  notes: string | null;
+  dataset_id: string | null;
+  created_at: ISODate;
+  updated_at: ISODate;
+}
+
+export interface AiExecution {
+  id: string;
+  workspace_id: string;
+  profile_id: string;
+  language: "python" | "sql";
+  code: string;
+  dataset_id: string | null;
+  status: "succeeded" | "failed" | "timeout" | "unavailable" | "error";
+  stdout: string | null;
+  stderr: string | null;
+  result: Record<string, unknown>;
+  duration_ms: number | null;
+  exit_code: number | null;
+  created_at: ISODate;
+}
+
+export interface ResearchProject {
+  id: string;
+  workspace_id: string;
+  profile_id: string;
+  title: string;
+  description: string | null;
+  research_question: string | null;
+  objectives: string[];
+  status: "planning" | "active" | "completed" | "archived";
+  created_at: ISODate;
+  updated_at: ISODate;
+}
+
+export interface ResearchNote {
+  id: string;
+  project_id: string;
+  profile_id: string;
+  title: string;
+  body: string;
+  kind: "note" | "question" | "method" | "literature" | "output" | "source";
+  source_url: string | null;
+  created_at: ISODate;
+  updated_at: ISODate;
+}
+
+export interface AiUsageLog {
+  id: string;
+  profile_id: string;
+  tool: string;
+  model: string;
+  status: "ok" | "error" | "rate_limited";
+  prompt_tokens: number;
+  completion_tokens: number;
+  latency_ms: number | null;
+  cost_usd: number | null;
+  conversation_id: string | null;
+  created_at: ISODate;
+}

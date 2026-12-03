@@ -252,6 +252,12 @@ export default async function CompetitionDetailPage({
                   Source: {competition.datasets.source_name} · Licence:{" "}
                   {competition.datasets.licence}
                 </div>
+                <Link
+                  href={`/ai-lab/datasets?import=${competition.datasets.id}`}
+                  className="mt-4 inline-flex text-sm font-medium text-emerald-700 hover:text-emerald-800"
+                >
+                  Import into the AI Lab to explore it →
+                </Link>
               </div>
             ) : (
               <p className="mt-3 text-sm leading-6 text-slate-600">

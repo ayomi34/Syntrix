@@ -26,6 +26,16 @@ export default async function AiPage() {
         description={`Practical help with data analysis, Python, SQL, statistics, machine learning and research methodology. Daily quota: ${AI_DAILY_REQUEST_LIMIT} conversations per member. The assistant never fabricates statistics or results.`}
       />
       <Container className="py-8">
+        <div className="mx-auto mb-6 max-w-3xl rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+          <p className="font-semibold">Looking for computed answers?</p>
+          <p className="mt-1 leading-6">
+            The AI Lab runs real statistics, Python and SQL against your data,
+            builds charts from the results and exports reports.{" "}
+            <a href="/ai-lab" className="font-medium underline">
+              Open the AI Lab →
+            </a>
+          </p>
+        </div>
         <div className="mx-auto max-w-3xl">
           {!configured ? (
             <ConfigNotice service="OpenRouter (AI assistant)">

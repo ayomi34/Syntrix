@@ -413,3 +413,44 @@ export const ALLOWED_SUBMISSION_EXTENSIONS = ["csv"];
 export const AI_DAILY_REQUEST_LIMIT = Number(
   process.env.OPENROUTER_DAILY_REQUEST_LIMIT ?? 20
 );
+
+// ─── AI Lab (Phase 4) ───────────────────────────────────────────────────────
+
+/** Tools exposed by the AI Lab workspace. */
+export const AI_LAB_TOOLS = [
+  { key: "analyst", label: "Data Analyst", description: "Ask questions about a dataset and get real computed results." },
+  { key: "python", label: "Python Assistant", description: "Generate, explain, debug and run Python for data science." },
+  { key: "sql", label: "SQL Assistant", description: "Write, explain and run SQL against your dataset." },
+  { key: "statistics", label: "Statistical Analysis", description: "Tests, intervals and diagnostics computed from your data." },
+  { key: "visualisation", label: "Visualisation Studio", description: "Charts built from real dataset values." },
+  { key: "research", label: "Research Assistant", description: "Projects, questions, methodology and literature notes." },
+  { key: "report", label: "Report Generator", description: "Analytical reports grounded in saved analyses." },
+] as const;
+
+export type AiLabTool = (typeof AI_LAB_TOOLS)[number]["key"] | "assistant";
+
+export const AI_LAB_TOOL_META: Record<string, { label: string; description: string }> = Object.fromEntries(
+  AI_LAB_TOOLS.map((tool) => [tool.key, { label: tool.label, description: tool.description }])
+);
+
+/** Chat-style tools (everything except the deterministic statistics engine). */
+export const AI_LAB_CHAT_TOOLS = AI_LAB_TOOLS.map((tool) => tool.key);
+
+/** Upload ceiling for AI Lab working datasets (Supabase bucket enforces the same). */
+export const AI_DATASET_MAX_BYTES = 25 * 1024 * 1024;
+
+/** Rows kept in memory for profiling and analysis; the file itself is stored whole. */
+export const AI_DATASET_MAX_ROWS = 50_000;
+
+/** Rows used for chart series so responses stay small. */
+export const AI_CHART_MAX_POINTS = 500;
+
+export const AI_DATASET_EXTENSIONS = ["csv", "tsv", "txt", "xlsx", "xls"] as const;
+
+/** Requests per user per day across every AI Lab tool. */
+export const AI_LAB_DAILY_REQUEST_LIMIT = Number(
+  process.env.OPENROUTER_DAILY_REQUEST_LIMIT ?? 60
+);
+
+/** Uploaded rows passed to the SQL/Python sandbox (kept small on purpose). */
+export const AI_SANDBOX_MAX_ROWS = 20_000;
