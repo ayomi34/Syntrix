@@ -164,7 +164,12 @@ green-grey neutral ramp for text, borders and surfaces.
   green instead of red.
 * **Tokens.** CSS variables in `src/app/globals.css` mirror the palette
   (`--primary`, `--ring`, `--border`, `--radius: 0.625rem`).
-* **Type.** Inter (Poppins kept as a fallback) with fluid heading sizes.
+* **Type.** Inter (Poppins kept as a fallback) with a fluid heading scale —
+  `text-display` (hero, `clamp(2.25rem, 6.6vw, 4.5rem)`), `text-headline`
+  (section headings, `clamp(1.75rem, 3.6vw, 2.75rem)`), `text-title`
+  (card headings) and `text-lead` (supporting paragraphs). Sizes scale
+  continuously between a 360px phone and a wide desktop, so no breakpoint
+  ever causes a jump in the type scale.
 * **Surfaces.** White cards, hairline borders, a soft shadow on rest and a
   lift + green border on hover.
 * **Navigation.** A slim white header with a green active underline, an inline
@@ -176,6 +181,38 @@ green-grey neutral ramp for text, borders and surfaces.
 * **Responsive rules.** 44px minimum touch targets, horizontally scrollable
   tab and chip rows, tables that scroll instead of overflowing, and safe-area
   padding for notched phones.
+
+### 10.1 Landing page — Kaggle structure, SYNTRIX content
+
+`src/app/page.tsx` reproduces the current Kaggle homepage flow, section for
+section, with every word, dataset, brand and action belonging to SYNTRIX:
+
+1. **Hero** (`src/components/landing/hero.tsx`) — audience switcher (data
+   seekers / benchmark builders / AI practitioners / competition setters), one
+   large headline, a full-width search field, a primary and secondary action,
+   a horizontally scrolling "Live now" competition rail and a layered green
+   SVG ridge backdrop.
+2. **Trusted publishers band** (`source-marquee.tsx`) — a seamless scrolling
+   row of Nigerian data publishers (NBS, CBN, NPC, NiMet …), with the live
+   repository sources taking precedence when the database has rows.
+3. **Featured datasets** (`dataset-showcase.tsx`) — underline tabs for *Most
+   downloaded*, *Recently added* and *Catalogue entries*, each with its count,
+   over a responsive card grid; falls back to topic tiles when a tab is empty.
+4. **Competitions** — open competitions in a snap-scrolling rail, with a
+   themed empty state and a "host a competition" panel for organisations.
+5. **Organisation CTA** — the green panel inviting institutions to publish a
+   competition, with the four guarantees the platform actually makes.
+6. **Platform totals and capabilities** — live counts (datasets, competitions,
+   courses, members) plus six capability tiles.
+7. **Learning** — published courses, or the course-track fallback.
+8. **About** — the mission, three trust pillars and the Nigeria-first band.
+9. **Footer** (`src/components/layout/site-footer.tsx`) — a Kaggle-style
+   multi-column directory (Platform, Community, Contribute, Company, Legal)
+   beside a brand column, and a slim bottom bar carrying the copyright,
+   locale and social links.
+
+Every section is server-rendered from Supabase, degrades honestly when the
+database is not configured, and never invents a statistic.
 
 ## 11. Roadmap (as built)
 

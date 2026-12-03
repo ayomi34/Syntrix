@@ -132,6 +132,37 @@ const config: Config = {
         yellow: GREEN,
         orange: GREEN,
       },
+      fontSize: {
+        xs: ["0.75rem", { lineHeight: "1.05rem" }],
+        sm: ["0.8125rem", { lineHeight: "1.2rem" }],
+        base: ["0.9375rem", { lineHeight: "1.5rem" }],
+        lg: ["1.0625rem", { lineHeight: "1.65rem" }],
+        xl: ["1.1875rem", { lineHeight: "1.75rem" }],
+        "2xl": ["1.375rem", { lineHeight: "1.9rem" }],
+        "3xl": ["1.75rem", { lineHeight: "2.1rem" }],
+        "4xl": ["2.125rem", { lineHeight: "2.4rem" }],
+        "5xl": ["2.75rem", { lineHeight: "1.08" }],
+        "6xl": ["3.5rem", { lineHeight: "1.04" }],
+        /* Fluid sizes: they scale with the viewport between phone and desktop.
+           `display` carries the hero, `headline` a section heading, `title` a
+           card heading and `lead` a paragraph of supporting copy. */
+        display: [
+          "clamp(2.25rem, 6.6vw, 4.5rem)",
+          { lineHeight: "1.02", letterSpacing: "-0.032em" },
+        ],
+        headline: [
+          "clamp(1.75rem, 3.6vw, 2.75rem)",
+          { lineHeight: "1.12", letterSpacing: "-0.024em" },
+        ],
+        title: [
+          "clamp(1.3125rem, 2.4vw, 1.875rem)",
+          { lineHeight: "1.24", letterSpacing: "-0.018em" },
+        ],
+        lead: [
+          "clamp(1.0625rem, 1.35vw, 1.3125rem)",
+          { lineHeight: "1.68" },
+        ],
+      },
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
@@ -171,12 +202,17 @@ const config: Config = {
           from: { opacity: "0", transform: "translateY(-8px)" },
           to: { opacity: "1", transform: "translateY(0)" },
         },
+        marquee: {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(-50%)" },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-in": "fade-in 0.3s ease-out",
         "slide-down": "slide-down 0.18s ease-out",
+        marquee: "marquee 38s linear infinite",
       },
     },
   },
