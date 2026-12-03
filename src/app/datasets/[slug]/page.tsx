@@ -404,6 +404,7 @@ export default async function DatasetDetailPage({
                 datasetId={dataset.id}
                 initialContributors={shapedContributors}
                 members={members}
+                ownerId={dataset.uploaded_by}
                 canEdit={isOwner || isPrivileged}
               />
             </div>

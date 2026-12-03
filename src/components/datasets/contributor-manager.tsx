@@ -40,11 +40,15 @@ export function ContributorManager({
   datasetId,
   initialContributors,
   members,
+  ownerId,
   canEdit,
 }: {
   datasetId: string;
   initialContributors: Contributor[];
   members: Member[];
+  /** The uploader. They are credited as the owner already, so they are not
+   *  offered again — the platform's credit is not an editable one. */
+  ownerId?: string | null;
   canEdit: boolean;
 }) {
   const [contributors, setContributors] = React.useState(initialContributors);
@@ -170,12 +174,14 @@ export function ContributorManager({
                 value={profileId}
                 onChange={(event) => setProfileId(event.target.value)}
               >
-                {members.map((member) => (
-                  <option key={member.id} value={member.id}>
-                    {member.full_name ?? member.username}
-                    {member.username ? ` (@${member.username})` : ""}
-                  </option>
-                ))}
+                {members
+                  .filter((member) => member.id !== ownerId)
+                  .map((member) => (
+                    <option key={member.id} value={member.id}>
+                      {member.full_name ?? member.username}
+                      {member.username ? ` (@${member.username})` : ""}
+                    </option>
+                  ))}
               </Select>
             </div>
             <div className="space-y-1">

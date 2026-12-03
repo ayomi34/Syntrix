@@ -899,6 +899,120 @@ begin
 end;
 $$;
 
+-- ═══════════════════════════════════════════════════════════════════════════
+-- 37–42. The credits on a dataset: who may write them, and what they say
+-- ═══════════════════════════════════════════════════════════════════════════
+-- The person who uploaded a dataset is credited as its owner, by the
+-- platform. The credit says who owns the work: it may not be demoted,
+-- removed, or handed to somebody else, and the owner of a dataset may name
+-- the people who worked on it.
+set local role authenticated;
+select set_config('request.jwt.claims',
+  json_build_object('sub', 'aaaaaaaa-0000-4000-8000-000000000001', 'role', 'authenticated')::text, true);
+
+do $$
+declare
+  v_role text;
+  v_blocked boolean;
+  v_count integer;
+begin
+  -- 37. The owner credit cannot be demoted. The write goes through, and the
+  --     role goes back to what the platform set.
+  update public.dataset_contributors set role = 'contributor'
+   where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000012'
+     and profile_id = 'aaaaaaaa-0000-4000-8000-000000000001';
+  select role into v_role from public.dataset_contributors
+   where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000012'
+     and profile_id = 'aaaaaaaa-0000-4000-8000-000000000001';
+  perform public.regression_record('the owner credit cannot be demoted',
+                           v_role = 'owner', 'role=' || coalesce(v_role, 'null'));
+
+  -- 38. The owner credit cannot be removed.
+  v_blocked := false;
+  begin
+    delete from public.dataset_contributors
+     where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000012'
+       and profile_id = 'aaaaaaaa-0000-4000-8000-000000000001';
+  exception when others then
+    v_blocked := true;
+  end;
+  select count(*) into v_count from public.dataset_contributors
+   where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000012'
+     and profile_id = 'aaaaaaaa-0000-4000-8000-000000000001';
+  perform public.regression_record('the owner credit cannot be removed',
+                           v_blocked and v_count = 1, 'rows=' || v_count);
+
+  -- 39. The owner of a dataset may credit somebody who worked on it.
+  v_blocked := false;
+  begin
+    insert into public.dataset_contributors (dataset_id, profile_id, role)
+    values ('aaaaaaaa-0000-4000-8000-000000000012',
+            'aaaaaaaa-0000-4000-8000-000000000004', 'contributor');
+  exception when others then
+    v_blocked := true;
+  end;
+  select count(*) into v_count from public.dataset_contributors
+   where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000012'
+     and profile_id = 'aaaaaaaa-0000-4000-8000-000000000004';
+  perform public.regression_record('the owner of a dataset may credit a collaborator',
+                           not v_blocked and v_count = 1, 'rows=' || v_count);
+
+  -- 40. The 'owner' role is the uploader's alone.
+  update public.dataset_contributors set role = 'owner'
+   where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000012'
+     and profile_id = 'aaaaaaaa-0000-4000-8000-000000000004';
+  select role into v_role from public.dataset_contributors
+   where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000012'
+     and profile_id = 'aaaaaaaa-0000-4000-8000-000000000004';
+  perform public.regression_record('the owner role cannot be given to somebody else',
+                           v_role = 'contributor', 'role=' || coalesce(v_role, 'null'));
+end;
+$$;
+
+-- A contributor on somebody else's dataset cannot change the credits.
+-- The write is not refused with an error: the row is simply not the
+-- contributor's to write, so the rule that governs it never lets the
+-- statement reach the row. The credit is therefore left as it was.
+set local role authenticated;
+select set_config('request.jwt.claims',
+  json_build_object('sub', 'aaaaaaaa-0000-4000-8000-000000000004', 'role', 'authenticated')::text, true);
+
+do $$
+declare
+  v_role text;
+  v_count integer;
+begin
+  update public.dataset_contributors set role = 'maintainer'
+   where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000012'
+     and profile_id = 'aaaaaaaa-0000-4000-8000-000000000004';
+  select role into v_role from public.dataset_contributors
+   where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000012'
+     and profile_id = 'aaaaaaaa-0000-4000-8000-000000000004';
+  perform public.regression_record('a contributor cannot rewrite the credits',
+                           v_role = 'contributor', 'role=' || coalesce(v_role, 'null'));
+
+  delete from public.dataset_contributors
+   where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000012'
+     and profile_id = 'aaaaaaaa-0000-4000-8000-000000000004';
+  select count(*) into v_count from public.dataset_contributors
+   where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000012'
+     and profile_id = 'aaaaaaaa-0000-4000-8000-000000000004';
+  perform public.regression_record('a contributor cannot remove a credit',
+                           v_count = 1, 'rows=' || v_count);
+end;
+$$;
+
+-- The owner credit is the platform's, so the platform can still set it.
+reset role;
+
+select public.regression_record('the platform may set the owner credit',
+  exists (
+    select 1 from public.dataset_contributors
+     where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000012'
+       and profile_id = 'aaaaaaaa-0000-4000-8000-000000000001'
+       and role = 'owner'
+  ));
+
 -- ─── Cleanup ─────────────────────────────────────────────────────────────
 reset role;
 
