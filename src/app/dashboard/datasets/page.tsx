@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Database, Plus } from "lucide-react";
+import { Database, Download, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
+import { AccountHeader } from "@/components/dashboard/account-header";
+import { AccountPanel } from "@/components/dashboard/account-panel";
 import {
   Table,
   TableBody,
@@ -21,6 +23,13 @@ export const metadata: Metadata = { title: "My datasets" };
 
 export const dynamic = "force-dynamic";
 
+const STATUS_LABEL: Record<string, string> = {
+  approved: "Published",
+  pending: "In review",
+  draft: "Draft",
+  rejected: "Rejected",
+};
+
 export default async function MyDatasetsPage() {
   const session = await requireSession();
   const supabase = createClient();
@@ -31,45 +40,82 @@ export default async function MyDatasetsPage() {
     .order("created_at", { ascending: false });
   const datasets = (data ?? []) as Dataset[];
 
-  return (
-    <div>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">My datasets</h1>
-          <p className="mt-1.5 text-sm text-slate-600">
-            Everything you have uploaded, with moderation status and download
-            counts.
-          </p>
-        </div>
-        <Button asChild>
-          <Link href="/datasets/new">
-            <Plus className="h-4 w-4" />
-            Upload dataset
-          </Link>
-        </Button>
-      </div>
+  const published = datasets.filter((d) => d.status === "approved").length;
+  const inReview = datasets.filter((d) => d.status === "pending").length;
+  const totalDownloads = datasets.reduce((sum, d) => sum + (d.download_count ?? 0), 0);
 
-      <div className="mt-6">
-        {datasets.length === 0 ? (
-          <EmptyState
-            icon={Database}
-            title="You have not uploaded any datasets"
-            description="Share data you have the right to distribute — Nigerian datasets power competitions, research and learning across the platform."
-            action={
-              <Button asChild>
-                <Link href="/datasets/new">Upload your first dataset</Link>
-              </Button>
-            }
-          />
-        ) : (
-          <div className="rounded-xl border border-slate-200 bg-white shadow-card">
+  return (
+    <div className="space-y-6">
+      <AccountHeader
+        eyebrow="Your work"
+        title="My datasets"
+        description="Everything you have uploaded, with moderation status, file size and real download counts."
+        actions={
+          <Button asChild size="sm">
+            <Link href="/datasets/new">
+              <Plus className="h-4 w-4" />
+              Upload dataset
+            </Link>
+          </Button>
+        }
+      />
+
+      {datasets.length === 0 ? (
+        <EmptyState
+          icon={Database}
+          title="You have not uploaded any datasets"
+          description="Share data you have the right to distribute — Nigerian datasets power competitions, research and learning across the platform."
+          action={
+            <Button asChild>
+              <Link href="/datasets/new">Upload your first dataset</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <>
+          <div className="grid grid-cols-3 gap-3">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+                Published
+              </p>
+              <p className="mt-2 text-2xl font-bold text-slate-900">{published}</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+                In review
+              </p>
+              <p className="mt-2 text-2xl font-bold text-slate-900">{inReview}</p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+                Downloads
+              </p>
+              <p className="mt-2 text-2xl font-bold text-slate-900">
+                {formatNumber(totalDownloads)}
+              </p>
+            </div>
+          </div>
+
+          <AccountPanel
+            title="Uploads"
+            description={`${datasets.length} dataset${datasets.length === 1 ? "" : "s"} on your account.`}
+            icon={<Database className="h-4 w-4 text-emerald-600" />}
+            bodyClassName="p-0"
+          >
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Dataset</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Size</TableHead>
-                  <TableHead className="text-right">Downloads</TableHead>
+                  <TableHead className="hidden text-right sm:table-cell">
+                    Size
+                  </TableHead>
+                  <TableHead className="text-right">
+                    <span className="inline-flex items-center gap-1">
+                      <Download className="h-3.5 w-3.5" />
+                      Downloads
+                    </span>
+                  </TableHead>
                   <TableHead className="text-right">Uploaded</TableHead>
                 </TableRow>
               </TableHeader>
@@ -83,8 +129,11 @@ export default async function MyDatasetsPage() {
                       >
                         {dataset.title}
                       </Link>
+                      <div className="mt-0.5 max-w-xs truncate text-xs text-slate-500">
+                        {dataset.source_name}
+                      </div>
                       {dataset.moderation_note ? (
-                        <div className="mt-0.5 text-xs text-slate-500">
+                        <div className="mt-1 max-w-xs text-xs text-slate-500">
                           {dataset.moderation_note}
                         </div>
                       ) : null}
@@ -99,14 +148,10 @@ export default async function MyDatasetsPage() {
                               : "warning"
                         }
                       >
-                        {dataset.status === "approved"
-                          ? "Published"
-                          : dataset.status === "pending"
-                            ? "In review"
-                            : dataset.status}
+                        {STATUS_LABEL[dataset.status] ?? dataset.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-right text-slate-600">
+                    <TableCell className="hidden text-right text-slate-600 sm:table-cell">
                       {formatFileSize(dataset.file_size)}
                     </TableCell>
                     <TableCell className="text-right text-slate-600">
@@ -119,9 +164,9 @@ export default async function MyDatasetsPage() {
                 ))}
               </TableBody>
             </Table>
-          </div>
-        )}
-      </div>
+          </AccountPanel>
+        </>
+      )}
     </div>
   );
 }

@@ -20,6 +20,26 @@ import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import type { Profile } from "@/lib/types";
 
+function FormSection({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
+      <div className="border-b border-slate-100 px-5 py-4">
+        <h2 className="text-base font-semibold text-slate-900">{title}</h2>
+        <p className="mt-0.5 text-sm leading-6 text-slate-500">{description}</p>
+      </div>
+      <div className="space-y-4 p-5">{children}</div>
+    </section>
+  );
+}
+
 export function ProfileForm({
   profile,
   phoneInitial,
@@ -52,7 +72,12 @@ export function ProfileForm({
     setSaved(false);
   }
 
-  function toggleChip(list: string[], setList: (v: string[]) => void, value: string, max: number) {
+  function toggleChip(
+    list: string[],
+    setList: (v: string[]) => void,
+    value: string,
+    max: number
+  ) {
     if (list.includes(value)) setList(list.filter((v) => v !== value));
     else if (list.length < max) setList([...list, value]);
   }
@@ -106,15 +131,19 @@ export function ProfileForm({
 
       // Phone numbers live in a private table: visible only to the owner and
       // administrators, never on public profiles or public API responses.
-      const { error: privateError } = await supabase.from("profile_private").upsert(
-        {
-          profile_id: profile.id,
-          phone: parsed.data.phone || null,
-        },
-        { onConflict: "profile_id" }
-      );
+      const { error: privateError } = await supabase
+        .from("profile_private")
+        .upsert(
+          {
+            profile_id: profile.id,
+            phone: parsed.data.phone || null,
+          },
+          { onConflict: "profile_id" }
+        );
       if (privateError) {
-        setError(`Profile saved, but the phone number could not be stored: ${privateError.message}`);
+        setError(
+          `Profile saved, but the phone number could not be stored: ${privateError.message}`
+        );
         return;
       }
       setSaved(true);
@@ -127,9 +156,11 @@ export function ProfileForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-3xl space-y-6">
-      <section className="space-y-4">
-        <h2 className="text-base font-semibold text-slate-900">Identity</h2>
+    <form onSubmit={handleSubmit} className="space-y-4">
+      <FormSection
+        title="Identity"
+        description="Your name, handle and headline — the first thing other members see."
+      >
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="fullName">Full name</Label>
@@ -181,12 +212,16 @@ export function ProfileForm({
             value={form.bio}
             onChange={(e) => set("bio", e.target.value)}
           />
-          <p className="text-xs text-slate-400">{form.bio.length}/1000 characters</p>
+          <p className="text-xs text-slate-400">
+            {form.bio.length}/1000 characters
+          </p>
         </div>
-      </section>
+      </FormSection>
 
-      <section className="space-y-4">
-        <h2 className="text-base font-semibold text-slate-900">Location and contact</h2>
+      <FormSection
+        title="Location and contact"
+        description="Where you are and how people reach you. Your phone number is never published."
+      >
         <div className="grid gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
             <Label htmlFor="country">Country</Label>
@@ -227,7 +262,11 @@ export function ProfileForm({
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="city">City</Label>
-            <Input id="city" value={form.city} onChange={(e) => set("city", e.target.value)} />
+            <Input
+              id="city"
+              value={form.city}
+              onChange={(e) => set("city", e.target.value)}
+            />
           </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -240,6 +279,9 @@ export function ProfileForm({
               value={form.phone}
               onChange={(e) => set("phone", e.target.value)}
             />
+            <p className="text-xs text-slate-400">
+              Stored privately — never shown on your public profile.
+            </p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="website">Website / portfolio</Label>
@@ -252,26 +294,34 @@ export function ProfileForm({
             />
           </div>
         </div>
-      </section>
+      </FormSection>
 
-      <section className="space-y-3">
-        <h2 className="text-base font-semibold text-slate-900">Skills</h2>
+      <FormSection
+        title="Skills"
+        description="Up to 25 skills. These power the directory filters and match you to opportunities."
+      >
         <div className="flex flex-wrap gap-2">
           {skills.map((skill) => (
             <span
               key={skill}
-              className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800"
+              className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800"
             >
               {skill}
               <button
                 type="button"
                 onClick={() => setSkills(skills.filter((s) => s !== skill))}
                 aria-label={`Remove ${skill}`}
+                className="rounded-full p-0.5 transition-colors hover:bg-emerald-200"
               >
                 <X className="h-3 w-3" />
               </button>
             </span>
           ))}
+          {skills.length === 0 ? (
+            <p className="text-sm text-slate-500">
+              No skills added yet — start typing below.
+            </p>
+          ) : null}
         </div>
         <div className="flex gap-2">
           <Input
@@ -298,16 +348,18 @@ export function ProfileForm({
                 key={suggestion}
                 type="button"
                 onClick={() => toggleChip(skills, setSkills, suggestion, 25)}
-                className="rounded-full border border-slate-200 px-2.5 py-1 text-xs text-slate-500 hover:border-emerald-300 hover:text-emerald-700"
+                className="rounded-full border border-slate-200 px-2.5 py-1 text-xs text-slate-500 transition-colors hover:border-emerald-300 hover:text-emerald-700"
               >
                 + {suggestion}
               </button>
             ))}
         </div>
-      </section>
+      </FormSection>
 
-      <section className="space-y-3">
-        <h2 className="text-base font-semibold text-slate-900">Areas of interest</h2>
+      <FormSection
+        title="Areas of interest"
+        description="Up to 15 topics. We use these to surface relevant datasets, competitions and discussions."
+      >
         <div className="flex flex-wrap gap-2">
           {INTEREST_SUGGESTIONS.map((interest) => {
             const selected = interests.includes(interest);
@@ -329,31 +381,41 @@ export function ProfileForm({
             );
           })}
         </div>
-      </section>
+      </FormSection>
 
-      {error ? (
-        <p className="rounded-md border-l-4 border-emerald-600 bg-emerald-50 px-3 py-2 text-sm text-emerald-900" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {saved ? (
-        <p className="flex items-center gap-2 rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-          <CheckCircle2 className="h-4 w-4" />
-          Profile saved.
-        </p>
-      ) : null}
-
-      <div className="flex items-center gap-3">
-        <Button type="submit" disabled={loading}>
-          {loading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Saving...
-            </>
-          ) : (
-            "Save profile"
-          )}
-        </Button>
+      {/* Sticky action bar */}
+      <div className="sticky bottom-[72px] z-30 -mx-4 mt-6 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:bottom-0 lg:mx-0 lg:rounded-xl lg:border lg:px-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-h-[20px] text-sm">
+            {error ? (
+              <p
+                className="rounded-md border-l-4 border-emerald-600 bg-emerald-50 px-3 py-2 text-emerald-900"
+                role="alert"
+              >
+                {error}
+              </p>
+            ) : saved ? (
+              <p className="flex items-center gap-2 text-emerald-700">
+                <CheckCircle2 className="h-4 w-4" />
+                Profile saved.
+              </p>
+            ) : (
+              <p className="text-slate-500">
+                Changes appear on your public profile immediately.
+              </p>
+            )}
+          </div>
+          <Button type="submit" disabled={loading} className="shrink-0">
+            {loading ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Saving...
+              </>
+            ) : (
+              "Save profile"
+            )}
+          </Button>
+        </div>
       </div>
     </form>
   );
