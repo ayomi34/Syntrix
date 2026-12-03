@@ -43,7 +43,7 @@ export default async function LearningPage({
     <>
       <PageHeader
         title="SYNTRIX Learning Centre"
-        description="Structured courses built for Nigerian learners and the global market: practical projects, knowledge checks and verifiable certificates issued only on real completion."
+        description="Structured courses built for Nigerian learners and the global market: practical projects, a graded final assessment and verifiable certificates issued only after a passing result."
       />
       <Container className="py-8">
         {!supabase ? (
@@ -93,7 +93,7 @@ export default async function LearningPage({
                   </p>
                   <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
                     <span>{course.duration_hours} hours</span>
-                    <span className="font-semibold text-emerald-700">Certificate included</span>
+                    <span className="font-semibold text-emerald-700">Graded assessment · certificate</span>
                   </div>
                 </Link>
                 ))}

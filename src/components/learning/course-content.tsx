@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Award, CheckCircle2, Loader2, Lock, PlayCircle } from "lucide-react";
+import { Award, CheckCircle2, ClipboardCheck, Loader2, Lock, PlayCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/misc";
 import {
@@ -14,7 +14,8 @@ import {
 } from "@/components/ui/accordion";
 import { Markdown } from "@/components/shared/markdown";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/client";
-import type { Lesson, Module } from "@/lib/types";
+import type { Lesson, Module, Quiz } from "@/lib/types";
+import { CourseQuiz } from "@/components/learning/course-quiz";
 
 type ModuleWithLessons = Module & { lessons: Lesson[] };
 
@@ -27,6 +28,8 @@ export function CourseContent({
   completedLessons,
   initialProgress,
   certificateCode,
+  quiz,
+  attemptsUsed: initialAttemptsUsed,
 }: {
   courseId: string;
   courseTitle: string;
@@ -36,6 +39,8 @@ export function CourseContent({
   completedLessons: string[];
   initialProgress: number;
   certificateCode: string | null;
+  quiz: Quiz | null;
+  attemptsUsed: number;
 }) {
   const router = useRouter();
   const totalLessons = modules.reduce((acc, module) => acc + module.lessons.length, 0);
@@ -127,7 +132,9 @@ export function CourseContent({
         .eq("profile_id", user.id)
         .eq("course_id", courseId);
 
-      // Issue a verifiable certificate only on genuine 100% completion.
+      // The certificate is NOT created here. It is issued by the database
+      // inside `submit_course_quiz`, and only after a graded attempt that
+      // passes. The browser has no way to mint one.
       if (nextProgress === 100 && !certCode) {
         const { data: existing } = await supabase
           .from("certificates")
@@ -135,20 +142,7 @@ export function CourseContent({
           .eq("profile_id", user.id)
           .eq("course_id", courseId)
           .maybeSingle();
-        if (existing) {
-          setCertCode(existing.code);
-        } else {
-          const { data: created } = await supabase
-            .from("certificates")
-            .insert({
-              profile_id: user.id,
-              course_id: courseId,
-              title: `SYNTRIX Certificate of Completion — ${courseTitle}`,
-            })
-            .select("code")
-            .single();
-          if (created) setCertCode(created.code);
-        }
+        if (existing) setCertCode(existing.code);
       }
     } catch {
       setError("Could not update your progress. Check your connection and try again.");
@@ -157,69 +151,88 @@ export function CourseContent({
     }
   }
 
+  const lessonsComplete = completed.length >= totalLessons && totalLessons > 0;
+
   return (
     <div className="grid gap-10 lg:grid-cols-[1fr_300px]">
-      <div>
-        <Accordion type="multiple" className="w-full">
-          {modules.map((module) => (
-            <AccordionItem key={module.id} value={module.id}>
-              <AccordionTrigger>
-                <div>
-                  <div className="text-left">
-                    <span className="text-xs font-medium uppercase tracking-wide text-slate-400">
-                      Module {module.position}
-                    </span>
-                    <div>{module.title}</div>
+      <div className="space-y-8">
+        <div>
+          <Accordion type="multiple" className="w-full">
+            {modules.map((module) => (
+              <AccordionItem key={module.id} value={module.id}>
+                <AccordionTrigger>
+                  <div>
+                    <div className="text-left">
+                      <span className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                        Module {module.position}
+                      </span>
+                      <div>{module.title}</div>
+                    </div>
                   </div>
-                </div>
-              </AccordionTrigger>
-              <AccordionContent>
-                {module.summary ? (
-                  <p className="mb-4 text-sm text-slate-600">{module.summary}</p>
-                ) : null}
-                <div className="space-y-4">
-                  {module.lessons.map((lesson) => {
-                    const done = completed.includes(lesson.id);
-                    return (
-                      <div
-                        key={lesson.id}
-                        className="rounded-xl border border-slate-200 bg-white shadow-card p-5"
-                      >
-                        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                          <div>
-                            <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                              <PlayCircle
-                                className={`h-4 w-4 ${done ? "text-emerald-600" : "text-slate-400"}`}
-                              />
-                              {lesson.title}
-                            </h3>
-                            <div className="mt-1 text-xs text-slate-400">
-                              {lesson.duration_minutes} minutes
+                </AccordionTrigger>
+                <AccordionContent>
+                  {module.summary ? (
+                    <p className="mb-4 text-sm text-slate-600">{module.summary}</p>
+                  ) : null}
+                  <div className="space-y-4">
+                    {module.lessons.map((lesson) => {
+                      const done = completed.includes(lesson.id);
+                      return (
+                        <div
+                          key={lesson.id}
+                          className="rounded-xl border border-slate-200 bg-white shadow-card p-5"
+                        >
+                          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                            <div>
+                              <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                                <PlayCircle
+                                  className={`h-4 w-4 ${done ? "text-emerald-600" : "text-slate-400"}`}
+                                />
+                                {lesson.title}
+                              </h3>
+                              <div className="mt-1 text-xs text-slate-400">
+                                {lesson.duration_minutes} minutes
+                              </div>
                             </div>
+                            <Button
+                              size="sm"
+                              variant={done ? "outline" : "secondary"}
+                              onClick={() => toggleLesson(lesson.id)}
+                              disabled={busy !== null}
+                            >
+                              {busy === lesson.id ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : done ? (
+                                <CheckCircle2 className="h-3.5 w-3.5" />
+                              ) : null}
+                              {done ? "Completed" : "Mark complete"}
+                            </Button>
                           </div>
-                          <Button
-                            size="sm"
-                            variant={done ? "outline" : "secondary"}
-                            onClick={() => toggleLesson(lesson.id)}
-                            disabled={busy !== null}
-                          >
-                            {busy === lesson.id ? (
-                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                            ) : done ? (
-                              <CheckCircle2 className="h-3.5 w-3.5" />
-                            ) : null}
-                            {done ? "Completed" : "Mark complete"}
-                          </Button>
+                          <Markdown content={lesson.content_md} className="md-body mt-4" />
                         </div>
-                        <Markdown content={lesson.content_md} className="md-body mt-4" />
-                      </div>
-                    );
-                  })}
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
+                      );
+                    })}
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+
+        <CourseQuiz
+          courseId={courseId}
+          quiz={quiz}
+          signedIn={signedIn}
+          enrolled={isEnrolled}
+          completedLessons={completed.length}
+          totalLessons={totalLessons}
+          certificateCode={certCode}
+          attemptsUsed={initialAttemptsUsed}
+          onCertificateIssued={(code) => {
+            setCertCode(code);
+            router.refresh();
+          }}
+        />
       </div>
 
       <aside className="space-y-6">
@@ -234,6 +247,26 @@ export function CourseContent({
             </div>
             <Progress value={progress} className="mt-2" />
           </div>
+
+          {quiz ? (
+            <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                <ClipboardCheck className="h-3.5 w-3.5 text-emerald-600" />
+                Final assessment
+              </p>
+              <p className="mt-1 text-xs leading-5 text-slate-500">
+                {lessonsComplete
+                  ? `Unlocked. ${quiz.max_attempts} attempts, ${quiz.pass_pct}% to pass.`
+                  : `Locked until you finish all ${totalLessons} lessons.`}
+              </p>
+              <a
+                href="#assessment"
+                className="mt-2 inline-block text-xs font-medium text-emerald-700 hover:text-emerald-800"
+              >
+                {lessonsComplete ? "Go to the assessment" : "See assessment details"}
+              </a>
+            </div>
+          ) : null}
 
           <div className="mt-5 space-y-2">
             {!signedIn ? (
@@ -258,15 +291,18 @@ export function CourseContent({
               </Button>
             ) : (
               <p className="text-xs leading-5 text-slate-500">
-                Complete every lesson to earn your verifiable SYNTRIX certificate.
-                Certificates are issued only at 100% completion and can be validated
-                by anyone with the code.
+                Finish every lesson, then pass the final assessment to earn your
+                verifiable SYNTRIX certificate. Certificates are issued by the
+                platform only after a passing, graded attempt — never by the
+                browser.
               </p>
             )}
           </div>
 
           {error ? (
-            <p className="mt-3 rounded-md border-l-4 border-emerald-600 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">{error}</p>
+            <p className="mt-3 rounded-md border-l-4 border-emerald-600 bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+              {error}
+            </p>
           ) : null}
         </div>
 
@@ -278,7 +314,7 @@ export function CourseContent({
           <p className="mt-2 text-xs leading-5 text-emerald-800">
             Every certificate carries a unique verification code and links to a
             public verification page. We never fabricate certificates: they are
-            generated by real completion records only.
+            issued by the platform after a real, passing assessment.
           </p>
         </div>
       </aside>
