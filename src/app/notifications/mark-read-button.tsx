@@ -30,7 +30,12 @@ export function MarkAllReadButton() {
   }
 
   return (
-    <Button variant="outline" onClick={markAllRead} disabled={loading}>
+    <Button
+      variant="outline"
+      onClick={markAllRead}
+      disabled={loading}
+      className="w-full sm:w-auto"
+    >
       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCheck className="h-4 w-4" />}
       Mark all as read
     </Button>

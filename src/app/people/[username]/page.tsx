@@ -192,9 +192,9 @@ export default async function PublicProfilePage({
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex w-full shrink-0 items-center gap-2 md:w-auto">
               {isSelf ? (
-                <Button asChild variant="outline">
+                <Button asChild variant="outline" className="w-full md:w-auto">
                   <Link href="/dashboard/profile">Edit profile</Link>
                 </Button>
               ) : (
@@ -226,13 +226,13 @@ export default async function PublicProfilePage({
       <Container className="grid gap-8 py-10 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-10">
         <div className="space-y-8">
           <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-            <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-4">
+            <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-4 sm:px-5">
               <FolderKanban className="h-4 w-4 text-emerald-600" />
               <h2 className="text-base font-semibold text-slate-900">
                 Portfolio projects
               </h2>
             </div>
-            <div className="p-5">
+            <div className="p-4 sm:p-5">
               {(projectsResult.data ?? []).length === 0 ? (
                 <p className="text-sm text-slate-500">No published projects yet.</p>
               ) : (
@@ -266,7 +266,7 @@ export default async function PublicProfilePage({
           </section>
 
           <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-            <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-4">
+            <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-4 sm:px-5">
               <Trophy className="h-4 w-4 text-emerald-600" />
               <h2 className="text-base font-semibold text-slate-900">
                 Competition achievements
@@ -317,10 +317,10 @@ export default async function PublicProfilePage({
 
         <aside className="space-y-6">
           <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-            <div className="border-b border-slate-100 px-5 py-4">
+            <div className="border-b border-slate-100 px-4 py-4 sm:px-5">
               <h2 className="text-sm font-semibold text-slate-900">Skills</h2>
             </div>
-            <div className="flex flex-wrap gap-1.5 p-5">
+            <div className="flex flex-wrap gap-1.5 p-4 sm:p-5">
               {(profile.skills ?? []).length > 0 ? (
                 (profile.skills ?? []).map((skill) => (
                   <Badge key={skill} variant="default">
@@ -334,10 +334,10 @@ export default async function PublicProfilePage({
           </section>
 
           <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-            <div className="border-b border-slate-100 px-5 py-4">
+            <div className="border-b border-slate-100 px-4 py-4 sm:px-5">
               <h2 className="text-sm font-semibold text-slate-900">Interests</h2>
             </div>
-            <div className="flex flex-wrap gap-1.5 p-5">
+            <div className="flex flex-wrap gap-1.5 p-4 sm:p-5">
               {(profile.interests ?? []).length > 0 ? (
                 (profile.interests ?? []).map((interest) => (
                   <Badge key={interest} variant="outline">
@@ -351,7 +351,7 @@ export default async function PublicProfilePage({
           </section>
 
           <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-            <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-4">
+            <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-4 sm:px-5">
               <Award className="h-4 w-4 text-emerald-600" />
               <h2 className="text-sm font-semibold text-slate-900">
                 Verified certificates
@@ -386,11 +386,11 @@ export default async function PublicProfilePage({
           </section>
 
           <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-            <div className="flex items-center gap-2 border-b border-slate-100 px-5 py-4">
+            <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-4 sm:px-5">
               <Database className="h-4 w-4 text-emerald-600" />
               <h2 className="text-sm font-semibold text-slate-900">Datasets shared</h2>
             </div>
-            <div className="p-5">
+            <div className="p-4 sm:p-5">
               {(datasetsResult.data ?? []).length === 0 ? (
                 <p className="text-sm text-slate-500">No approved datasets yet.</p>
               ) : (

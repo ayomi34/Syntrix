@@ -29,7 +29,7 @@ export default async function NotificationsPage() {
 
   return (
     <AccountShell session={session}>
-      <div className="space-y-6">
+      <div className="space-y-5 sm:space-y-6">
         <AccountHeader
           eyebrow="Community"
           title="Notifications"
@@ -59,7 +59,7 @@ export default async function NotificationsPage() {
                 <li key={notification.id}>
                   <Link
                     href={notification.link ?? "/notifications"}
-                    className={`flex items-start justify-between gap-4 rounded-lg px-3 py-3 transition-colors ${
+                    className={`flex flex-col gap-1 rounded-lg px-3 py-3 transition-colors sm:flex-row sm:items-start sm:justify-between sm:gap-4 ${
                       notification.is_read
                         ? "hover:bg-slate-50"
                         : "bg-emerald-50 hover:bg-emerald-100"

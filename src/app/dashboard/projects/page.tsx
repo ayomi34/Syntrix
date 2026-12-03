@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FolderKanban, Plus } from "lucide-react";
+import { CheckCircle2, FolderKanban, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { AccountHeader } from "@/components/dashboard/account-header";
 import { AccountPanel } from "@/components/dashboard/account-panel";
+import { AccountStat } from "@/components/dashboard/account-stat";
 import { requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatNumber } from "@/lib/format";
@@ -28,13 +29,13 @@ export default async function MyProjectsPage() {
   const published = projects.filter((p) => p.status === "published").length;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <AccountHeader
         eyebrow="Your work"
         title="My projects"
         description="Portfolio projects demonstrate your skills to recruiters, collaborators and the wider community."
         actions={
-          <Button asChild size="sm">
+          <Button asChild size="sm" className="w-full sm:w-auto">
             <Link href="/projects/new">
               <Plus className="h-4 w-4" />
               New project
@@ -56,23 +57,17 @@ export default async function MyProjectsPage() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-                Projects
-              </p>
-              <p className="mt-2 text-2xl font-bold text-slate-900">
-                {formatNumber(projects.length)}
-              </p>
-            </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-                Published
-              </p>
-              <p className="mt-2 text-2xl font-bold text-emerald-700">
-                {formatNumber(published)}
-              </p>
-            </div>
+          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+            <AccountStat
+              label="Projects"
+              value={formatNumber(projects.length)}
+              icon={FolderKanban}
+            />
+            <AccountStat
+              label="Published"
+              value={formatNumber(published)}
+              icon={CheckCircle2}
+            />
           </div>
 
           <AccountPanel

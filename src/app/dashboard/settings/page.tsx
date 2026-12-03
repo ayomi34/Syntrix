@@ -48,7 +48,7 @@ export default async function SettingsPage() {
   const profile = session.profile;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <AccountHeader
         eyebrow="Account"
         title="Settings"

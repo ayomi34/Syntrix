@@ -21,7 +21,7 @@ export function AccountHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 border-b border-slate-200 pb-6 lg:flex-row lg:items-end lg:justify-between",
+        "flex flex-col gap-4 border-b border-slate-200 pb-5 sm:pb-6 lg:flex-row lg:items-end lg:justify-between",
         className
       )}
     >
@@ -39,7 +39,9 @@ export function AccountHeader({
         ) : null}
       </div>
       {actions ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+        <div className="flex w-full shrink-0 flex-wrap items-center gap-2 sm:w-auto lg:justify-end">
+          {actions}
+        </div>
       ) : null}
     </div>
   );

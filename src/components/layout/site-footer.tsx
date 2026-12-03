@@ -1,7 +1,12 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Github, Linkedin, Twitter, Youtube } from "lucide-react";
 import { LogoMark } from "./logo";
 import { Container } from "./container";
+import { AccountFooter } from "./account-footer";
+import { isAccountPath } from "@/lib/routes";
 
 /**
  * Kaggle-style footer: a wide multi-column link directory with a brand
@@ -67,6 +72,12 @@ const SOCIALS = [
 ];
 
 export function SiteFooter() {
+  const pathname = usePathname();
+
+  // Signed-in pages get the slim account footer: no platform pitch, no
+  // "create a free account" call to action.
+  if (isAccountPath(pathname)) return <AccountFooter />;
+
   return (
     <footer className="mt-auto border-t border-slate-200 bg-white">
       <Container className="py-12 md:py-16">

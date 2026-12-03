@@ -8,6 +8,9 @@ import { createClient } from "@/lib/supabase/server";
  * The account shell: an identity card and a grouped navigation rail on the
  * left, the page content on the right. Shared by the dashboard and the
  * notifications page so the whole account area feels like one product.
+ *
+ * Phones get a compact identity strip above the content — the navigation
+ * itself lives in the fixed account tab bar at the bottom of the screen.
  */
 export async function AccountShell({
   children,
@@ -30,8 +33,8 @@ export async function AccountShell({
   }
 
   return (
-    <Container className="py-6 md:py-8">
-      <div className="grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8">
+    <Container className="py-4 sm:py-6 lg:py-8">
+      <div className="grid gap-5 sm:gap-6 lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-8">
         <aside className="lg:sticky lg:top-20 lg:self-start">
           <div className="lg:mb-5">
             <AccountUserCard profile={context.profile} unread={unread} />
