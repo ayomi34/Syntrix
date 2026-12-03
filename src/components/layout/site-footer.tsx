@@ -105,8 +105,7 @@ export function SiteFooter() {
               </Link>
             </div>
             <p className="mt-3 text-xs leading-5 text-slate-400">
-              Core access to datasets, competitions and courses is free. Prizes are
-              denominated in Nigerian Naira (NGN / &#8358;).
+              Core access to datasets, competitions and courses is free.
             </p>
           </div>
 
@@ -140,10 +139,7 @@ export function SiteFooter() {
       <div className="border-t border-slate-200 bg-slate-50">
         <Container className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs leading-5 text-slate-400">
-            &copy; {new Date().getFullYear()} SYNTRIX. Prices in Nigerian Naira
-            (NGN / &#8358;); dates in DD/MM/YYYY (Africa/Lagos). No institutional
-            partnership or endorsement is claimed unless formally verified on the
-            organisation&apos;s profile.
+            &copy; {new Date().getFullYear()} SYNTRIX. Where Data Meets Discovery.
           </p>
           <div className="flex items-center gap-5">
             <span className="text-xs text-slate-400">Nigeria · English</span>

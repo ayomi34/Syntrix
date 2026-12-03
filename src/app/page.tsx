@@ -371,15 +371,16 @@ export default async function HomePage() {
                 Competition submissions open soon
               </h3>
               <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
-                Verified organisations can publish competitions at any time. Create a
-                free account to be notified when the first challenges go live.
+                Verified organisations can publish competitions at any time, and
+                every challenge lists its metric, its data and its prize before the
+                first submission is accepted.
               </p>
               <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
                 <Button asChild>
-                  <Link href="/signup">Create account</Link>
+                  <Link href="/competitions/new">Host a competition</Link>
                 </Button>
                 <Button asChild variant="outline">
-                  <Link href="/competitions/new">Host a competition</Link>
+                  <Link href="/datasets">Explore the repository</Link>
                 </Button>
               </div>
             </div>
@@ -561,7 +562,7 @@ export default async function HomePage() {
                   <Link href="/learning">Browse the catalogue</Link>
                 </Button>
                 <Button asChild variant="outline">
-                  <Link href="/signup">Create a free account</Link>
+                  <Link href="/community">Ask the community</Link>
                 </Button>
               </div>
             </div>
@@ -590,7 +591,7 @@ export default async function HomePage() {
               </p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
                 <Button asChild size="lg">
-                  <Link href="/signup">Create your free account</Link>
+                  <Link href="/datasets">Explore the repository</Link>
                 </Button>
                 <Button asChild variant="outline" size="lg">
                   <Link href="/about">Learn more about SYNTRIX</Link>
