@@ -23,13 +23,13 @@ export default async function DashboardProfilePage() {
     : { data: null };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <AccountHeader
         eyebrow="Account"
         title="My profile"
         description="This information appears on your public profile and is used for competitions, certificates and community features."
         actions={
-          <Button asChild variant="outline" size="sm">
+          <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
             <Link href={`/people/${session.profile.username}`}>
               <ExternalLink className="h-4 w-4" />
               View public profile

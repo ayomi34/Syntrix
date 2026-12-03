@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Award, BookOpen, ExternalLink } from "lucide-react";
+import { Award, BookOpen, CheckCircle2, ExternalLink, GraduationCap } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/misc";
 import { EmptyState } from "@/components/shared/empty-state";
 import { AccountHeader } from "@/components/dashboard/account-header";
 import { AccountPanel } from "@/components/dashboard/account-panel";
+import { AccountStat } from "@/components/dashboard/account-stat";
 import { requireSession } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatNumber } from "@/lib/format";
@@ -59,43 +60,34 @@ export default async function MyLearningPage() {
     : 0;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <AccountHeader
         eyebrow="Your work"
         title="My learning"
         description="Course progress and the certificates you have earned through verified completion."
         actions={
-          <Button asChild size="sm">
+          <Button asChild size="sm" className="w-full sm:w-auto">
             <Link href="/learning">Browse courses</Link>
           </Button>
         }
       />
 
-      <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-            Enrolled
-          </p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
-            {formatNumber(enrollments.length)}
-          </p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-            Completed
-          </p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
-            {formatNumber(completed)}
-          </p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-            Certificates
-          </p>
-          <p className="mt-2 text-2xl font-bold text-emerald-700">
-            {formatNumber(certificates.length)}
-          </p>
-        </div>
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+        <AccountStat
+          label="Enrolled"
+          value={formatNumber(enrollments.length)}
+          icon={GraduationCap}
+        />
+        <AccountStat
+          label="Completed"
+          value={formatNumber(completed)}
+          icon={CheckCircle2}
+        />
+        <AccountStat
+          label="Certificates"
+          value={formatNumber(certificates.length)}
+          icon={Award}
+        />
       </div>
 
       <AccountPanel

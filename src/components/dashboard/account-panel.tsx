@@ -30,7 +30,7 @@ export function AccountPanel({
         className
       )}
     >
-      <div className="flex flex-col gap-2 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-2 border-b border-slate-100 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div className="flex min-w-0 items-start gap-2.5">
           {icon ? <span className="mt-0.5 shrink-0">{icon}</span> : null}
           <div className="min-w-0">
@@ -51,7 +51,7 @@ export function AccountPanel({
           </Link>
         ) : null}
       </div>
-      <div className={cn("p-5", bodyClassName)}>{children}</div>
+      <div className={cn("p-4 sm:p-5", bodyClassName)}>{children}</div>
     </section>
   );
 }

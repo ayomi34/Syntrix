@@ -210,7 +210,7 @@ export default async function DashboardPage() {
   )[0];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <AccountHeader
         eyebrow="Account overview"
         title={`Welcome back, ${firstName}`}
@@ -223,13 +223,18 @@ export default async function DashboardPage() {
         }
         actions={
           <>
-            <Button asChild variant="outline" size="sm">
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="w-full sm:w-auto"
+            >
               <Link href="/dashboard/profile">
                 <Sparkles className="h-4 w-4" />
                 Edit profile
               </Link>
             </Button>
-            <Button asChild size="sm">
+            <Button asChild size="sm" className="w-full sm:w-auto">
               <Link href={`/people/${session.profile.username}`}>
                 Public profile
                 <ArrowRight className="h-4 w-4" />
@@ -240,7 +245,7 @@ export default async function DashboardPage() {
       />
 
       {/* Stat tiles */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4 lg:gap-4">
         {stats.map((stat) => (
           <AccountStat
             key={stat.label}
@@ -253,7 +258,7 @@ export default async function DashboardPage() {
         ))}
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid gap-3 sm:gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         {/* Continue learning */}
         <AccountPanel
           title="Continue learning"
@@ -357,13 +362,13 @@ export default async function DashboardPage() {
               as soon as you start.
             </p>
             <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row">
-              <Button asChild size="sm">
+              <Button asChild size="sm" className="w-full sm:w-auto">
                 <Link href="/datasets/new">
                   <Upload className="h-4 w-4" />
                   Upload a dataset
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="sm">
+              <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
                 <Link href="/competitions">
                   <Trophy className="h-4 w-4" />
                   Find a competition
@@ -379,7 +384,7 @@ export default async function DashboardPage() {
                   href={item.href}
                   className="flex items-center justify-between gap-3 rounded-lg px-3 py-3 transition-colors hover:bg-slate-50"
                 >
-                  <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
                     <Badge variant="outline" className="shrink-0">
                       {item.kind}
                     </Badge>
@@ -411,7 +416,7 @@ export default async function DashboardPage() {
       </AccountPanel>
 
       {/* Quick actions */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
         {[
           {
             href: "/datasets/new",

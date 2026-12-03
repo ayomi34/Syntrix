@@ -31,11 +31,11 @@ function FormSection({
 }) {
   return (
     <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-      <div className="border-b border-slate-100 px-5 py-4">
+      <div className="border-b border-slate-100 px-4 py-4 sm:px-5">
         <h2 className="text-base font-semibold text-slate-900">{title}</h2>
         <p className="mt-0.5 text-sm leading-6 text-slate-500">{description}</p>
       </div>
-      <div className="space-y-4 p-5">{children}</div>
+      <div className="space-y-4 p-4 sm:p-5">{children}</div>
     </section>
   );
 }
@@ -323,7 +323,7 @@ export function ProfileForm({
             </p>
           ) : null}
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row">
           <Input
             placeholder="Add a skill and press Enter"
             value={skillInput}
@@ -334,9 +334,14 @@ export function ProfileForm({
                 addSkill();
               }
             }}
-            className="max-w-xs"
+            className="w-full sm:max-w-xs"
           />
-          <Button type="button" variant="outline" onClick={addSkill}>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={addSkill}
+            className="shrink-0"
+          >
             Add
           </Button>
         </div>
@@ -383,8 +388,8 @@ export function ProfileForm({
         </div>
       </FormSection>
 
-      {/* Sticky action bar */}
-      <div className="sticky bottom-[72px] z-30 -mx-4 mt-6 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur lg:bottom-0 lg:mx-0 lg:rounded-xl lg:border lg:px-5">
+      {/* Sticky action bar — clears the fixed account tab bar on phones. */}
+      <div className="sticky bottom-[72px] z-30 -mx-4 mt-6 border-t border-slate-200 bg-white/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6 lg:bottom-0 lg:mx-0 lg:rounded-xl lg:border lg:px-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-h-[20px] text-sm">
             {error ? (
@@ -405,7 +410,7 @@ export function ProfileForm({
               </p>
             )}
           </div>
-          <Button type="submit" disabled={loading} className="shrink-0">
+          <Button type="submit" disabled={loading} className="w-full shrink-0 sm:w-auto">
             {loading ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />

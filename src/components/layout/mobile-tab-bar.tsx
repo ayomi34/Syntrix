@@ -4,6 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Database, GraduationCap, Home, MessageSquare, Trophy } from "lucide-react";
+import { AccountTabBar } from "./account-tab-bar";
+import { isAccountPath } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
@@ -18,9 +20,15 @@ const ITEMS = [
  * Bottom navigation for phones — the fastest way to reach the four
  * destinations Nigerian analysts use most. Hidden from `lg` up, where the
  * full header navigation is visible instead.
+ *
+ * Inside the signed-in account area the bar switches to the member's own
+ * work, so a signed-in phone never shows public "create an account"
+ * navigation.
  */
 export function MobileTabBar() {
   const pathname = usePathname();
+
+  if (isAccountPath(pathname)) return <AccountTabBar />;
 
   return (
     <nav

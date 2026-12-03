@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Trophy, Users } from "lucide-react";
+import { Target, Trophy, Users } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { AccountHeader } from "@/components/dashboard/account-header";
 import { AccountPanel } from "@/components/dashboard/account-panel";
+import { AccountStat } from "@/components/dashboard/account-stat";
 import {
   Table,
   TableBody,
@@ -36,6 +37,17 @@ const STATUS_LABEL: Record<string, string> = {
   failed: "Failed",
   pending_review: "Under review",
 };
+
+function statusVariant(status: string) {
+  if (status === "scored") return "default" as const;
+  if (status === "failed") return "destructive" as const;
+  return "muted" as const;
+}
+
+function formatScore(score: number | null) {
+  if (score === null) return "—";
+  return Number(score).toLocaleString("en-NG", { maximumFractionDigits: 6 });
+}
 
 export default async function MyCompetitionsPage() {
   const session = await requireSession();
@@ -68,55 +80,45 @@ export default async function MyCompetitionsPage() {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <AccountHeader
         eyebrow="Your work"
         title="My competitions"
         description="Your submissions, scores and team participations — every result is scored by the platform's own evaluation engine."
         actions={
-          <Button asChild size="sm">
+          <Button asChild size="sm" className="w-full sm:w-auto">
             <Link href="/competitions">Find competitions</Link>
           </Button>
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-            Submissions
-          </p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
-            {formatNumber(submissions.length)}
-          </p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-            Scored
-          </p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
-            {formatNumber(scored.length)}
-          </p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-            Best score
-          </p>
-          <p className="mt-2 text-2xl font-bold text-emerald-700">
-            {best && best.score !== null
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
+        <AccountStat
+          label="Submissions"
+          value={formatNumber(submissions.length)}
+          icon={Trophy}
+        />
+        <AccountStat
+          label="Scored"
+          value={formatNumber(scored.length)}
+          icon={Target}
+        />
+        <AccountStat
+          label="Best score"
+          value={
+            best && best.score !== null
               ? Number(best.score).toLocaleString("en-NG", {
                   maximumFractionDigits: 4,
                 })
-              : "—"}
-          </p>
-        </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
-            Teams
-          </p>
-          <p className="mt-2 text-2xl font-bold text-slate-900">
-            {formatNumber(teamCompetitions.length)}
-          </p>
-        </div>
+              : "—"
+          }
+          icon={Target}
+        />
+        <AccountStat
+          label="Teams"
+          value={formatNumber(teamCompetitions.length)}
+          icon={Users}
+        />
       </div>
 
       <AccountPanel
@@ -126,7 +128,7 @@ export default async function MyCompetitionsPage() {
         bodyClassName="p-0"
       >
         {submissions.length === 0 ? (
-          <div className="p-5">
+          <div className="p-4 sm:p-5">
             <EmptyState
               icon={Trophy}
               title="No submissions yet"
@@ -139,57 +141,81 @@ export default async function MyCompetitionsPage() {
             />
           </div>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Competition</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Score</TableHead>
-                <TableHead className="text-right">Submitted</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
+          <>
+            {/* Phones: a card per submission. */}
+            <ul className="divide-y divide-slate-100 lg:hidden">
               {submissions.map((submission) => (
-                <TableRow key={submission.id}>
-                  <TableCell>
+                <li key={submission.id} className="px-4 py-4">
+                  <div className="flex items-start justify-between gap-3">
                     {submission.competitions ? (
                       <Link
                         href={`/competitions/${submission.competitions.slug}`}
-                        className="font-medium text-slate-900 hover:text-emerald-700"
+                        className="text-sm font-semibold leading-6 text-slate-900 hover:text-emerald-700"
                       >
                         {submission.competitions.title}
                       </Link>
                     ) : (
-                      <span className="text-slate-600">Competition</span>
+                      <p className="text-sm font-semibold leading-6 text-slate-600">
+                        Competition submission
+                      </p>
                     )}
-                  </TableCell>
-                  <TableCell>
-                    <Badge
-                      variant={
-                        submission.status === "scored"
-                          ? "default"
-                          : submission.status === "failed"
-                            ? "destructive"
-                            : "muted"
-                      }
-                    >
+                    <Badge variant={statusVariant(submission.status)}>
                       {STATUS_LABEL[submission.status] ?? submission.status}
                     </Badge>
-                  </TableCell>
-                  <TableCell className="text-right font-semibold text-slate-900">
-                    {submission.score !== null
-                      ? Number(submission.score).toLocaleString("en-NG", {
-                          maximumFractionDigits: 6,
-                        })
-                      : "—"}
-                  </TableCell>
-                  <TableCell className="text-right text-slate-500">
-                    {formatDateTime(submission.created_at)}
-                  </TableCell>
-                </TableRow>
+                  </div>
+                  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+                    <span className="font-semibold text-slate-900">
+                      {formatScore(submission.score)}
+                    </span>
+                    <span>{formatDateTime(submission.created_at)}</span>
+                  </div>
+                </li>
               ))}
-            </TableBody>
-          </Table>
+            </ul>
+
+            {/* Tablet and up: the full table. */}
+            <div className="hidden lg:block">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Competition</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead className="text-right">Score</TableHead>
+                    <TableHead className="text-right">Submitted</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {submissions.map((submission) => (
+                    <TableRow key={submission.id}>
+                      <TableCell>
+                        {submission.competitions ? (
+                          <Link
+                            href={`/competitions/${submission.competitions.slug}`}
+                            className="font-medium text-slate-900 hover:text-emerald-700"
+                          >
+                            {submission.competitions.title}
+                          </Link>
+                        ) : (
+                          <span className="text-slate-600">Competition</span>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={statusVariant(submission.status)}>
+                          {STATUS_LABEL[submission.status] ?? submission.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-right font-semibold text-slate-900">
+                        {formatScore(submission.score)}
+                      </TableCell>
+                      <TableCell className="text-right text-slate-500">
+                        {formatDateTime(submission.created_at)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </>
         )}
       </AccountPanel>
 

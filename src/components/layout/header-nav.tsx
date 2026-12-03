@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   ChevronDown,
+  FolderKanban,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -218,6 +219,11 @@ export function HeaderNav({
                   <DropdownMenuItem asChild>
                     <Link href="/dashboard/competitions">
                       <Trophy className="h-4 w-4" /> My competitions
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/dashboard/projects">
+                      <FolderKanban className="h-4 w-4" /> My projects
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
