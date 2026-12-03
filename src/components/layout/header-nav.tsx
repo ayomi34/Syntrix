@@ -35,6 +35,7 @@ import type { Profile } from "@/lib/types";
 
 const NAV_LINKS = [
   { href: "/datasets", label: "Datasets" },
+  { href: "/playground", label: "Playground" },
   { href: "/competitions", label: "Competitions" },
   { href: "/learning", label: "Learning" },
   { href: "/community", label: "Community" },

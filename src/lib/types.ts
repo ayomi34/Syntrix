@@ -81,6 +81,10 @@ export interface Dataset {
   organisation_id: string | null;
   status: "draft" | "pending" | "approved" | "rejected";
   moderation_note: string | null;
+  visibility: "public" | "private";
+  submitted_at: ISODate | null;
+  reviewed_at: ISODate | null;
+  reviewed_by: string | null;
   download_count: number;
   view_count: number;
   publisher: string | null;

@@ -24,7 +24,11 @@
 
 \set ON_ERROR_STOP on
 
-begin;
+-- The suite is written to be safe to run more than once: every fixture is
+-- inserted with `on conflict do nothing`, and every fixture is removed
+-- again in the cleanup at the end. The run therefore does not depend on a
+-- single transaction, which lets it also be driven through a SQL API that
+-- opens a new connection for each statement.
 
 -- ─── Test fixtures ───────────────────────────────────────────────────────
 -- Inserting into `auth.users` fires the platform's own profile trigger, so
@@ -41,7 +45,10 @@ values
    '{"username":"regress_admin","full_name":"Regression Admin"}', now(), now()),
   ('aaaaaaaa-0000-4000-8000-000000000003', 'authenticated', 'authenticated', 'regress-super@syntrix.test',
    crypt('regress-pass1', gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}',
-   '{"username":"regress_super","full_name":"Regression Super"}', now(), now())
+   '{"username":"regress_super","full_name":"Regression Super"}', now(), now()),
+  ('aaaaaaaa-0000-4000-8000-000000000004', 'authenticated', 'authenticated', 'regress-other@syntrix.test',
+   crypt('regress-pass1', gen_salt('bf')), now(), '{"provider":"email","providers":["email"]}',
+   '{"username":"regress_other","full_name":"Regression Other Member"}', now(), now())
 on conflict (id) do nothing;
 
 update public.profiles set role = 'admin'
@@ -82,33 +89,82 @@ values ('aaaaaaaa-0000-4000-8000-000000000013', 'REGRESSION Organisation', 'regr
         'Nigeria', 'Lagos', 'pending', 'aaaaaaaa-0000-4000-8000-000000000001')
 on conflict do nothing;
 
+-- ─── Phase 1 fixtures ────────────────────────────────────────────────────
+-- A private dataset: published, but not for the catalogue.
+insert into public.datasets (id, title, slug, description, category, source_name, licence,
+                             geographic_coverage, is_catalogue_entry, status, visibility,
+                             download_count, view_count, uploaded_by)
+values ('aaaaaaaa-0000-4000-8000-000000000014', 'REGRESSION Private Dataset', 'regression-private-dataset',
+        'Temporary private dataset used by the regression suite.', 'economy_finance',
+        'Regression suite', 'CC0', 'Nigeria', false, 'approved', 'private', 0, 0,
+        'aaaaaaaa-0000-4000-8000-000000000001')
+on conflict do nothing;
+
+-- A draft waiting to be submitted.
+insert into public.datasets (id, title, slug, description, category, source_name, licence,
+                             geographic_coverage, is_catalogue_entry, status, visibility,
+                             download_count, view_count, uploaded_by)
+values ('aaaaaaaa-0000-4000-8000-000000000017', 'REGRESSION Draft Dataset', 'regression-draft-dataset',
+        'Temporary draft dataset used by the regression suite.', 'economy_finance',
+        'Regression suite', 'CC0', 'Nigeria', false, 'draft', 'public', 0, 0,
+        'aaaaaaaa-0000-4000-8000-000000000001')
+on conflict do nothing;
+
+-- An API key for the member. The plaintext is never stored; the hash below
+-- is a fixed value with no key behind it.
+insert into public.api_keys (id, profile_id, name, key_prefix, key_hash, scopes)
+values ('aaaaaaaa-0000-4000-8000-000000000015', 'aaaaaaaa-0000-4000-8000-000000000001',
+        'Regression key', 'sk_live_aaaa',
+        'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        array['datasets:read', 'datasets:download'])
+on conflict do nothing;
+
+-- A personal collection belonging to the member.
+insert into public.dataset_collections (id, profile_id, name, slug, description, visibility)
+values ('aaaaaaaa-0000-4000-8000-000000000016', 'aaaaaaaa-0000-4000-8000-000000000001',
+        'Regression collection', 'regression-collection',
+        'Temporary collection used by the regression suite.', 'private')
+on conflict do nothing;
+
+insert into public.dataset_collection_items (collection_id, dataset_id)
+values ('aaaaaaaa-0000-4000-8000-000000000016', 'aaaaaaaa-0000-4000-8000-000000000012')
+on conflict do nothing;
+
+-- The probe row the insert guard check leaves behind. It is removed here so
+-- the suite can be run again after an interrupted run.
+delete from public.datasets where slug = 'regression-self-approved';
+
 -- Results are collected in a table rather than raised as notices, so the
 -- suite produces the same machine-readable output under psql and under a
 -- programmatic SQL runner.
--- The table deliberately survives the commit so the results can be read
--- back after the cleanup has run.
-create temp table regress_results (
+--
+-- The table is an ordinary table rather than a temporary one, so the suite
+-- can also be run through a SQL API that opens a new connection for every
+-- statement. It is dropped at the start and at the end of the run, and it
+-- never holds anything but the outcome of this suite.
+drop table if exists public.regress_results;
+
+create table public.regress_results (
   seq serial primary key,
   label text not null,
   passed boolean not null,
   detail text
 );
 
--- The results table lives in the session's temporary schema, so the blocks
--- that run as `authenticated` need to be able to write to it. The helper is
--- therefore security-definer, and the table is opened to the session.
-grant insert on pg_temp.regress_results to public;
+-- The blocks that run as `authenticated` need to be able to write to the
+-- results table. The helper is therefore security-definer.
+grant insert on public.regress_results to public;
 
 -- A helper that records a PASS/FAIL result.
 create or replace function public.regression_record(label text, passed boolean, detail text default null)
 returns void
 language plpgsql
 security definer
-set search_path = pg_temp
+set search_path = public
 as $$
 begin
   -- A check that could not be evaluated is a failed check, not a passing one.
-  insert into pg_temp.regress_results (label, passed, detail)
+  insert into public.regress_results (label, passed, detail)
   values (label, coalesce(passed, false), detail);
 end;
 $$;
@@ -581,57 +637,328 @@ begin
 end;
 $$;
 
+-- ═══════════════════════════════════════════════════════════════════════════
+-- 14–27. The Phase 1 platform: visibility, ownership, moderation guard,
+--        API keys and collections
+-- ═══════════════════════════════════════════════════════════════════════════
+set local role authenticated;
+select set_config('request.jwt.claims',
+  json_build_object('sub', 'aaaaaaaa-0000-4000-8000-000000000001', 'role', 'authenticated')::text, true);
+
+do $$
+declare
+  v_status text;
+  v_owner uuid;
+  v_blocked boolean;
+  v_count integer;
+  v_new_id uuid;
+  v_allowed boolean;
+  v_submitted text;
+  v_audited boolean;
+  v_visible boolean;
+begin
+  -- 14. A member cannot create an approved dataset. The insert guard
+  --     forces the row into the moderation queue.
+  --     The probe row is removed again in the cleanup, because a member
+  --     cannot delete a dataset: that is a moderator's action.
+  insert into public.datasets (title, slug, description, category, source_name,
+                               geographic_coverage, uploaded_by, status)
+  values ('REGRESSION Self Approved', 'regression-self-approved',
+          'Temporary row used by the regression suite.', 'economy_finance',
+          'Regression suite', 'Nigeria', 'aaaaaaaa-0000-4000-8000-000000000001', 'approved')
+  returning id, status into v_new_id, v_status;
+  perform public.regression_record('a member cannot insert an approved dataset',
+                           v_status = 'pending', 'status=' || coalesce(v_status, 'null'));
+
+  -- 15. A member cannot hand a dataset to another account.
+  v_blocked := false;
+  begin
+    update public.datasets
+       set uploaded_by = 'aaaaaaaa-0000-4000-8000-000000000002'
+     where id = 'aaaaaaaa-0000-4000-8000-000000000012';
+  exception when others then
+    v_blocked := true;
+  end;
+  select uploaded_by into v_owner from public.datasets
+   where id = 'aaaaaaaa-0000-4000-8000-000000000012';
+  perform public.regression_record('a member cannot change the owner of a dataset',
+                           v_blocked and v_owner = 'aaaaaaaa-0000-4000-8000-000000000001',
+                           'owner=' || coalesce(v_owner::text, 'null'));
+
+  -- 16. A member cannot write the review fields. The write goes through,
+  --     but the guarded columns keep their values.
+  update public.datasets
+     set reviewed_by = 'aaaaaaaa-0000-4000-8000-000000000001',
+         reviewed_at = now()
+   where id = 'aaaaaaaa-0000-4000-8000-000000000012';
+  select count(*) into v_count from public.datasets
+   where id = 'aaaaaaaa-0000-4000-8000-000000000012'
+     and reviewed_by is null
+     and reviewed_at is null;
+  perform public.regression_record('a member cannot write the review fields',
+                           v_count = 1, 'rows=' || v_count);
+
+  -- 17. A private dataset is not readable through the catalogue policy.
+  select count(*) into v_count from public.datasets
+   where id = 'aaaaaaaa-0000-4000-8000-000000000014';
+  perform public.regression_record('the owner can still read their own private dataset',
+                           v_count = 1, 'rows=' || v_count);
+
+  -- 18. The API access rule hides a private dataset from everybody else.
+  select public.api_dataset_access(
+           'aaaaaaaa-0000-4000-8000-000000000014',
+           'aaaaaaaa-0000-4000-8000-000000000002')
+    into v_allowed;
+  perform public.regression_record('a private dataset is not available through the API',
+                           v_allowed is false, 'allowed=' || coalesce(v_allowed::text, 'null'));
+
+  -- 19. A published, public dataset is available through the API.
+  select public.api_dataset_access(
+           'aaaaaaaa-0000-4000-8000-000000000012',
+           'aaaaaaaa-0000-4000-8000-000000000002')
+    into v_allowed;
+  perform public.regression_record('a published dataset is available through the API',
+                           v_allowed is true, 'allowed=' || coalesce(v_allowed::text, 'null'));
+
+  -- 20. The owner can submit a draft for review.
+  select public.submit_dataset_for_review('aaaaaaaa-0000-4000-8000-000000000017')
+    into v_submitted;
+  perform public.regression_record('the owner can submit a draft for review',
+                           v_submitted = 'pending', 'status=' || coalesce(v_submitted, 'null'));
+
+  -- 21. A draft cannot be submitted twice.
+  v_blocked := false;
+  begin
+    perform public.submit_dataset_for_review('aaaaaaaa-0000-4000-8000-000000000017');
+  exception when others then
+    v_blocked := true;
+  end;
+  perform public.regression_record('a dataset in the queue cannot be submitted again', v_blocked);
+
+  -- 22. The uploader is recorded as the owner of the dataset.
+  select exists (
+    select 1 from public.dataset_contributors
+     where dataset_id = 'aaaaaaaa-0000-4000-8000-000000000012'
+       and profile_id = 'aaaaaaaa-0000-4000-8000-000000000001'
+       and role = 'owner'
+  ) into v_visible;
+  perform public.regression_record('the uploader is credited as the owner', v_visible);
+
+  -- 23. A member cannot read another member's API keys.
+  select count(*) into v_count from public.api_keys
+   where profile_id = 'aaaaaaaa-0000-4000-8000-000000000002';
+  perform public.regression_record('a member cannot read another member''s API keys',
+                           v_count = 0, 'rows=' || v_count);
+
+  -- 24. A member can read their own API keys.
+  select count(*) into v_count from public.api_keys
+   where profile_id = 'aaaaaaaa-0000-4000-8000-000000000001';
+  perform public.regression_record('a member can read their own API keys',
+                           v_count >= 1, 'rows=' || v_count);
+
+  -- 25. A member can add a dataset to their own collection. The rule that
+  --     keeps one member out of another member's collection is checked in
+  --     the second member's context, below.
+  v_blocked := false;
+  begin
+    insert into public.dataset_collection_items (collection_id, dataset_id)
+    values ('aaaaaaaa-0000-4000-8000-000000000016',
+            'aaaaaaaa-0000-4000-8000-000000000010');
+  exception when others then
+    v_blocked := true;
+  end;
+  select count(*) into v_count from public.dataset_collection_items
+   where collection_id = 'aaaaaaaa-0000-4000-8000-000000000016'
+     and dataset_id = 'aaaaaaaa-0000-4000-8000-000000000010';
+  perform public.regression_record('a member can add a dataset to their own collection',
+                           not v_blocked and v_count = 1, 'rows=' || v_count);
+
+  -- 26. A member can revoke their own key, and the revocation is recorded.
+  select public.revoke_api_key('aaaaaaaa-0000-4000-8000-000000000015')
+    into v_allowed;
+  select exists (
+    select 1 from public.api_keys
+     where id = 'aaaaaaaa-0000-4000-8000-000000000015'
+       and revoked_at is not null
+  ) into v_visible;
+  perform public.regression_record('a member can revoke their own API key',
+                           v_allowed is true and v_visible);
+
+  -- 27. A key that has already been revoked cannot be revoked again.
+  v_blocked := false;
+  begin
+    perform public.revoke_api_key('aaaaaaaa-0000-4000-8000-000000000015');
+  exception when others then
+    v_blocked := true;
+  end;
+  perform public.regression_record('a revoked key cannot be revoked again', v_blocked);
+end;
+$$;
+
+-- Another ordinary member must not see the first member's private dataset,
+-- and must not be able to add to the first member's collection. A
+-- moderator can see any dataset, which is why this check uses a member
+-- with no special role.
+set local role authenticated;
+select set_config('request.jwt.claims',
+  json_build_object('sub', 'aaaaaaaa-0000-4000-8000-000000000004', 'role', 'authenticated')::text, true);
+
+do $$
+declare
+  v_count integer;
+  v_blocked boolean;
+begin
+  select count(*) into v_count from public.datasets
+   where id = 'aaaaaaaa-0000-4000-8000-000000000014';
+  perform public.regression_record('another member cannot read a private dataset',
+                           v_count = 0, 'rows=' || v_count);
+
+  select count(*) into v_count from public.datasets
+   where id = 'aaaaaaaa-0000-4000-8000-000000000012';
+  perform public.regression_record('a published dataset is readable by another member',
+                           v_count = 1, 'rows=' || v_count);
+
+  v_blocked := false;
+  begin
+    insert into public.dataset_collection_items (collection_id, dataset_id)
+    values ('aaaaaaaa-0000-4000-8000-000000000016',
+            'aaaaaaaa-0000-4000-8000-000000000017');
+  exception when others then
+    v_blocked := true;
+  end;
+  select count(*) into v_count from public.dataset_collection_items
+   where collection_id = 'aaaaaaaa-0000-4000-8000-000000000016'
+     and dataset_id = 'aaaaaaaa-0000-4000-8000-000000000017';
+  perform public.regression_record('a member cannot add to another member''s collection',
+                           v_blocked or v_count = 0, 'rows=' || v_count);
+end;
+$$;
+
+-- A moderator can read a private dataset, because moderation needs it.
+set local role authenticated;
+select set_config('request.jwt.claims',
+  json_build_object('sub', 'aaaaaaaa-0000-4000-8000-000000000002', 'role', 'authenticated')::text, true);
+
+do $$
+declare
+  v_count integer;
+begin
+  select count(*) into v_count from public.datasets
+   where id = 'aaaaaaaa-0000-4000-8000-000000000014';
+  perform public.regression_record('a moderator can read a private dataset',
+                           v_count = 1, 'rows=' || v_count);
+end;
+$$;
+
+-- An anonymous visitor must not find the private dataset at all.
+set local role anon;
+select set_config('request.jwt.claims', json_build_object('role', 'anon')::text, true);
+
+do $$
+declare
+  v_count integer;
+begin
+  select count(*) into v_count from public.datasets
+   where id = 'aaaaaaaa-0000-4000-8000-000000000014';
+  perform public.regression_record('an anonymous visitor cannot read a private dataset',
+                           v_count = 0, 'rows=' || v_count);
+end;
+$$;
+
+-- A moderator records the review decision, and the record shows who decided.
+set local role authenticated;
+select set_config('request.jwt.claims',
+  json_build_object('sub', 'aaaaaaaa-0000-4000-8000-000000000003', 'role', 'authenticated')::text, true);
+
+do $$
+declare
+  v_status text;
+  v_reviewer uuid;
+  v_audited boolean;
+begin
+  perform public.record_dataset_review(
+    'aaaaaaaa-0000-4000-8000-000000000017', 'approved', 'Regression approval'
+  );
+  select status, reviewed_by into v_status, v_reviewer
+    from public.datasets where id = 'aaaaaaaa-0000-4000-8000-000000000017';
+  perform public.regression_record('a moderator can approve a dataset',
+                           v_status = 'approved', 'status=' || coalesce(v_status, 'null'));
+  perform public.regression_record('the reviewer is recorded on the dataset',
+                           v_reviewer = 'aaaaaaaa-0000-4000-8000-000000000003',
+                           'reviewer=' || coalesce(v_reviewer::text, 'null'));
+
+  -- The audit trail is read by the platform's administrators, so this is
+  -- checked in an administrator's context.
+  select exists (
+    select 1 from public.audit_logs
+     where action = 'dataset.submitted'
+       and entity_id = 'aaaaaaaa-0000-4000-8000-000000000017'
+       and actor_id = 'aaaaaaaa-0000-4000-8000-000000000001'
+  ) into v_audited;
+  perform public.regression_record('the submission is audited in the database', v_audited);
+end;
+$$;
+
 -- ─── Cleanup ─────────────────────────────────────────────────────────────
 reset role;
 
 delete from public.notifications
  where profile_id in ('aaaaaaaa-0000-4000-8000-000000000001',
                       'aaaaaaaa-0000-4000-8000-000000000002',
-                      'aaaaaaaa-0000-4000-8000-000000000003');
+                      'aaaaaaaa-0000-4000-8000-000000000003',
+                      'aaaaaaaa-0000-4000-8000-000000000004');
 delete from public.audit_logs
  where actor_id in ('aaaaaaaa-0000-4000-8000-000000000001',
                     'aaaaaaaa-0000-4000-8000-000000000002',
-                    'aaaaaaaa-0000-4000-8000-000000000003')
+                    'aaaaaaaa-0000-4000-8000-000000000003',
+                    'aaaaaaaa-0000-4000-8000-000000000004')
     or entity_id in ('aaaaaaaa-0000-4000-8000-000000000010',
                      'aaaaaaaa-0000-4000-8000-000000000011',
                      'aaaaaaaa-0000-4000-8000-000000000012',
                      'aaaaaaaa-0000-4000-8000-000000000013',
+                     'aaaaaaaa-0000-4000-8000-000000000014',
+                     'aaaaaaaa-0000-4000-8000-000000000015',
+                     'aaaaaaaa-0000-4000-8000-000000000016',
+                     'aaaaaaaa-0000-4000-8000-000000000017',
                      'aaaaaaaa-0000-4000-8000-000000000001');
 delete from public.reputation_ledger
  where profile_id in ('aaaaaaaa-0000-4000-8000-000000000001',
                       'aaaaaaaa-0000-4000-8000-000000000002',
-                      'aaaaaaaa-0000-4000-8000-000000000003');
+                      'aaaaaaaa-0000-4000-8000-000000000003',
+                      'aaaaaaaa-0000-4000-8000-000000000004');
 delete from public.dataset_tags       where dataset_id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012');
 delete from public.dataset_bookmarks  where dataset_id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012');
 delete from public.dataset_ratings    where dataset_id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012');
 delete from public.dataset_reviews    where dataset_id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012');
 delete from public.dataset_versions   where dataset_id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012');
+delete from public.dataset_collection_items where collection_id = 'aaaaaaaa-0000-4000-8000-000000000016';
+delete from public.dataset_collections where id = 'aaaaaaaa-0000-4000-8000-000000000016';
+delete from public.api_requests        where api_key_id = 'aaaaaaaa-0000-4000-8000-000000000015';
+delete from public.api_keys           where id = 'aaaaaaaa-0000-4000-8000-000000000015';
 delete from public.reports            where id = 'aaaaaaaa-0000-4000-8000-000000000011';
 delete from public.organisations      where id = 'aaaaaaaa-0000-4000-8000-000000000013';
-delete from public.datasets           where id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012');
+delete from public.datasets           where id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012', 'aaaaaaaa-0000-4000-8000-000000000014', 'aaaaaaaa-0000-4000-8000-000000000017');
+delete from public.datasets           where slug = 'regression-self-approved';
 delete from public.profiles
  where id in ('aaaaaaaa-0000-4000-8000-000000000001',
               'aaaaaaaa-0000-4000-8000-000000000002',
-              'aaaaaaaa-0000-4000-8000-000000000003');
+              'aaaaaaaa-0000-4000-8000-000000000003',
+              'aaaaaaaa-0000-4000-8000-000000000004');
 delete from auth.users
  where id in ('aaaaaaaa-0000-4000-8000-000000000001',
               'aaaaaaaa-0000-4000-8000-000000000002',
-              'aaaaaaaa-0000-4000-8000-000000000003');
-
-commit;
+              'aaaaaaaa-0000-4000-8000-000000000003',
+              'aaaaaaaa-0000-4000-8000-000000000004');
 
 -- ─── Results ─────────────────────────────────────────────────────────────
--- The results live in the session's temporary schema, so they disappear
--- with the session and nothing is left behind in the database. The residue
--- check is folded into the same result set, so one run reports everything.
-drop function public.regression_record(text, boolean, text);
-
+-- The residue check is folded into the same result set, so one run reports
+-- everything. The results table and the helper are removed afterwards.
 select
   'RESULT' as section,
   case when passed then 'PASS' else 'FAIL' end as result,
   label,
   coalesce(detail, '') as detail
-from pg_temp.regress_results
+from public.regress_results
 
 union all
 
@@ -642,12 +969,20 @@ select
   json_build_object(
     'auth_users', (select count(*) from auth.users where id::text like 'aaaaaaaa-0000-4000-8000-0000000000%'),
     'profiles', (select count(*) from public.profiles where id::text like 'aaaaaaaa-0000-4000-8000-0000000000%'),
-    'datasets', (select count(*) from public.datasets where id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012')),
+    'datasets', (select count(*) from public.datasets where id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012', 'aaaaaaaa-0000-4000-8000-000000000014', 'aaaaaaaa-0000-4000-8000-000000000017') or slug like 'regression%'),
+    'api_keys', (select count(*) from public.api_keys where id = 'aaaaaaaa-0000-4000-8000-000000000015'),
+    'collections', (select count(*) from public.dataset_collections where id = 'aaaaaaaa-0000-4000-8000-000000000016'),
     'reports', (select count(*) from public.reports where id = 'aaaaaaaa-0000-4000-8000-000000000011'),
     'organisations', (select count(*) from public.organisations where id = 'aaaaaaaa-0000-4000-8000-000000000013'),
     'reputation_ledger', (select count(*) from public.reputation_ledger where profile_id::text like 'aaaaaaaa-0000-4000-8000-0000000000%'),
     'audit_logs', (select count(*) from public.audit_logs where actor_id::text like 'aaaaaaaa-0000-4000-8000-0000000000%'),
-    'notifications', (select count(*) from public.notifications where profile_id::text like 'aaaaaaaa-0000-4000-8000-0000000000%')
+    'notifications', (select count(*) from public.notifications where profile_id::text like 'aaaaaaaa-0000-4000-8000-0000000000%'),
+    'ratings', (select count(*) from public.dataset_ratings where dataset_id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012')),
+    'reviews', (select count(*) from public.dataset_reviews where dataset_id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012')),
+    'contributors', (select count(*) from public.dataset_contributors where dataset_id in ('aaaaaaaa-0000-4000-8000-000000000010', 'aaaaaaaa-0000-4000-8000-000000000012', 'aaaaaaaa-0000-4000-8000-000000000014', 'aaaaaaaa-0000-4000-8000-000000000017'))
   )::text
 
 order by section, result, label;
+
+drop function public.regression_record(text, boolean, text);
+drop table public.regress_results;

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, FileUp, Loader2, ShieldAlert } from "lucide-react";
+import { CheckCircle2, FileUp, Loader2, Save, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,6 +17,7 @@ import {
 import { datasetUploadSchema, validateDatasetFile } from "@/lib/validation";
 import { createClient } from "@/lib/supabase/client";
 import { slugify } from "@/lib/utils";
+import { parseCsv } from "@/lib/analysis";
 
 export function DatasetUploadForm() {
   const router = useRouter();
@@ -34,11 +35,23 @@ export function DatasetUploadForm() {
     documentationUrl: "",
     coverageStart: "",
     coverageEnd: "",
+    visibility: "public",
   });
   const [file, setFile] = React.useState<File | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [uploading, setUploading] = React.useState(false);
+  const [intent, setIntent] = React.useState<"submit" | "draft">("submit");
+  // The intent is also kept in a ref: the button that was pressed is known
+  // before the form submits, and a ref cannot be stale the way state can be
+  // inside a batched event handler.
+  const intentRef = React.useRef<"submit" | "draft">("submit");
   const [createdSlug, setCreatedSlug] = React.useState<string | null>(null);
+  const [createdStatus, setCreatedStatus] = React.useState<string>("pending");
+
+  function chooseIntent(next: "submit" | "draft") {
+    intentRef.current = next;
+    setIntent(next);
+  }
 
   function set<K extends keyof typeof form>(key: K, value: string) {
     setForm((f) => ({ ...f, [key]: value }));
@@ -87,7 +100,7 @@ export function DatasetUploadForm() {
 
       const { data: publicUrlData } = supabase.storage.from("datasets").getPublicUrl(path);
 
-      // 2. Inspect the CSV client-side for real metadata (columns and rows).
+      // 2. Inspect the file for real metadata (columns and rows).
       let columnNames: string[] | null = null;
       let rowCount: number | null = null;
       if (file.name.toLowerCase().endsWith(".csv")) {
@@ -96,22 +109,44 @@ export function DatasetUploadForm() {
             file.size <= 10 * 1024 * 1024
               ? await file.text()
               : await file.slice(0, 1024 * 1024).text();
-          const lines = text.split(/\r?\n/).filter((line) => line.trim().length > 0);
-          if (lines.length > 0) {
-            columnNames = lines[0]
-              .split(",")
-              .map((c) => c.trim().replace(/^"|"$/g, ""))
-              .slice(0, 100);
+          const parsedCsv = parseCsv(text);
+          if (parsedCsv.headers.length > 0) {
+            columnNames = parsedCsv.headers.slice(0, 100);
             if (file.size <= 10 * 1024 * 1024) {
-              rowCount = Math.max(0, lines.length - 1);
+              rowCount = parsedCsv.rows.length;
             }
           }
         } catch {
           // Metadata capture is best-effort; the upload itself already succeeded.
         }
+      } else if (file.name.toLowerCase().endsWith(".json")) {
+        try {
+          const text =
+            file.size <= 10 * 1024 * 1024
+              ? await file.text()
+              : await file.slice(0, 1024 * 1024).text();
+          const parsedJson = JSON.parse(text);
+          const records = Array.isArray(parsedJson) ? parsedJson : [parsedJson];
+          const headers = [
+            ...new Set(
+              records.flatMap((record) =>
+                record && typeof record === "object" ? Object.keys(record) : []
+              )
+            ),
+          ];
+          if (headers.length > 0) {
+            columnNames = headers.slice(0, 100);
+            if (file.size <= 10 * 1024 * 1024) {
+              rowCount = records.length;
+            }
+          }
+        } catch {
+          // Best effort, as above.
+        }
       }
 
-      // 3. Create the dataset record (status: pending moderation).
+      // 3. Create the dataset record. A draft stays private to the uploader;
+      //    a submission goes straight into the moderation queue.
       const slug = `${slugify(parsed.data.title)}-${Math.random().toString(36).slice(2, 7)}`;
       const { data: inserted, error: insertError } = await supabase
         .from("datasets")
@@ -138,9 +173,10 @@ export function DatasetUploadForm() {
           row_count: rowCount,
           is_catalogue_entry: false,
           uploaded_by: user.id,
-          status: "pending",
+          status: intentRef.current === "draft" ? "draft" : "pending",
+          visibility: form.visibility === "private" ? "private" : "public",
         })
-        .select("slug")
+        .select("slug, id, status")
         .single();
 
       if (insertError) {
@@ -149,6 +185,7 @@ export function DatasetUploadForm() {
       }
 
       setCreatedSlug(inserted.slug);
+      setCreatedStatus(inserted.status ?? "pending");
     } catch {
       setError("Upload failed. Check your connection and try again — Nigerian mobile networks can be unstable.");
     } finally {
@@ -157,16 +194,17 @@ export function DatasetUploadForm() {
   }
 
   if (createdSlug) {
+    const isDraft = createdStatus === "draft";
     return (
       <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-8 text-center">
         <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
         <h2 className="mt-3 text-xl font-semibold text-emerald-900">
-          Dataset submitted for review
+          {isDraft ? "Draft saved" : "Dataset submitted for review"}
         </h2>
         <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-emerald-800">
-          Your dataset passed file validation and is now awaiting moderator
-          approval. You can view it immediately on your dashboard; it becomes
-          public once approved.
+          {isDraft
+            ? "Your file is stored and only you can see it. Submit it for review whenever you are ready — it will not appear publicly until a moderator approves it."
+            : "Your dataset passed file validation and is now awaiting moderator approval. You can view it immediately on your dashboard; it becomes public once approved."}
         </p>
         <div className="mt-5 flex justify-center gap-2">
           <Button onClick={() => router.push(`/datasets/${createdSlug}`)}>
@@ -312,6 +350,25 @@ export function DatasetUploadForm() {
             />
           </div>
         </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="visibility">Visibility</Label>
+          <Select
+            id="visibility"
+            value={form.visibility}
+            onChange={(e) => set("visibility", e.target.value)}
+          >
+            <option value="public">
+              Public — listed in the catalogue once approved
+            </option>
+            <option value="private">
+              Private — only you can open it, even after approval
+            </option>
+          </Select>
+          <p className="text-xs text-slate-500">
+            A private dataset stays off the public catalogue, out of search and
+            out of the developer API.
+          </p>
+        </div>
       </section>
 
       <section className="space-y-4">
@@ -404,9 +461,13 @@ export function DatasetUploadForm() {
         </p>
       ) : null}
 
-      <div className="flex items-center gap-3">
-        <Button type="submit" disabled={uploading}>
-          {uploading ? (
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          type="submit"
+          disabled={uploading}
+          onClick={() => chooseIntent("submit")}
+        >
+          {uploading && intent === "submit" ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" />
               Uploading and validating...
@@ -415,10 +476,32 @@ export function DatasetUploadForm() {
             "Submit dataset for review"
           )}
         </Button>
-        <Button type="button" variant="outline" onClick={() => router.push("/datasets")}>
+        <Button
+          type="submit"
+          variant="outline"
+          disabled={uploading}
+          onClick={() => chooseIntent("draft")}
+        >
+          {uploading && intent === "draft" ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Saving your draft...
+            </>
+          ) : (
+            <>
+              <Save className="h-4 w-4" />
+              Save as a private draft
+            </>
+          )}
+        </Button>
+        <Button type="button" variant="ghost" onClick={() => router.push("/datasets")}>
           Cancel
         </Button>
       </div>
+      <p className="text-xs leading-5 text-slate-500">
+        A draft is visible only to you. You can submit it for review later from
+        your dashboard.
+      </p>
     </form>
   );
 }
