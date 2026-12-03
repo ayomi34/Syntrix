@@ -3,15 +3,17 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Github, Linkedin, Twitter, Youtube } from "lucide-react";
-import { LogoMark } from "./logo";
 import { Container } from "./container";
 import { AccountFooter } from "./account-footer";
 import { isAccountPath } from "@/lib/routes";
 
 /**
- * Kaggle-style footer: a wide multi-column link directory with a brand
- * column on the left, and a slim bottom bar carrying the copyright, locale
- * and social links.
+ * Kaggle-style footer: a wide multi-column link directory with a slim
+ * bottom bar carrying the copyright, locale and social links.
+ *
+ * The platform pitch and the "create a free account" calls to action live
+ * on the landing page, where there is room for them. The footer is a
+ * directory — it tells you where everything is, and nothing more.
  */
 const FOOTER_COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
@@ -31,14 +33,12 @@ const FOOTER_COLUMNS: { title: string; links: { href: string; label: string }[] 
       { href: "/people", label: "People directory" },
       { href: "/organisations", label: "Organisations" },
       { href: "/community/new", label: "Start a discussion" },
-      { href: "/signup", label: "Join SYNTRIX" },
     ],
   },
   {
     title: "Contribute",
     links: [
       { href: "/datasets/new", label: "Upload a dataset" },
-      { href: "/competitions/new", label: "Host a competition" },
       { href: "/organisations/new", label: "Verify your organisation" },
       { href: "/projects/new", label: "Share a project" },
       { href: "/pricing", label: "Plans and pricing" },
@@ -81,76 +81,35 @@ export function SiteFooter() {
   return (
     <footer className="mt-auto border-t border-slate-200 bg-white">
       <Container className="py-12 md:py-16">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,2.7fr)] lg:gap-16">
-          {/* Brand column */}
-          <div>
-            <div className="flex items-center gap-2.5">
-              <LogoMark />
-              <div className="leading-tight">
-                <div className="text-lg font-bold tracking-tight text-slate-900">
-                  SYNTRIX
-                </div>
-                <div className="text-[10px] font-medium uppercase tracking-[0.16em] text-emerald-600">
-                  Where Data Meets Discovery
-                </div>
-              </div>
+        <nav
+          aria-label="Footer"
+          className="grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-3 lg:grid-cols-5"
+        >
+          {FOOTER_COLUMNS.map((column) => (
+            <div key={column.title}>
+              <h4 className="text-sm font-semibold text-slate-900">{column.title}</h4>
+              <ul className="mt-3.5 space-y-2.5">
+                {column.links.map((link) => (
+                  <li key={`${column.title}-${link.href}-${link.label}`}>
+                    <Link
+                      href={link.href}
+                      className="text-sm text-slate-500 transition-colors hover:text-emerald-700"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <p className="mt-4 max-w-sm text-sm leading-6 text-slate-500">
-              Nigeria&apos;s data science, AI and research ecosystem — open datasets,
-              real competitions, structured learning and a serious professional
-              community, built for the phones and data budgets people actually use.
-            </p>
-
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-              <Link
-                href="/signup"
-                className="inline-flex h-10 items-center justify-center rounded-lg bg-emerald-500 px-4 text-sm font-semibold text-white transition-colors hover:bg-emerald-600"
-              >
-                Create a free account
-              </Link>
-              <Link
-                href="/competitions/new"
-                className="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-900"
-              >
-                Host a competition
-              </Link>
-            </div>
-            <p className="mt-3 text-xs leading-5 text-slate-400">
-              Core access to datasets, competitions and courses is free.
-            </p>
-          </div>
-
-          {/* Link directory */}
-          <nav
-            aria-label="Footer"
-            className="grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-3 lg:grid-cols-5"
-          >
-            {FOOTER_COLUMNS.map((column) => (
-              <div key={column.title}>
-                <h4 className="text-sm font-semibold text-slate-900">{column.title}</h4>
-                <ul className="mt-3.5 space-y-2.5">
-                  {column.links.map((link) => (
-                    <li key={`${column.title}-${link.href}-${link.label}`}>
-                      <Link
-                        href={link.href}
-                        className="text-sm text-slate-500 transition-colors hover:text-emerald-700"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
-        </div>
+          ))}
+        </nav>
       </Container>
 
       {/* Bottom bar */}
       <div className="border-t border-slate-200 bg-slate-50">
         <Container className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs leading-5 text-slate-400">
-            &copy; {new Date().getFullYear()} SYNTRIX. Where Data Meets Discovery.
+            &copy; {new Date().getFullYear()} SYNTRIX
           </p>
           <div className="flex items-center gap-5">
             <span className="text-xs text-slate-400">Nigeria · English</span>
