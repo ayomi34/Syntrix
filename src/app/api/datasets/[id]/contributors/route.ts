@@ -5,7 +5,11 @@ import { logAudit } from "@/lib/audit";
 
 export const dynamic = "force-dynamic";
 
-const CONTRIBUTOR_ROLES = ["contributor", "curator", "maintainer"] as const;
+// The roles the database accepts. "owner" is one of them because the
+// platform itself sets it when a dataset is uploaded; it is not offered in
+// the interface, because the uploader's credit is the platform's to give and
+// not an editor's to assign.
+const CONTRIBUTOR_ROLES = ["owner", "contributor", "curator", "maintainer"] as const;
 type ContributorRole = (typeof CONTRIBUTOR_ROLES)[number];
 
 /**
@@ -153,6 +157,27 @@ export async function POST(
     ? (body.role as ContributorRole)
     : "contributor";
   const creditedName = (body.credited_name ?? "").trim() || null;
+
+  // The uploader's credit belongs to the platform: it says who uploaded the
+  // dataset, and it cannot be handed to somebody else or quietly demoted.
+  if (role === "owner" && body.profile_id !== dataset.uploaded_by) {
+    return NextResponse.json(
+      {
+        ok: false,
+        message: "Only the person who uploaded this dataset can be credited as its owner.",
+      },
+      { status: 400 }
+    );
+  }
+  if (body.profile_id === dataset.uploaded_by && role !== "owner") {
+    return NextResponse.json(
+      {
+        ok: false,
+        message: "The person who uploaded this dataset is credited as the owner.",
+      },
+      { status: 409 }
+    );
+  }
 
   // The person being credited has to exist.
   const { data: credited } = await supabase
