@@ -238,7 +238,7 @@ export default async function DatasetDetailPage({
         </div>
 
         <aside>
-          <div className="rounded-lg border border-slate-200 bg-white p-5">
+          <div className="rounded-xl border border-slate-200 bg-white shadow-card p-5">
             <h2 className="text-sm font-semibold text-slate-900">Dataset details</h2>
             <dl className="mt-4 space-y-3">
               {metaRows.map((row) => (
@@ -269,7 +269,7 @@ export default async function DatasetDetailPage({
                   <li key={item.id}>
                     <Link
                       href={`/datasets/${item.slug}`}
-                      className="block rounded-md border border-slate-200 bg-white p-3 text-sm transition-colors hover:border-emerald-300"
+                      className="block rounded-lg border border-slate-200 bg-white p-3 text-sm transition-colors hover:border-emerald-300 hover:bg-emerald-50"
                     >
                       <div className="font-medium text-slate-900">{item.title}</div>
                       <div className="mt-1 text-xs text-slate-500">{item.source_name}</div>

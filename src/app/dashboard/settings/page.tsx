@@ -16,7 +16,7 @@ export default async function SettingsPage() {
         Account security and platform preferences.
       </p>
 
-      <section className="mt-8 rounded-lg border border-slate-200 bg-white p-6">
+      <section className="mt-8 rounded-xl border border-slate-200 bg-white shadow-card p-6">
         <h2 className="text-base font-semibold text-slate-900">Account</h2>
         <dl className="mt-4 space-y-3 text-sm">
           <div className="flex justify-between">
@@ -40,7 +40,7 @@ export default async function SettingsPage() {
         </dl>
       </section>
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-6">
+      <section className="mt-6 rounded-xl border border-slate-200 bg-white shadow-card p-6">
         <h2 className="text-base font-semibold text-slate-900">Change password</h2>
         <p className="mt-1.5 text-sm text-slate-600">
           Use at least 8 characters with a mix of letters and numbers.
@@ -50,7 +50,7 @@ export default async function SettingsPage() {
         </div>
       </section>
 
-      <section className="mt-6 rounded-lg border border-slate-200 bg-white p-6">
+      <section className="mt-6 rounded-xl border border-slate-200 bg-white shadow-card p-6">
         <h2 className="text-base font-semibold text-slate-900">Data and privacy</h2>
         <p className="mt-1.5 text-sm leading-6 text-slate-600">
           SYNTRIX processes your data under the Nigeria Data Protection Act 2023

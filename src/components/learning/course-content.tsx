@@ -183,7 +183,7 @@ export function CourseContent({
                     return (
                       <div
                         key={lesson.id}
-                        className="rounded-lg border border-slate-200 bg-white p-5"
+                        className="rounded-xl border border-slate-200 bg-white shadow-card p-5"
                       >
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                           <div>
@@ -223,7 +223,7 @@ export function CourseContent({
       </div>
 
       <aside className="space-y-6">
-        <div className="rounded-lg border border-slate-200 bg-white p-5">
+        <div className="rounded-xl border border-slate-200 bg-white shadow-card p-5">
           <h2 className="text-sm font-semibold text-slate-900">Your progress</h2>
           <div className="mt-3">
             <div className="flex items-center justify-between text-sm">

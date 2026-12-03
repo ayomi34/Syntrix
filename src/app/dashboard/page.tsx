@@ -73,7 +73,7 @@ export default async function DashboardPage() {
           <Link
             key={stat.label}
             href={stat.href}
-            className="rounded-lg border border-slate-200 bg-white p-4 transition-colors hover:border-emerald-300"
+            className="rounded-xl border border-slate-200 bg-white shadow-card p-4 transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
           >
             <stat.icon className="h-5 w-5 text-emerald-600" />
             <div className="mt-2 text-2xl font-semibold text-slate-900">

@@ -76,7 +76,7 @@ export default async function ProjectsPage({
             {projects.map((project) => (
               <article
                 key={project.id}
-                className="flex flex-col rounded-lg border border-slate-200 bg-white p-5 transition-colors hover:border-emerald-300"
+                className="flex flex-col rounded-xl border border-slate-200 bg-white shadow-card p-5 transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
               >
                 <h3 className="text-[15px] font-semibold text-slate-900">
                   <Link href={`/projects/${project.slug}`} className="hover:text-emerald-700">

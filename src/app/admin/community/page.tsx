@@ -60,7 +60,7 @@ export default async function AdminReportsPage() {
             </p>
           ) : (
             (openReports ?? []).map((report) => (
-              <div key={report.id} className="rounded-lg border border-slate-200 bg-white p-5">
+              <div key={report.id} className="rounded-xl border border-slate-200 bg-white shadow-card p-5">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">

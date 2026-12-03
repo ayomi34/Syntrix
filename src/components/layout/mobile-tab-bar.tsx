@@ -1,0 +1,59 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Database, GraduationCap, Home, MessageSquare, Trophy } from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const ITEMS = [
+  { href: "/", label: "Home", icon: Home, exact: true },
+  { href: "/datasets", label: "Data", icon: Database },
+  { href: "/competitions", label: "Compete", icon: Trophy },
+  { href: "/learning", label: "Learn", icon: GraduationCap },
+  { href: "/community", label: "Community", icon: MessageSquare },
+];
+
+/**
+ * Bottom navigation for phones — the fastest way to reach the four
+ * destinations Nigerian analysts use most. Hidden from `lg` up, where the
+ * full header navigation is visible instead.
+ */
+export function MobileTabBar() {
+  const pathname = usePathname();
+
+  return (
+    <nav
+      aria-label="Primary mobile"
+      className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur lg:hidden"
+    >
+      <ul className="mx-auto flex max-w-lg items-stretch justify-between px-1">
+        {ITEMS.map((item) => {
+          const active = item.exact
+            ? pathname === item.href
+            : pathname === item.href || pathname.startsWith(`${item.href}/`);
+          return (
+            <li key={item.href} className="flex-1">
+              <Link
+                href={item.href}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex h-[58px] flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium transition-colors",
+                  active ? "text-emerald-600" : "text-slate-500 hover:text-slate-800"
+                )}
+              >
+                <item.icon
+                  className={cn(
+                    "h-[22px] w-[22px]",
+                    active ? "stroke-[2.25]" : "stroke-[1.75]"
+                  )}
+                />
+                {item.label}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

@@ -182,10 +182,10 @@ export function DatasetUploadForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
-      <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
+      <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
         <div className="flex items-start gap-2.5">
-          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
-          <div className="text-sm leading-6 text-amber-900">
+          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+          <div className="text-sm leading-6 text-slate-900">
             <strong>Before you upload:</strong> only share data you have the right to
             distribute. Do not upload personal data, examination results of
             identified individuals, or copyrighted material without permission.

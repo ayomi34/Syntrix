@@ -39,7 +39,7 @@ export default async function AdminAnnouncementsPage() {
             </p>
           ) : (
             (announcements ?? []).map((announcement) => (
-              <div key={announcement.id} className="rounded-lg border border-slate-200 bg-white p-5">
+              <div key={announcement.id} className="rounded-xl border border-slate-200 bg-white shadow-card p-5">
                 <div className="flex items-center justify-between">
                   <h3 className="text-sm font-semibold text-slate-900">
                     {announcement.title}

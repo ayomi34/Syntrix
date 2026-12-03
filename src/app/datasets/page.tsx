@@ -81,6 +81,16 @@ export default async function DatasetsPage({
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
+  const pageHref = (nextPage: number) => {
+    const params = new URLSearchParams();
+    if (searchParams.q) params.set("q", searchParams.q);
+    if (searchParams.category) params.set("category", searchParams.category);
+    if (searchParams.source) params.set("source", searchParams.source);
+    if (searchParams.sort) params.set("sort", searchParams.sort);
+    params.set("page", String(nextPage));
+    return `/datasets?${params.toString()}`;
+  };
+
   return (
     <>
       <PageHeader
@@ -102,73 +112,74 @@ export default async function DatasetsPage({
         }
       />
 
-      <Container className="py-8">
+      <Container className="py-6 md:py-8">
         {!supabase ? (
           <ConfigNotice service="Supabase database" />
         ) : (
-          <>
+          <div className="grid gap-6 lg:grid-cols-[250px_1fr] lg:gap-10">
             <DatasetFilters sources={sources} />
-            {datasets.length === 0 ? (
-              <EmptyState
-                icon={Database}
-                title="No datasets match your filters"
-                description="Try a different search term or category. Verified members can also upload datasets to grow the repository."
-                action={
-                  <Button asChild variant="outline">
-                    <Link href="/datasets">Clear filters</Link>
-                  </Button>
-                }
-              />
-            ) : (
-              <>
-                <p className="mb-4 text-sm text-slate-500">
-                  {total.toLocaleString("en-NG")} dataset{total === 1 ? "" : "s"} found
-                </p>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {datasets.map((dataset) => (
-                    <DatasetCard key={dataset.id} dataset={dataset} />
-                  ))}
-                </div>
-                {totalPages > 1 ? (
-                  <nav className="mt-8 flex items-center justify-center gap-2" aria-label="Pagination">
-                    {page > 1 ? (
-                      <Button asChild variant="outline" size="sm">
-                        <Link
-                          href={`/datasets?${new URLSearchParams({
-                            ...(searchParams.q ? { q: searchParams.q } : {}),
-                            ...(searchParams.category ? { category: searchParams.category } : {}),
-                            ...(searchParams.source ? { source: searchParams.source } : {}),
-                            ...(searchParams.sort ? { sort: searchParams.sort } : {}),
-                            page: String(page - 1),
-                          })}`}
-                        >
-                          Previous
-                        </Link>
-                      </Button>
+
+            <div className="min-w-0">
+              {datasets.length === 0 ? (
+                <EmptyState
+                  icon={Database}
+                  title="No datasets match your filters"
+                  description="Try a different search term or category. Verified members can also upload datasets to grow the repository."
+                  action={
+                    <Button asChild variant="outline">
+                      <Link href="/datasets">Clear filters</Link>
+                    </Button>
+                  }
+                />
+              ) : (
+                <>
+                  <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 pb-3">
+                    <p className="text-sm text-slate-500">
+                      <span className="font-semibold text-slate-900">
+                        {total.toLocaleString("en-NG")}
+                      </span>{" "}
+                      dataset{total === 1 ? "" : "s"} found
+                    </p>
+                    {searchParams.q ? (
+                      <p className="text-sm text-slate-500">
+                        Matching{" "}
+                        <span className="font-medium text-slate-900">
+                          &ldquo;{searchParams.q}&rdquo;
+                        </span>
+                      </p>
                     ) : null}
-                    <span className="text-sm text-slate-500">
-                      Page {page} of {totalPages}
-                    </span>
-                    {page < totalPages ? (
-                      <Button asChild variant="outline" size="sm">
-                        <Link
-                          href={`/datasets?${new URLSearchParams({
-                            ...(searchParams.q ? { q: searchParams.q } : {}),
-                            ...(searchParams.category ? { category: searchParams.category } : {}),
-                            ...(searchParams.source ? { source: searchParams.source } : {}),
-                            ...(searchParams.sort ? { sort: searchParams.sort } : {}),
-                            page: String(page + 1),
-                          })}`}
-                        >
-                          Next
-                        </Link>
-                      </Button>
-                    ) : null}
-                  </nav>
-                ) : null}
-              </>
-            )}
-          </>
+                  </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {datasets.map((dataset) => (
+                      <DatasetCard key={dataset.id} dataset={dataset} />
+                    ))}
+                  </div>
+
+                  {totalPages > 1 ? (
+                    <nav
+                      className="mt-8 flex items-center justify-center gap-3"
+                      aria-label="Pagination"
+                    >
+                      {page > 1 ? (
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={pageHref(page - 1)}>Previous</Link>
+                        </Button>
+                      ) : null}
+                      <span className="text-sm text-slate-500">
+                        Page {page} of {totalPages}
+                      </span>
+                      {page < totalPages ? (
+                        <Button asChild variant="outline" size="sm">
+                          <Link href={pageHref(page + 1)}>Next</Link>
+                        </Button>
+                      ) : null}
+                    </nav>
+                  ) : null}
+                </>
+              )}
+            </div>
+          </div>
         )}
       </Container>
     </>

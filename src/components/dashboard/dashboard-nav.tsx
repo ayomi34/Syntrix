@@ -36,20 +36,22 @@ export function DashboardNav({
 
   return (
     <nav aria-label="Dashboard" className="lg:sticky lg:top-24 lg:self-start">
-      <ul className="flex gap-1 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0">
+      {/* Phones: a scrollable chip rail. Desktop: a proper sidebar card. */}
+      <ul className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-xl lg:border lg:border-slate-200 lg:bg-white lg:p-3 lg:pb-3 lg:shadow-card">
         {ITEMS.map((item) => {
           const active = item.exact
             ? pathname === item.href
             : pathname.startsWith(item.href);
           return (
-            <li key={item.href} className="shrink-0">
+            <li key={item.href} className="shrink-0 lg:shrink">
               <Link
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+                  "flex items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors",
                   active
-                    ? "bg-emerald-50 text-emerald-800"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                    ? "bg-emerald-50 text-emerald-700"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 )}
               >
                 <item.icon className="h-4 w-4" />
@@ -59,10 +61,10 @@ export function DashboardNav({
           );
         })}
         {isAdmin ? (
-          <li className="shrink-0">
+          <li className="shrink-0 lg:shrink">
             <Link
               href="/admin"
-              className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              className="flex items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
             >
               <Shield className="h-4 w-4" />
               Administration

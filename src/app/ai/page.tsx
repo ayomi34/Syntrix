@@ -31,9 +31,9 @@ export default async function AiPage() {
             <ConfigNotice service="OpenRouter (AI assistant)">
               <p>
                 The AI assistant requires an OpenRouter API key. Set{" "}
-                <code className="rounded bg-amber-100 px-1 text-xs">OPENROUTER_API_KEY</code> in the
+                <code className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-medium text-emerald-800">OPENROUTER_API_KEY</code> in the
                 server environment (optionally{" "}
-                <code className="rounded bg-amber-100 px-1 text-xs">OPENROUTER_MODEL</code>) and
+                <code className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-medium text-emerald-800">OPENROUTER_MODEL</code>) and
                 restart. All other SYNTRIX features work without AI.
               </p>
             </ConfigNotice>
@@ -51,7 +51,7 @@ export default async function AiPage() {
             <AiChat />
           )}
 
-          <div className="mt-8 rounded-lg border border-slate-200 bg-white p-5">
+          <div className="mt-8 rounded-xl border border-slate-200 bg-white shadow-card p-5">
             <h2 className="text-sm font-semibold text-slate-900">How the assistant works</h2>
             <ul className="mt-2 space-y-1.5 text-xs leading-5 text-slate-600">
               <li>

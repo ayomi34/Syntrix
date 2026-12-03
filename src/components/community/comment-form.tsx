@@ -22,7 +22,7 @@ export function CommentForm({
 
   if (!signedIn) {
     return (
-      <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
         <Link href={`/login?next=/community/${postId}`} className="font-medium text-emerald-700 hover:underline">
           Sign in
         </Link>{" "}

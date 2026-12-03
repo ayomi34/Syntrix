@@ -155,7 +155,7 @@ export default async function ProjectDetailPage({
             </p>
           )}
           {isOwner ? (
-            <div className="mt-10 rounded-lg border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
+            <div className="mt-10 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
               This is your project. Manage visibility and details from{" "}
               <Link href="/dashboard/projects" className="font-medium text-emerald-700 hover:underline">
                 your dashboard

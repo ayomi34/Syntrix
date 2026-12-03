@@ -170,7 +170,7 @@ export function CompetitionActions({
   }
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-5">
+    <div className="rounded-xl border border-slate-200 bg-white shadow-card p-5">
       <h2 className="text-sm font-semibold text-slate-900">Participate</h2>
 
       {message ? (

@@ -57,7 +57,7 @@ export default async function MyProjectsPage() {
             {projects.map((project) => (
               <article
                 key={project.id}
-                className="rounded-lg border border-slate-200 bg-white p-5"
+                className="rounded-xl border border-slate-200 bg-white shadow-card p-5"
               >
                 <div className="flex items-center justify-between gap-2">
                   <Badge variant={project.status === "published" ? "default" : "muted"}>

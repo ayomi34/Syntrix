@@ -36,7 +36,7 @@ export default async function AdminCompetitionsPage() {
         where needed.
       </p>
 
-      <div className="mt-6 rounded-lg border border-slate-200 bg-white">
+      <div className="mt-6 rounded-xl border border-slate-200 bg-white shadow-card">
         <Table>
           <TableHeader>
             <TableRow>

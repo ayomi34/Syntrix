@@ -56,7 +56,7 @@ export default async function AdminOrganisationsPage() {
             pending.map((organisation) => (
               <div
                 key={organisation.id}
-                className="rounded-lg border border-slate-200 bg-white p-5"
+                className="rounded-xl border border-slate-200 bg-white shadow-card p-5"
               >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div>
@@ -108,7 +108,7 @@ export default async function AdminOrganisationsPage() {
 
       <section>
         <h2 className="text-lg font-semibold text-slate-900">All organisations</h2>
-        <div className="mt-4 rounded-lg border border-slate-200 bg-white">
+        <div className="mt-4 rounded-xl border border-slate-200 bg-white shadow-card">
           <Table>
             <TableHeader>
               <TableRow>

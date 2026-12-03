@@ -71,7 +71,7 @@ export default async function MyLearningPage() {
             enrollments.map((enrollment) => (
               <div
                 key={enrollment.id}
-                className="rounded-lg border border-slate-200 bg-white p-5"
+                className="rounded-xl border border-slate-200 bg-white shadow-card p-5"
               >
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div>

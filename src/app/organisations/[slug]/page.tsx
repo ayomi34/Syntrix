@@ -163,7 +163,7 @@ export default async function OrganisationDetailPage({
           </section>
 
           <aside className="space-y-6">
-            <div className="rounded-lg border border-slate-200 bg-white p-5">
+            <div className="rounded-xl border border-slate-200 bg-white shadow-card p-5">
               <h2 className="text-sm font-semibold text-slate-900">
                 What verification means
               </h2>
@@ -175,11 +175,11 @@ export default async function OrganisationDetailPage({
               </p>
             </div>
             {organisation.verification_status === "pending" ? (
-              <div className="rounded-lg border border-amber-200 bg-amber-50 p-5">
-                <h2 className="text-sm font-semibold text-amber-900">
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5">
+                <h2 className="text-sm font-semibold text-slate-900">
                   Verification in progress
                 </h2>
-                <p className="mt-2 text-xs leading-5 text-amber-800">
+                <p className="mt-2 text-xs leading-5 text-slate-600">
                   {organisation.verification_note ??
                     "Administrators are reviewing this submission. You will be notified when a decision is made."}
                 </p>

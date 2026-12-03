@@ -96,7 +96,7 @@ export default function PricingPage() {
             </p>
             <div className="mt-6 space-y-4">
               {PLANNED.map((item) => (
-                <div key={item.name} className="rounded-lg border border-slate-200 bg-white p-5">
+                <div key={item.name} className="rounded-xl border border-slate-200 bg-white shadow-card p-5">
                   <div className="flex items-center justify-between gap-3">
                     <h3 className="text-sm font-semibold text-slate-900">{item.name}</h3>
                     <span className="shrink-0 text-sm font-medium text-emerald-700">
@@ -107,7 +107,7 @@ export default function PricingPage() {
                 </div>
               ))}
             </div>
-            <div className="mt-6 rounded-lg border border-slate-200 bg-slate-50 p-5 text-xs leading-5 text-slate-600">
+            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5 text-xs leading-5 text-slate-600">
               Planned prices are indicative and not an offer. Final terms will be
               published with proper billing infrastructure. For partnership
               enquiries in the meantime, contact the team through the community or

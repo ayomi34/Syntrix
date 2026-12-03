@@ -4,27 +4,27 @@
 
 @layer base {
   :root {
-    /* SYNTRIX brand: green and white only */
-    --background: 246 253 249; /* #F6FDF9 */
-    --foreground: 6 78 59; /* #064E3B */
-    --card: 0 0 0;
-    --card-foreground: 6 78 59;
-    --popover: 0 0 0;
-    --popover-foreground: 6 78 59;
-    --primary: 16 185 129; /* #10B981 */
-    --primary-foreground: 255 255 255;
-    --secondary: 5 150 105; /* #059669 */
-    --secondary-foreground: 255 255 255;
-    --muted: 236 253 245; /* #ECFDF5 */
-    --muted-foreground: 47 107 87; /* #2F6B57 */
-    --accent: 236 253 245; /* #ECFDF5 */
-    --accent-foreground: 6 78 59; /* #064E3B */
-    --destructive: 6 78 59; /* #064E3B */
-    --destructive-foreground: 255 255 255;
-    --border: 213 243 229; /* #D5F3E5 */
-    --input: 200 238 219;
-    --ring: 16 185 129;
-    --radius: 0.5rem;
+    /* ── SYNTRIX tokens: brand green on white ─────────────────────────── */
+    --background: 0 0% 100%; /* #FFFFFF */
+    --foreground: 156 19% 11%; /* #16201C */
+    --card: 0 0% 100%;
+    --card-foreground: 156 19% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 156 19% 11%;
+    --primary: 150 71% 44%; /* #20BE70 — Kaggle green */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 150 77% 37%; /* #16A75F */
+    --secondary-foreground: 0 0% 100%;
+    --muted: 150 25% 95%; /* #EEF3F0 */
+    --muted-foreground: 150 11% 34%; /* #4C5B54 */
+    --accent: 150 63% 95%; /* #ECF9F1 */
+    --accent-foreground: 150 87% 18%; /* #0A5131 */
+    --destructive: 6 64% 45%; /* #B73527 */
+    --destructive-foreground: 0 0% 100%;
+    --border: 150 20% 90%; /* #E1E9E5 */
+    --input: 150 18% 82%; /* #CBD8D2 */
+    --ring: 150 71% 44%; /* #20BE70 */
+    --radius: 0.625rem;
   }
 
   * {
@@ -33,11 +33,13 @@
 
   html {
     -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
   }
 
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "cv02", "cv03", "cv04";
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    text-rendering: optimizeLegibility;
   }
 
   h1,
@@ -46,10 +48,30 @@
   h4 {
     @apply font-semibold tracking-tight text-slate-900;
   }
+
+  /* Keyboard focus always resolves to the brand green. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-emerald-500 ring-offset-2 ring-offset-white;
+  }
+
+  /* Smooth, unobtrusive scrollbars in the brand neutrals. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-slate-100;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-slate-300;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-slate-400;
+  }
 }
 
 @layer components {
-  /* Lean page section rhythm — generous whitespace, no card overload. */
+  /* Page section rhythm — generous whitespace, no card overload. */
   .section {
     @apply py-12 md:py-16;
   }
@@ -59,12 +81,48 @@
   }
 
   .link-underline {
-    @apply underline decoration-slate-300 underline-offset-4 transition-colors hover:decoration-emerald-500;
+    @apply underline decoration-emerald-300 underline-offset-4 transition-colors hover:decoration-emerald-600;
+  }
+
+  /* Section eyebrow: small uppercase green label above a heading. */
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-emerald-600;
+  }
+
+  /* Surfaces */
+  .surface {
+    @apply rounded-xl border border-slate-200 bg-white shadow-card;
+  }
+
+  .surface-hover {
+    @apply transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover;
+  }
+
+  /* Kaggle-style underline tabs used for status/category switching. */
+  .tab-row {
+    @apply flex gap-1 overflow-x-auto border-b border-slate-200;
+  }
+
+  .tab-link {
+    @apply relative -mb-px whitespace-nowrap border-b-2 border-transparent px-3 py-3 text-sm font-medium text-slate-500 transition-colors hover:text-slate-900;
+  }
+
+  .tab-link-active {
+    @apply border-emerald-500 text-emerald-700;
+  }
+
+  /* Filter chip — compact, tappable, green when active. */
+  .chip {
+    @apply inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:border-emerald-300 hover:text-emerald-700;
+  }
+
+  .chip-active {
+    @apply border-emerald-500 bg-emerald-50 text-emerald-700;
   }
 
   /* Lightweight markdown rendering for lessons, rules and descriptions. */
   .md-body {
-    @apply text-[15px] leading-7 text-slate-700;
+    @apply text-[15px] leading-7 text-slate-600;
   }
   .md-body h2 {
     @apply mb-3 mt-8 text-xl font-semibold text-slate-900;
@@ -82,24 +140,43 @@
     @apply mb-4 list-decimal space-y-1 pl-5;
   }
   .md-body a {
-    @apply text-emerald-700 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-800;
+    @apply font-medium text-emerald-700 underline decoration-emerald-300 underline-offset-2 hover:text-emerald-800;
   }
   .md-body code {
-    @apply rounded bg-slate-100 px-1.5 py-0.5 text-[13px] text-emerald-800;
+    @apply rounded bg-emerald-50 px-1.5 py-0.5 text-[13px] text-emerald-800;
   }
   .md-body pre {
-    @apply mb-4 overflow-x-auto rounded-lg bg-slate-900 p-4 text-[13px] text-slate-100;
+    @apply mb-4 overflow-x-auto rounded-xl bg-slate-900 p-4 text-[13px] text-slate-100;
   }
   .md-body pre code {
     @apply bg-transparent p-0 text-slate-100;
   }
   .md-body blockquote {
-    @apply mb-4 border-l-4 border-emerald-300 pl-4 text-slate-600;
+    @apply mb-4 border-l-4 border-emerald-300 pl-4 text-slate-500;
   }
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  /* Horizontal scrollers without a visible scrollbar (chips, tab rows). */
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Bottom padding that respects the iOS home indicator. */
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* Minimum 44px touch target for mobile-first controls. */
+  .tap-target {
+    @apply min-h-[44px];
   }
 }

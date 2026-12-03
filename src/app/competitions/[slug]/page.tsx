@@ -233,7 +233,7 @@ export default async function CompetitionDetailPage({
               Data
             </h2>
             {competition.datasets ? (
-              <div className="mt-3 rounded-lg border border-slate-200 bg-white p-5">
+              <div className="mt-3 rounded-xl border border-slate-200 bg-white shadow-card p-5">
                 <div className="text-xs uppercase tracking-wide text-slate-400">
                   Official competition dataset
                 </div>
@@ -266,7 +266,7 @@ export default async function CompetitionDetailPage({
               <FileCheck2 className="h-5 w-5 text-emerald-600" />
               Evaluation
             </h2>
-            <div className="mt-3 rounded-lg border border-slate-200 bg-white p-5">
+            <div className="mt-3 rounded-xl border border-slate-200 bg-white shadow-card p-5">
               <dl className="grid gap-4 sm:grid-cols-2">
                 <div>
                   <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">
@@ -358,7 +358,7 @@ export default async function CompetitionDetailPage({
             isOrganiser={Boolean(isOrganiser)}
           />
 
-          <div className="rounded-lg border border-slate-200 bg-white p-5">
+          <div className="rounded-xl border border-slate-200 bg-white shadow-card p-5">
             <h2 className="text-sm font-semibold text-slate-900">Organised by</h2>
             <div className="mt-3">
               <div className="text-sm font-medium text-slate-900">
@@ -397,7 +397,7 @@ export default async function CompetitionDetailPage({
             </div>
           </div>
 
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-5">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-900">
               <CalendarClock className="h-4 w-4 text-emerald-600" />
               Key dates

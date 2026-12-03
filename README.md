@@ -149,7 +149,32 @@ syntrix/
   python/                standalone evaluation/sandbox service
 ```
 
-## 10. Roadmap (as built)
+## 10. Design system — green and white, mobile first
+
+The interface follows a Kaggle-inspired layout language rebuilt on a single
+colour family: **brand green (`#20BE70`) on white**, with a desaturated
+green-grey neutral ramp for text, borders and surfaces.
+
+* **One chromatic colour.** `tailwind.config.ts` maps every other hue
+  (amber, yellow, orange, sky, blue, cyan, indigo, violet, purple, pink) onto
+  the green ramp, so no screen can render yellow or light blue. A muted
+  crimson is reserved for destructive actions and validation errors only.
+* **Tokens.** CSS variables in `src/app/globals.css` mirror the palette
+  (`--primary`, `--ring`, `--border`, `--radius: 0.625rem`).
+* **Type.** Inter (Poppins kept as a fallback) with fluid heading sizes.
+* **Surfaces.** White cards, hairline borders, a soft shadow on rest and a
+  lift + green border on hover.
+* **Navigation.** A slim white header with a green active underline, an inline
+  search field on wide screens and a slide-down panel on phones. Phones also
+  get a fixed bottom tab bar (`src/components/layout/mobile-tab-bar.tsx`).
+* **Discovery pages.** A sticky filter rail on desktop
+  (`src/components/datasets/dataset-filters.tsx`) that becomes a bottom sheet
+  on phones, plus Kaggle-style underline tabs for status and level filters.
+* **Responsive rules.** 44px minimum touch targets, horizontally scrollable
+  tab and chip rows, tables that scroll instead of overflowing, and safe-area
+  padding for notched phones.
+
+## 11. Roadmap (as built)
 
 * Phase 1 — branding, home, auth, profiles, dashboard, database ✅
 * Phase 2 — dataset repository, upload, discovery, preview ✅

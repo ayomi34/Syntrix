@@ -161,7 +161,7 @@ export default async function PostDetailPage({
             </h2>
             <ul className="mt-4 space-y-4">
               {comments.map((comment) => (
-                <li key={comment.id} className="rounded-lg border border-slate-200 bg-white p-4">
+                <li key={comment.id} className="rounded-xl border border-slate-200 bg-white shadow-card p-4">
                   <div className="flex items-center gap-2.5">
                     <Avatar className="h-7 w-7">
                       <AvatarImage src={comment.profiles?.avatar_url ?? undefined} alt="" />
@@ -193,7 +193,7 @@ export default async function PostDetailPage({
         </div>
 
         <aside className="space-y-6">
-          <div className="rounded-lg border border-slate-200 bg-white p-5">
+          <div className="rounded-xl border border-slate-200 bg-white shadow-card p-5">
             <h2 className="text-sm font-semibold text-slate-900">About the author</h2>
             <div className="mt-3">
               <Link
@@ -210,7 +210,7 @@ export default async function PostDetailPage({
               View full profile
             </Link>
           </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-5">
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-5">
             <h2 className="text-sm font-semibold text-slate-900">Keep it professional</h2>
             <p className="mt-2 text-xs leading-5 text-slate-600">
               Posts are moderated. Do not share personal data, copyrighted material

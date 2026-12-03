@@ -22,8 +22,8 @@ export function ConfigNotice({
           <>
             <p>
               This feature depends on {service}. Add the required credentials to{" "}
-              <code className="rounded bg-amber-100 px-1.5 py-0.5 text-xs">.env.local</code>{" "}
-              (see <code className="rounded bg-amber-100 px-1.5 py-0.5 text-xs">.env.example</code>) and
+              <code className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-medium text-emerald-800">.env.local</code>{" "}
+              (see <code className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-medium text-emerald-800">.env.example</code>) and
               restart the server. The interface will connect automatically once configured.
             </p>
           </>
