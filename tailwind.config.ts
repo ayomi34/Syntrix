@@ -1,56 +1,54 @@
 import type { Config } from "tailwindcss";
 
 /**
- * SYNTRIX design system — a Kaggle-inspired interface built on a single
- * colour family: brand green on white.
+ * SYNTRIX design system — a strict two-colour palette.
  *
- * Rules enforced here:
- *  1. Green (#20BE70, the Kaggle green) is the only chromatic colour.
- *  2. Yellow, amber, blue, sky and every other hue are remapped onto the
- *     green ramp, so a stray `text-amber-500` can never render yellow or
- *     light blue anywhere in the product.
- *  3. Neutrals are a desaturated green-grey ramp — light enough to read as
- *     "white surface" and dark enough for legible body copy.
+ * The interface renders in **brand green and white only**. There is no third
+ * hue anywhere:
+ *
+ *  1. `GREEN` is the single chromatic ramp (brand green #20BE70 at the core).
+ *  2. `INK` is a green-tinted neutral ramp used for text, borders and
+ *     surfaces — every value is a shade of green, never grey, blue or yellow.
+ *  3. Every other Tailwind colour name (red, amber, yellow, orange, sky,
+ *     blue, cyan, indigo, violet, purple, pink, teal, lime, slate, gray …)
+ *     is aliased onto those two ramps, so a stray `bg-sky-500` or
+ *     `text-amber-700` renders green instead of introducing a new colour.
+ *
+ * The compiled stylesheet therefore contains nothing but greens and whites.
  */
 
+/** The brand green ramp — the only chromatic colours in the product. */
 const GREEN = {
-  50: "#ECF9F1",
-  100: "#D4F2E2",
-  200: "#ACE5C6",
-  300: "#79D4A6",
-  400: "#45C088",
-  500: "#20BE70",
+  50: "#F1FBF5",
+  100: "#DDF5E7",
+  200: "#BCE9CF",
+  300: "#8AD9AF",
+  400: "#4CC489",
+  500: "#20BE70", // Kaggle green
   600: "#16A75F",
   700: "#108A4E",
   800: "#0D6C3F",
   900: "#0A5131",
+  950: "#06301F",
 };
 
-const NEUTRAL = {
-  50: "#F7FAF8",
-  100: "#EEF3F0",
-  200: "#E1E9E5",
-  300: "#CBD8D2",
-  400: "#9AABA3",
-  500: "#6B7C74",
-  600: "#4C5B54",
-  700: "#3A4741",
-  800: "#26312C",
-  900: "#16201C",
-};
-
-/** Muted crimson — reserved for destructive actions and error copy only. */
-const CRIMSON = {
-  50: "#FEF3F2",
-  100: "#FCE5E2",
-  200: "#F8CAC4",
-  300: "#F1A79D",
-  400: "#E47C6F",
-  500: "#D2483A",
-  600: "#B73527",
-  700: "#9A2A1E",
-  800: "#7C2218",
-  900: "#5E1912",
+/**
+ * Green-tinted neutrals. These read as "white surface" and "dark green ink"
+ * rather than grey, keeping the two-colour rule intact: ink, borders and
+ * muted surfaces are all green.
+ */
+const INK = {
+  50: "#F4FAF6",
+  100: "#E9F4EE",
+  200: "#D7E9DF",
+  300: "#B6D3C4",
+  400: "#6E9A83",
+  500: "#567E6A",
+  600: "#3F6755",
+  700: "#2E5042",
+  800: "#1D3B30",
+  900: "#102A21",
+  950: "#071813",
 };
 
 const config: Config = {
@@ -103,32 +101,20 @@ const config: Config = {
         },
         /* SYNTRIX brand ramp — the only chromatic colours in the product. */
         brand: {
-          50: GREEN[50],
-          100: GREEN[100],
-          200: GREEN[200],
-          300: GREEN[300],
-          400: GREEN[400],
-          500: GREEN[500],
-          600: GREEN[600],
-          700: GREEN[700],
-          800: GREEN[800],
-          900: GREEN[900],
+          ...GREEN,
           DEFAULT: GREEN[500],
           foreground: "#FFFFFF",
-          tint: "#F2FBF6",
+          tint: "#F4FAF6",
         },
-        /* Neutral ramp used for text, borders and surfaces. */
-        slate: NEUTRAL,
-        gray: NEUTRAL,
-        zinc: NEUTRAL,
-        neutral: NEUTRAL,
-        stone: NEUTRAL,
-        /* Error ramp — destructive actions and validation copy only. */
-        red: CRIMSON,
-        rose: CRIMSON,
-        /* Every remaining hue is folded onto the green ramp: the interface can
-           never render yellow, amber, orange, light blue, sky, indigo,
-           violet, purple, pink, teal or cyan. */
+        /* Green-tinted neutrals: ink, borders and muted surfaces. */
+        slate: INK,
+        gray: INK,
+        zinc: INK,
+        neutral: INK,
+        stone: INK,
+        /* Every remaining hue folds onto the green ramp. The interface can
+           never render red, amber, yellow, orange, sky, blue, cyan, indigo,
+           violet, purple, pink, teal or lime. */
         emerald: GREEN,
         green: GREEN,
         lime: GREEN,
@@ -140,6 +126,8 @@ const config: Config = {
         violet: GREEN,
         purple: GREEN,
         pink: GREEN,
+        red: GREEN,
+        rose: GREEN,
         amber: GREEN,
         yellow: GREEN,
         orange: GREEN,
@@ -152,10 +140,19 @@ const config: Config = {
         "2xl": "calc(var(--radius) + 8px)",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(16, 24, 20, 0.04)",
-        "card-hover": "0 6px 20px rgba(16, 24, 20, 0.10)",
-        header: "0 1px 0 rgba(16, 24, 20, 0.06)",
-        menu: "0 12px 32px rgba(16, 24, 20, 0.12)",
+        /* Every shadow is green-tinted: the stylesheet contains no black. */
+        sm: "0 1px 2px rgba(10, 81, 49, 0.08)",
+        DEFAULT: "0 1px 3px rgba(10, 81, 49, 0.10)",
+        md: "0 4px 6px -1px rgba(10, 81, 49, 0.12)",
+        lg: "0 10px 15px -3px rgba(10, 81, 49, 0.14)",
+        xl: "0 20px 25px -5px rgba(10, 81, 49, 0.16)",
+        "2xl": "0 25px 50px -12px rgba(10, 81, 49, 0.18)",
+        inner: "inset 0 2px 4px rgba(10, 81, 49, 0.08)",
+        none: "none",
+        card: "0 1px 2px rgba(10, 81, 49, 0.06)",
+        "card-hover": "0 6px 20px rgba(10, 81, 49, 0.14)",
+        header: "0 1px 0 rgba(10, 81, 49, 0.08)",
+        menu: "0 12px 32px rgba(10, 81, 49, 0.16)",
       },
       keyframes: {
         "accordion-down": {

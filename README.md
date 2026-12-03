@@ -155,10 +155,13 @@ The interface follows a Kaggle-inspired layout language rebuilt on a single
 colour family: **brand green (`#20BE70`) on white**, with a desaturated
 green-grey neutral ramp for text, borders and surfaces.
 
-* **One chromatic colour.** `tailwind.config.ts` maps every other hue
-  (amber, yellow, orange, sky, blue, cyan, indigo, violet, purple, pink) onto
-  the green ramp, so no screen can render yellow or light blue. A muted
-  crimson is reserved for destructive actions and validation errors only.
+* **Two colours, strictly.** The interface renders in **brand green and white
+  only**. `tailwind.config.ts` maps every other hue (red, rose, amber, yellow,
+  orange, sky, blue, cyan, teal, indigo, violet, purple, pink, lime) onto the
+  green ramp, and the neutral ramp is green-tinted ink rather than grey, so
+  no screen can render yellow, light blue, red or grey. Even the box shadows
+  are green-tinted. Destructive actions and validation errors use the deepest
+  green instead of red.
 * **Tokens.** CSS variables in `src/app/globals.css` mirror the palette
   (`--primary`, `--ring`, `--border`, `--radius: 0.625rem`).
 * **Type.** Inter (Poppins kept as a fallback) with fluid heading sizes.

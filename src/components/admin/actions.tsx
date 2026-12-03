@@ -99,7 +99,7 @@ export function RoleSelect({
       <Button size="sm" variant="outline" onClick={save} disabled={busy || role === currentRole}>
         {busy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
       </Button>
-      {error ? <span className="text-xs text-red-600">{error}</span> : null}
+      {error ? <span className="text-xs font-medium text-emerald-800">{error}</span> : null}
     </div>
   );
 }
@@ -192,7 +192,7 @@ export function VerifyActions({ organisationId }: { organisationId: string }) {
           Reject
         </Button>
       </div>
-      {error ? <p className="text-xs text-red-600">{error}</p> : null}
+      {error ? <p className="text-xs font-medium text-emerald-800">{error}</p> : null}
     </div>
   );
 }
@@ -280,7 +280,7 @@ export function DatasetModeration({
           Reject
         </Button>
       </div>
-      {error ? <p className="text-xs text-red-600">{error}</p> : null}
+      {error ? <p className="text-xs font-medium text-emerald-800">{error}</p> : null}
     </div>
   );
 }

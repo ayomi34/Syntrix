@@ -116,7 +116,7 @@ export function SubmissionForm({
         {scored ? (
           <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
         ) : result.status === "failed" ? (
-          <XCircle className="mx-auto h-10 w-10 text-red-500" />
+          <XCircle className="mx-auto h-10 w-10 text-emerald-600" />
         ) : (
           <Loader2 className="mx-auto h-10 w-10 text-slate-400" />
         )}
@@ -186,7 +186,7 @@ export function SubmissionForm({
       </label>
 
       {error ? (
-        <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">
+        <p className="rounded-md border-l-4 border-emerald-600 bg-emerald-50 px-3 py-2 text-sm text-emerald-900" role="alert">
           {error}
         </p>
       ) : null}
