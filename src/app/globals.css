@@ -180,3 +180,46 @@
     @apply min-h-[44px];
   }
 }
+
+/* ── Python editor syntax highlighting ──────────────────────────────────── */
+/* The code editor is a transparent textarea over a highlighted <pre> layer so
+   it stays a native, accessible input while showing real syntax colours. */
+.code-syntax .token.comment,
+.code-syntax .token.prolog,
+.code-syntax .token.doctype {
+  color: #64748b;
+  font-style: italic;
+}
+.code-syntax .token.keyword,
+.code-syntax .token.control,
+.code-syntax .token.important {
+  color: #f0abfc;
+}
+.code-syntax .token.string,
+.code-syntax .token.char {
+  color: #86efac;
+}
+.code-syntax .token.number,
+.code-syntax .token.constant {
+  color: #fca5a5;
+}
+.code-syntax .token.function,
+.code-syntax .token.class-name {
+  color: #93c5fd;
+}
+.code-syntax .token.boolean {
+  color: #fdba74;
+}
+.code-syntax .token.builtin {
+  color: #7dd3fc;
+}
+.code-syntax .token.operator {
+  color: #e2e8f0;
+  background: transparent;
+}
+.code-syntax .token.punctuation {
+  color: #94a3b8;
+}
+.code-syntax .token.decorator {
+  color: #fcd34d;
+}

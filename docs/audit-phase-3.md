@@ -1,3 +1,8 @@
+> **Update:** the gaps listed in this audit were closed in Phase 3. See
+> [`docs/phase-3-lms-report.md`](./phase-3-lms-report.md) for what was built,
+> the migration (`supabase/migrations/0028_lms_phase3.sql`) and the verification
+> results.
+
 # SYNTRIX 2.0 — Technical audit and implementation plan
 
 Audit date: 2026-12-03

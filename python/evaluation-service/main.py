@@ -14,6 +14,7 @@ Endpoints:
   GET  /health     -> service status
   POST /evaluate   -> score predictions against ground truth
   POST /run        -> execute a restricted, time-limited Python snippet (opt-in)
+  POST /execute    -> run learner code in a child process and grade assertions
 
 The metric implementations mirror src/lib/scoring.ts so TypeScript and Python
 scoring produce identical numbers.
@@ -22,7 +23,12 @@ scoring produce identical numbers.
 from __future__ import annotations
 
 import io
+import json
 import os
+import resource
+import subprocess
+import sys
+import tempfile
 import time
 import uuid
 from typing import Literal
@@ -172,6 +178,16 @@ class RunRequest(BaseModel):
     code: str = Field(max_length=20_000)
 
 
+class SandboxTest(BaseModel):
+    name: str = Field(max_length=200)
+    code: str = Field(max_length=4_000)
+
+
+class ExecuteRequest(BaseModel):
+    code: str = Field(max_length=20_000)
+    tests: list[SandboxTest] = Field(default_factory=list, max_length=20)
+
+
 @app.get("/health", response_model=HealthResponse)
 def health() -> HealthResponse:
     return HealthResponse()
@@ -279,3 +295,178 @@ async def run(
             "run_id": uuid.uuid4().hex,
         }
     )
+
+
+# --------------------------------------------------------------------------- #
+# Learner code execution
+# --------------------------------------------------------------------------- #
+
+SANDBOX_TIMEOUT_SECONDS = 6
+SANDBOX_MEMORY_BYTES = 1024 * 1024 * 1024
+RESULT_MARKER = "__SYNTRIX_RESULT__"
+
+# The harness runs inside the child process. It exposes a small set of builtins,
+# routes ``import`` through an allow-list, captures stdout/stderr, then evaluates
+# every instructor assertion against the learner's namespace.
+_HARNESS = r"""
+import builtins, io, json, sys, traceback
+
+ALLOWED_MODULES = {
+    "math", "statistics", "random", "json", "re", "datetime", "collections",
+    "itertools", "functools", "decimal", "fractions", "textwrap", "string",
+    "csv", "typing", "numbers", "heapq", "bisect", "array", "copy", "enum",
+    "numpy", "pandas", "matplotlib",
+}
+
+_real_import = builtins.__import__
+
+
+def _guarded_import(name, globals=None, locals=None, fromlist=(), level=0):
+    root = name.split(".")[0]
+    if root not in ALLOWED_MODULES:
+        raise ImportError("Module '%s' is not available in the SYNTRIX sandbox." % name)
+    return _real_import(name, globals, locals, fromlist, level)
+
+
+SAFE_BUILTINS = {
+    name: getattr(builtins, name)
+    for name in (
+        "abs", "all", "any", "ascii", "bin", "bool", "bytearray", "bytes", "callable",
+        "chr", "complex", "dict", "divmod", "enumerate", "filter", "float", "format",
+        "frozenset", "getattr", "hasattr", "hash", "hex", "int", "isinstance", "issubclass",
+        "iter", "len", "list", "map", "max", "min", "next", "object", "oct", "ord", "pow",
+        "print", "range", "repr", "reversed", "round", "set", "setattr", "slice", "sorted",
+        "str", "sum", "tuple", "type", "zip", "True", "False", "None", "Exception",
+        "ValueError", "TypeError", "KeyError", "IndexError", "ZeroDivisionError",
+        "AttributeError", "RuntimeError", "StopIteration", "AssertionError",
+    )
+}
+SAFE_BUILTINS["__import__"] = _guarded_import
+
+payload = json.loads(sys.stdin.read())
+namespace = {"__builtins__": SAFE_BUILTINS, "__name__": "__sandbox__"}
+stdout_buffer = io.StringIO()
+stderr_buffer = io.StringIO()
+result = {"ok": True, "stdout": "", "stderr": "", "error": None, "tests": []}
+
+_real_stdout, _real_stderr = sys.stdout, sys.stderr
+sys.stdout, sys.stderr = stdout_buffer, stderr_buffer
+try:
+    exec(compile(payload["code"], "<learner-code>", "exec"), namespace)
+except SyntaxError as exc:
+    result["ok"] = False
+    result["error"] = "SyntaxError: %s (line %s)" % (exc.msg, exc.lineno)
+except BaseException as exc:  # noqa: BLE001 - report learner errors, never crash
+    result["ok"] = False
+    result["error"] = "%s: %s" % (type(exc).__name__, exc)
+
+for test in payload.get("tests", []) if result["ok"] else []:
+    entry = {"name": test.get("name") or "check", "passed": False, "message": ""}
+    try:
+        value = eval(compile(test.get("code", ""), "<test>", "eval"), namespace)
+        entry["passed"] = bool(value)
+        if not entry["passed"]:
+            entry["message"] = "Assertion returned %r" % (value,)
+    except BaseException as exc:  # noqa: BLE001
+        entry["message"] = "%s: %s" % (type(exc).__name__, exc)
+    result["tests"].append(entry)
+
+sys.stdout, sys.stderr = _real_stdout, _real_stderr
+result["stdout"] = stdout_buffer.getvalue()[-10000:]
+result["stderr"] = stderr_buffer.getvalue()[-10000:]
+sys.stdout.write("__SYNTRIX_RESULT__" + json.dumps(result))
+sys.stdout.flush()
+"""
+
+
+def _limits() -> None:  # pragma: no cover - runs in the child only
+    resource.setrlimit(resource.RLIMIT_CPU, (SANDBOX_TIMEOUT_SECONDS, SANDBOX_TIMEOUT_SECONDS))
+    resource.setrlimit(resource.RLIMIT_AS, (SANDBOX_MEMORY_BYTES, SANDBOX_MEMORY_BYTES))
+    resource.setrlimit(resource.RLIMIT_FSIZE, (2 * 1024 * 1024, 2 * 1024 * 1024))
+    resource.setrlimit(resource.RLIMIT_NOFILE, (64, 64))
+
+
+def _run_payload(payload: dict) -> tuple[int, str, str]:
+    with tempfile.TemporaryDirectory() as workdir:
+        env = {
+            "PATH": "/usr/local/bin:/usr/bin:/bin",
+            "PYTHONIOENCODING": "utf-8",
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "MPLBACKEND": "Agg",
+            "HOME": workdir,
+            "TMPDIR": workdir,
+        }
+        try:
+            completed = subprocess.run(  # noqa: S603 - constrained child process
+                [sys.executable, "-I", "-c", _HARNESS],
+                input=json.dumps(payload),
+                capture_output=True,
+                text=True,
+                timeout=SANDBOX_TIMEOUT_SECONDS,
+                cwd=workdir,
+                env=env,
+                preexec_fn=_limits,
+            )
+        except subprocess.TimeoutExpired:
+            return 1, "", "Execution exceeded the %ss limit." % SANDBOX_TIMEOUT_SECONDS
+        return completed.returncode, completed.stdout, completed.stderr
+
+
+@app.post("/execute")
+async def execute(
+    request: ExecuteRequest,
+    x_syntrix_token: str | None = Header(default=None),
+) -> JSONResponse:
+    """
+    Run learner Python in a separate, resource-limited child process.
+
+    The child runs with -I so environment and user site-packages are ignored,
+    a cleared environment, a scratch working directory, CPU/memory/file-size
+    rlimits and a hard wall-clock timeout. Deploy this service in its own
+    container with no outbound network access: that container is the real
+    isolation boundary, this endpoint is defence in depth.
+    """
+    _authorise(x_syntrix_token)
+    if len(request.tests) > 20:
+        raise HTTPException(status_code=422, detail="A maximum of 20 tests is allowed.")
+
+    started = time.perf_counter()
+    returncode, stdout, stderr = _run_payload(
+        {"code": request.code, "tests": [test.model_dump() for test in request.tests]}
+    )
+    duration_ms = int((time.perf_counter() - started) * 1000)
+
+    marker_at = stdout.rfind(RESULT_MARKER)
+    if marker_at == -1:
+        return JSONResponse(
+            status_code=200,
+            content={
+                "ok": False,
+                "error": stderr.strip()[:4000] or "The sandbox did not return a result.",
+                "stdout": stdout[-4000:],
+                "stderr": stderr[-4000:],
+                "tests": [],
+                "duration_ms": duration_ms,
+                "exit_code": returncode,
+            },
+        )
+
+    try:
+        result = json.loads(stdout[marker_at + len(RESULT_MARKER):])
+    except json.JSONDecodeError:
+        return JSONResponse(
+            status_code=200,
+            content={
+                "ok": False,
+                "error": "The sandbox returned an unreadable result.",
+                "stdout": stdout[-4000:],
+                "stderr": stderr[-4000:],
+                "tests": [],
+                "duration_ms": duration_ms,
+                "exit_code": returncode,
+            },
+        )
+
+    result["duration_ms"] = duration_ms
+    result["exit_code"] = returncode
+    return JSONResponse(status_code=200, content=result)

@@ -19,6 +19,7 @@ import type { Profile } from "@/lib/types";
 
 const ROLE_LABELS: Record<Profile["role"], string> = {
   user: "Member",
+  instructor: "Instructor",
   competition_organiser: "Competition organiser",
   dataset_moderator: "Dataset moderator",
   community_moderator: "Community moderator",

@@ -68,3 +68,76 @@ deployed, set `PYTHON_EXECUTION_URL` on the web app to route heavy jobs here
 - [ ] Keep CPU/memory/time limits enforced at the container level
 - [ ] Keep the service free of database credentials
 - [ ] Log request metadata only — never store submitted code or data longer than needed
+
+## Learner code execution — `POST /execute`
+
+The LMS coding exercises use a hardened endpoint that runs learner Python in a
+**separate child process** and grades instructor assertions:
+
+```json
+{
+  "code": "def mean(xs):\n    return sum(xs)/len(xs)\nresult = mean([2,4,6])",
+  "tests": [{ "name": "mean([2,4,6])", "code": "mean([2,4,6]) == 4" }]
+}
+```
+
+Response:
+
+```json
+{
+  "ok": true,
+  "stdout": "",
+  "stderr": "",
+  "error": null,
+  "tests": [{ "name": "mean([2,4,6])", "passed": true, "message": "" }],
+  "duration_ms": 42,
+  "exit_code": 0
+}
+```
+
+How the child process is constrained:
+
+| Control | Value |
+|---------|-------|
+| Interpreter | `python -I` (no user site-packages, no environment influence) |
+| Environment | cleared, scratch `HOME`/`TMPDIR`, `MPLBACKEND=Agg` |
+| Working directory | fresh temporary directory per run |
+| Wall clock | 6 s (process killed, `TimeoutExpired`) |
+| CPU / memory / file size / fds | `RLIMIT_CPU=6s`, `RLIMIT_AS=1 GiB`, `RLIMIT_FSIZE=2 MiB`, `RLIMIT_NOFILE=64` |
+| Builtins | allow-list only (no `eval`, `exec`, `open`, `__import__` of arbitrary modules) |
+| Imports | allow-list: stdlib essentials plus `numpy`, `pandas`, `matplotlib` |
+| Network | **blocked by the container**, not by Python — run this service with no outbound network |
+
+The container is the real isolation boundary. Recommended deployment:
+
+```bash
+docker build -t syntrix-eval .
+docker run --rm -p 8000:8000 \
+  --memory=1g --cpus=1 --read-only --tmpfs /tmp \
+  --network=none \
+  -e SYNTRIX_EVAL_TOKEN="$SYNTRIX_EVAL_TOKEN" \
+  syntrix-eval
+```
+
+`--network=none` also means the service cannot fetch anything; if you need the
+web app to reach it, use a private network with an ingress rule for the app
+only, and keep egress disabled.
+
+Then on the web app:
+
+```
+PYTHON_EXECUTION_URL=https://eval.internal.syntrix.app
+SYNTRIX_EVAL_TOKEN=<same shared secret>
+```
+
+`/api/health` reports `services.pythonExecution.configured`. If the URL is not
+set, `/api/learning/code/run` answers `503 { configured: false }` and the
+editor tells the learner execution is unavailable — nothing is simulated.
+
+## Rate limiting and storage of submissions
+
+`/api/learning/code/run` authenticates the learner, rate limits runs (20/min per
+user), sends the exercise's assertions to this service, and stores each graded
+attempt in `coding_submissions` (code, pass/fail, per-test results, duration).
+The reference solution never leaves the database: `coding_exercises.solution_code`
+is revoked from `anon`/`authenticated` at the column level.
