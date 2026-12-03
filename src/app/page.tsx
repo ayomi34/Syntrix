@@ -17,7 +17,7 @@ import {
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Hero, type HeroLiveItem } from "@/components/landing/hero";
+import { Hero, type HeroActivityItem } from "@/components/landing/hero";
 import { SectionHeading } from "@/components/landing/section-heading";
 import { SourceMarquee } from "@/components/landing/source-marquee";
 import {
@@ -147,7 +147,7 @@ export default async function HomePage() {
     courses: 0,
     members: 0,
   };
-  let live: HeroLiveItem[] = [];
+  let live: HeroActivityItem[] = [];
   let trending: ShowcaseDataset[] = [];
   let recent: ShowcaseDataset[] = [];
   let catalogue: ShowcaseDataset[] = [];
@@ -233,7 +233,8 @@ export default async function HomePage() {
     live = (comps.data ?? []).map((comp) => ({
       id: comp.id,
       title: comp.title,
-      slug: comp.slug,
+      href: `/competitions/${comp.slug}`,
+      tag: "Competition",
       meta: comp.prize_amount_ngn
         ? `${formatNaira(comp.prize_amount_ngn)} prize · ${comp.participant_count} participants`
         : `${comp.participant_count} participants · ${comp.evaluation_metric.toUpperCase()}`,
@@ -263,6 +264,28 @@ export default async function HomePage() {
   const marqueeSources =
     sources.length > 0 ? sources : TRUSTED_SOURCES.slice(0, 12);
 
+  // The hero rail shows whatever is happening on the platform right now —
+  // open competitions first, then the newest datasets and courses.
+  const activity: HeroActivityItem[] = [
+    ...live,
+    ...recent.slice(0, 4).map((dataset) => ({
+      id: dataset.id,
+      title: dataset.title,
+      href: `/datasets/${dataset.slug}`,
+      tag: "Dataset",
+      meta: `${dataset.source} · ${dataset.coverage}`,
+      time: `Added ${dataset.updated}`,
+    })),
+    ...courses.slice(0, 3).map((course) => ({
+      id: course.slug,
+      title: course.title,
+      href: `/learning/${course.slug}`,
+      tag: "Course",
+      meta: `${course.category} · ${course.duration_hours} hours`,
+      time: "New course",
+    })),
+  ];
+
   const statTiles = [
     { value: stats.datasets.toLocaleString("en-NG"), label: "Curated datasets" },
     { value: stats.competitions.toLocaleString("en-NG"), label: "Open competitions" },
@@ -273,7 +296,7 @@ export default async function HomePage() {
   return (
     <>
       {/* ── Hero ───────────────────────────────────────────────────────── */}
-      <Hero live={live} />
+      <Hero activity={activity} />
 
       {/* ── Sources ────────────────────────────────────────────────────── */}
       <SourceMarquee sources={marqueeSources} label="Data trusted from" />
@@ -318,7 +341,7 @@ export default async function HomePage() {
               {live.slice(0, 6).map((item) => (
                 <li key={item.id} className="w-[280px] shrink-0 snap-start sm:w-[320px] lg:w-auto">
                   <Link
-                    href={`/competitions/${item.slug}`}
+                    href={item.href}
                     className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
                   >
                     <div className="relative h-28 bg-gradient-to-br from-emerald-500 to-emerald-800">
