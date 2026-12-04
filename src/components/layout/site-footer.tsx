@@ -23,33 +23,23 @@ const FOOTER_COLUMNS: { title: string; links: { href: string; label: string }[] 
       { href: "/competitions", label: "Competitions" },
       { href: "/learning", label: "Learning centre" },
       { href: "/projects", label: "Projects" },
-      { href: "/ai", label: "AI assistant" },
+      { href: "/ai-lab", label: "AI Lab" },
     ],
   },
   {
     title: "Community",
     links: [
       { href: "/community", label: "Discussions" },
-      { href: "/people", label: "People directory" },
+      { href: "/people", label: "People" },
       { href: "/organisations", label: "Organisations" },
-      { href: "/community/new", label: "Start a discussion" },
-    ],
-  },
-  {
-    title: "Contribute",
-    links: [
       { href: "/datasets/new", label: "Upload a dataset" },
-      { href: "/organisations/new", label: "Verify your organisation" },
-      { href: "/projects/new", label: "Share a project" },
-      { href: "/pricing", label: "Plans and pricing" },
     ],
   },
   {
     title: "Company",
     links: [
       { href: "/about", label: "About SYNTRIX" },
-      { href: "/pricing", label: "Pricing" },
-      { href: "/people", label: "Our people" },
+      { href: "/pricing", label: "Plans and pricing" },
       { href: "/about#contact", label: "Contact" },
     ],
   },
@@ -80,10 +70,10 @@ export function SiteFooter() {
 
   return (
     <footer className="mt-auto border-t border-slate-200 bg-white">
-      <Container className="py-12 md:py-16">
+      <Container className="py-10 md:py-12">
         <nav
           aria-label="Footer"
-          className="grid grid-cols-2 gap-x-6 gap-y-9 sm:grid-cols-3 lg:grid-cols-5"
+          className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4"
         >
           {FOOTER_COLUMNS.map((column) => (
             <div key={column.title}>

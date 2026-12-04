@@ -131,7 +131,7 @@ export function CodeWorkbench({
           >
             {sandbox
               ? language === "sql"
-                ? "Sandbox online · read-only SQLite"
+                ? "Sandbox online · read only SQLite"
                 : "Sandbox online · isolated Python"
               : "Sandbox not deployed · execution disabled"}
           </p>

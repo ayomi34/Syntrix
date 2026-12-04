@@ -100,7 +100,7 @@ export function DatasetPreviewTable({ datasetId }: { datasetId: string }) {
         ) : null}
         {state.truncated ? (
           <span className="text-amber-700">
-            Large file — showing the first {formatNumber(state.sampledRows)} rows.
+            Large file, showing the first {formatNumber(state.sampledRows)} rows.
           </span>
         ) : null}
       </div>
@@ -165,13 +165,13 @@ export function DatasetPreviewTable({ datasetId }: { datasetId: string }) {
                 <td className="px-3 py-2 text-slate-600">{formatNumber(column.missing)}</td>
                 <td className="px-3 py-2 text-slate-600">{formatNumber(column.distinct)}</td>
                 <td className="px-3 py-2 text-slate-600">
-                  {column.min === null ? "—" : formatNumber(column.min)}
+                  {column.min === null ? "None" : formatNumber(column.min)}
                 </td>
                 <td className="px-3 py-2 text-slate-600">
-                  {column.max === null ? "—" : formatNumber(column.max)}
+                  {column.max === null ? "None" : formatNumber(column.max)}
                 </td>
                 <td className="px-3 py-2 text-slate-600">
-                  {column.mean === null ? "—" : formatNumber(column.mean)}
+                  {column.mean === null ? "None" : formatNumber(column.mean)}
                 </td>
               </tr>
             ))}

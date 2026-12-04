@@ -28,9 +28,9 @@ const ENDPOINTS: Endpoint[] = [
     path: "/api/v1/datasets",
     summary: "List published datasets",
     detail:
-      "Returns the published, public catalogue. Supports free-text search over the title, description and source, and filtering by category, tag and format.",
+      "Returns the published, public catalogue. Supports free text search over the title, description and source, and filtering by category, tag and format.",
     query: [
-      { name: "q", description: "Free-text search term." },
+      { name: "q", description: "Free text search term." },
       { name: "category", description: "Category key, e.g. economy_finance." },
       { name: "tag", description: "A single tag attached to the dataset." },
       { name: "format", description: "CSV, JSON, XLSX and so on." },
@@ -103,7 +103,7 @@ export default function ApiDocsPage() {
         description="Read and download published SYNTRIX datasets from your own applications, notebooks and pipelines."
       />
 
-      <Container className="py-8 md:py-10">
+      <Container className="py-8">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
           <div className="space-y-6">
             <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
@@ -111,7 +111,7 @@ export default function ApiDocsPage() {
               <p className="mt-1.5 text-sm leading-6 text-slate-600">
                 Every endpoint needs a key, sent as a bearer token. Keys are
                 created in your account settings and shown once. SYNTRIX stores
-                only a SHA-256 hash of the key, so it cannot be recovered — a
+                only a SHA 256 hash of the key, so it cannot be recovered. A
                 lost key must be replaced.
               </p>
               <pre className="mt-4 overflow-x-auto rounded-lg bg-slate-900 px-4 py-3 font-mono text-xs text-emerald-200">
@@ -136,8 +136,8 @@ export default function ApiDocsPage() {
                 A successful response carries <code className="font-mono text-xs">ok: true</code>,
                 the payload under <code className="font-mono text-xs">data</code> and paging
                 information under <code className="font-mono text-xs">meta</code>. A failure
-                carries <code className="font-mono text-xs">ok: false</code> and an
-                <code className="font-mono text-xs"> error</code> object with a code and a
+                carries <code className="font-mono text-xs">ok: false</code> and an{" "}
+                <code className="font-mono text-xs">error</code> object with a code and a
                 message.
               </p>
               <pre className="mt-4 overflow-x-auto rounded-lg bg-slate-900 px-4 py-3 font-mono text-xs text-emerald-200">
@@ -177,26 +177,26 @@ export default function ApiDocsPage() {
               <h2 className="text-base font-semibold text-slate-900">Errors</h2>
               <ul className="mt-3 space-y-2 text-sm leading-6 text-slate-600">
                 <li>
-                  <code className="font-mono text-xs">401</code> — the key is missing,
+                  <code className="font-mono text-xs">401</code>: the key is missing,
                   unknown, expired or revoked.
                 </li>
                 <li>
-                  <code className="font-mono text-xs">403</code> — the key does not carry
+                  <code className="font-mono text-xs">403</code>: the key does not carry
                   the scope the endpoint needs.
                 </li>
                 <li>
-                  <code className="font-mono text-xs">404</code> — no such dataset, or it is
+                  <code className="font-mono text-xs">404</code>: no such dataset, or it is
                   not published.
                 </li>
                 <li>
-                  <code className="font-mono text-xs">429</code> — the rate limit or the daily
+                  <code className="font-mono text-xs">429</code>: the rate limit or the daily
                   quota was reached.
                 </li>
               </ul>
             </section>
           </div>
 
-          <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <aside className="space-y-4 lg:sticky lg:top-[4.5rem] lg:self-start">
             <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
               <h2 className="text-sm font-semibold text-slate-900">Get a key</h2>
               <p className="mt-1.5 text-sm leading-6 text-slate-600">

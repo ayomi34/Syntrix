@@ -51,7 +51,7 @@ export function ProfileSkillsPanel({ skills }: { skills: string[] }) {
         </div>
       ) : (
         <p className="text-sm text-slate-500">
-          No skills listed yet — this member has not added their toolkit.
+          No skills listed yet. This member has not added any.
         </p>
       )}
     </ProfilePanel>

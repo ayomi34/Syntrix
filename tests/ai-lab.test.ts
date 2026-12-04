@@ -217,7 +217,7 @@ describe("analysis engine", () => {
 
   test("group comparison selects ANOVA for three groups", () => {
     const result = runAnalysis(table(), { ...basePlan, approach: "group_comparison", x: "state", y: "income" });
-    assert.ok(result.metrics.some((metric) => metric.label === "Test" && metric.value === "One-way ANOVA"));
+    assert.ok(result.metrics.some((metric) => metric.label === "Test" && metric.value === "One way ANOVA"));
     assert.ok(result.chart);
     assert.equal(result.chart?.chartType, "bar");
     assert.equal(result.chart?.series[0].points.length, 3);
@@ -236,7 +236,7 @@ describe("analysis engine", () => {
       ],
     };
     const result = runAnalysis(twoGroups, { ...basePlan, approach: "group_comparison", x: "group", y: "value" });
-    assert.ok(result.metrics.some((metric) => metric.label === "Test" && metric.value.includes("t-test")));
+    assert.ok(result.metrics.some((metric) => metric.label === "Test" && metric.value.includes("t test")));
   });
 
   test("crosstab returns chi-square output and observed counts", () => {

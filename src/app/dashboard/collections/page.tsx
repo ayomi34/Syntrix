@@ -40,7 +40,7 @@ export default async function CollectionsPage() {
         <AccountHeader
           eyebrow="Your work"
           title="Collections"
-          description="Group the datasets you work with — a thesis, a competition, a research question — and keep them together on your account."
+          description="Group datasets by thesis, competition or research question and keep them together on your account."
         />
       </div>
     );
@@ -103,7 +103,7 @@ export default async function CollectionsPage() {
       <AccountHeader
         eyebrow="Your work"
         title="Collections"
-        description="Group the datasets you work with — a thesis, a competition, a research question — and keep them together on your account."
+        description="Group datasets by thesis, competition or research question and keep them together on your account."
         actions={
           <Button asChild size="sm" className="w-full sm:w-auto">
             <Link href="/datasets">Browse datasets</Link>

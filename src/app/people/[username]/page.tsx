@@ -74,7 +74,7 @@ export async function generateMetadata({
   const name = data.full_name || data.username;
   const description =
     data.bio?.slice(0, 160) ??
-    `${data.professional_title ?? "SYNTRIX member"} — profile on SYNTRIX.`;
+    `${data.professional_title ?? "SYNTRIX member"} · profile on SYNTRIX.`;
 
   return {
     title: `${name} (@${data.username})`,
@@ -100,7 +100,7 @@ export default async function PublicProfilePage({
 
   if (!supabase) {
     return (
-      <Container className="py-12">
+      <Container className="py-8">
         <ConfigNotice service="Supabase database" />
       </Container>
     );
@@ -324,7 +324,7 @@ export default async function PublicProfilePage({
                 <ProfileActivityEmpty
                   icon={FolderKanban}
                   title="Nothing published yet"
-                  description="This member has not published any projects, datasets or competition results. Their profile fills in as their work goes live."
+                  description="This member has not published anything yet."
                 />
               )
             ) : null}
@@ -398,7 +398,7 @@ export default async function PublicProfilePage({
           </div>
 
           {/* ── Sidebar ─────────────────────────────────────────────── */}
-          <aside className="space-y-5 lg:sticky lg:top-6 lg:self-start">
+          <aside className="space-y-5 lg:sticky lg:top-[4.5rem] lg:self-start">
             <ProfileSkillsPanel skills={profile.skills ?? []} />
             <ProfileInterestsPanel interests={profile.interests ?? []} />
             <ProfileCertificatesPanel certificates={certificates} />

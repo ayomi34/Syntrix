@@ -13,13 +13,13 @@ export default async function InstructorLayout({
   const session = await requireInstructor();
 
   return (
-    <Container className="py-6 sm:py-8">
+    <Container className="py-8">
       <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Instructor studio</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">Instructor studio</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Build courses, write lessons, manage assessments and follow your students — every action
-            is enforced by database permissions, not just this interface.
+            Build courses, write lessons, manage assessments and follow your students. Every
+            action is enforced by database permissions, not just this interface.
           </p>
         </div>
         <Link href="/learning" className="text-sm font-medium text-emerald-700 hover:underline">

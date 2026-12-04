@@ -14,8 +14,8 @@ export default function TermsPage() {
         title="Terms of use"
         description="Last updated: 02/12/2026. By using SYNTRIX you agree to these terms."
       />
-      <Container className="py-10">
-        <div className="max-w-3xl space-y-8 text-[15px] leading-7 text-slate-700">
+      <Container className="py-8">
+        <div className="max-w-2xl space-y-8 text-[15px] leading-7 text-slate-700">
           <section>
             <h2 className="text-lg font-semibold text-slate-900">1. The service</h2>
             <p className="mt-3">
@@ -31,7 +31,7 @@ export default function TermsPage() {
             <h2 className="text-lg font-semibold text-slate-900">2. Your account</h2>
             <p className="mt-3">
               You are responsible for your account credentials and for activity under
-              your account. Provide accurate registration information — especially
+              your account. Provide accurate registration information, especially
               for organisation verification, where misrepresentation may lead to
               suspension. You must be at least 16, or use SYNTRIX through an
               institution with appropriate consent.
@@ -105,10 +105,10 @@ export default function TermsPage() {
             <h2 className="text-lg font-semibold text-slate-900">8. Disclaimers and liability</h2>
             <p className="mt-3">
               The platform is provided &quot;as is&quot;. Dataset entries link to
-              third-party publishers whose data we do not control; always verify
+              third party publishers whose data we do not control; always verify
               important figures against the original source. To the extent permitted
               by law, SYNTRIX is not liable for indirect losses arising from use of
-              the platform or third-party data.
+              the platform or third party data.
             </p>
           </section>
 
@@ -126,7 +126,7 @@ export default function TermsPage() {
             <p className="mt-3">
               These terms are governed by the laws of the Federal Republic of
               Nigeria, including the Nigeria Data Protection Act 2023. Disputes will
-              first be addressed through good-faith discussion.
+              first be addressed through good faith discussion.
             </p>
           </section>
         </div>

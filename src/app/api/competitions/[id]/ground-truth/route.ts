@@ -33,7 +33,7 @@ export async function POST(
       {
         ok: false,
         message:
-          "Ground-truth upload requires SUPABASE_SERVICE_ROLE_KEY on the server. Configure it to enable secure scoring.",
+          "Ground truth upload requires SUPABASE_SERVICE_ROLE_KEY on the server. Configure it to enable secure scoring.",
       },
       { status: 503 }
     );

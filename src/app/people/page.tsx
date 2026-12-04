@@ -58,8 +58,8 @@ export default async function PeoplePage({
   return (
     <>
       <PageHeader
-        title="People on SYNTRIX"
-        description="Follow researchers, developers and analysts. Profiles show real platform activity: datasets, competition results, projects and verified certificates."
+        title="People"
+        description="Researchers, developers and analysts, with their real platform activity."
       />
       <Container className="py-8">
         {!supabase ? (

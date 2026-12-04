@@ -42,7 +42,7 @@ export default async function CertificatesIndexPage({
     <>
       <PageHeader
         title="Verify a certificate"
-        description="Enter the verification code printed on a SYNTRIX certificate, or scan its QR code. The public record shows who earned it, for which course, and whether it is still active."
+        description="Enter the code printed on a certificate, or scan its QR code, to check who earned it and whether it is active."
       />
       <Container className="py-8">
         <div className="grid gap-6 lg:grid-cols-2">

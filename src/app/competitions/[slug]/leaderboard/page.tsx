@@ -40,7 +40,7 @@ export default async function CompetitionLeaderboardPage({
   const supabase = createClient();
   if (!supabase) {
     return (
-      <Container className="py-12">
+      <Container className="py-8">
         <p>Supabase is not configured.</p>
       </Container>
     );
@@ -62,7 +62,7 @@ export default async function CompetitionLeaderboardPage({
   return (
     <>
       <PageHeader
-        title={`${competition.title} — leaderboard`}
+        title={`${competition.title} · leaderboard`}
         description={`${metricLabel(competition.evaluation_metric)} · ${
           direction === "minimize" ? "lower is better" : "higher is better"
         }. Best scored submission per participant.`}
@@ -72,12 +72,12 @@ export default async function CompetitionLeaderboardPage({
           </Link>
         }
       />
-      <Container className="py-10">
+      <Container className="py-8">
         {rows.length === 0 ? (
           <EmptyState
             icon={Medal}
             title="No scored submissions yet"
-            description="The leaderboard populates as submissions are validated and scored by the evaluation engine. Check back after the first scoring runs."
+            description="The leaderboard fills as submissions are validated and scored."
             action={
               <Link href={`/competitions/${competition.slug}`} className="text-sm font-medium text-emerald-700 hover:underline">
                 Go to the competition

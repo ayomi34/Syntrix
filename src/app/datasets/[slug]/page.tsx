@@ -58,7 +58,7 @@ export default async function DatasetDetailPage({
 
   if (!supabase) {
     return (
-      <Container className="py-12">
+      <Container className="py-8">
         <ConfigNotice service="Supabase database" />
       </Container>
     );
@@ -227,7 +227,7 @@ export default async function DatasetDetailPage({
     label: "Temporal coverage",
     value:
       dataset.coverage_start || dataset.coverage_end
-        ? `${formatDate(dataset.coverage_start)} — ${formatDate(dataset.coverage_end)}`
+        ? `${formatDate(dataset.coverage_start)} to ${formatDate(dataset.coverage_end)}`
         : "See publisher documentation",
   });
   metaRows.push({ label: "Added to SYNTRIX", value: formatDate(dataset.created_at) });
@@ -264,7 +264,7 @@ export default async function DatasetDetailPage({
               </Badge>
             ) : null}
           </div>
-          <h1 className="mt-3 max-w-3xl text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
+          <h1 className="mt-3 max-w-3xl text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
             {dataset.title}
           </h1>
           <p className="mt-3 max-w-3xl text-[15px] leading-7 text-slate-600">
@@ -315,7 +315,7 @@ export default async function DatasetDetailPage({
         </Container>
       </div>
 
-      <Container className="grid gap-10 py-10 lg:grid-cols-[1.6fr_1fr]">
+      <Container className="grid gap-10 py-8 lg:grid-cols-[1.6fr_1fr]">
         <div>
           <h2 className="text-lg font-semibold text-slate-900">About this dataset</h2>
           <div className="mt-4 space-y-5">

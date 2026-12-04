@@ -194,12 +194,12 @@ describe("file validation", () => {
 describe("formatting", () => {
   test("formats naira with the correct separators", () => {
     assert.equal(formatNaira(1500000), "₦1,500,000.00");
-    assert.equal(formatNaira(null), "—");
+    assert.equal(formatNaira(null), "None");
   });
 
   test("formats counts with thousands separators", () => {
     assert.equal(formatNumber(15388000), "15,388,000");
-    assert.equal(formatNumber(null), "—");
+    assert.equal(formatNumber(null), "None");
   });
 
   test("formats file sizes in human units", () => {

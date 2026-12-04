@@ -19,7 +19,7 @@ import { formatNumber } from "@/lib/format";
 export const metadata: Metadata = {
   title: "Learning centre",
   description:
-    "SYNTRIX courses in data science, AI and research: Python, SQL, statistics, machine learning and more — with graded assessments and verifiable certificates.",
+    "SYNTRIX courses in data science, AI and research: Python, SQL, statistics, machine learning and more, with graded assessments and verifiable certificates.",
 };
 
 export const dynamic = "force-dynamic";
@@ -84,8 +84,8 @@ export default async function LearningPage({
   return (
     <>
       <PageHeader
-        title="SYNTRIX Learning Centre"
-        description="Structured courses built for Nigerian learners and the global market: practical modules, a graded final assessment and verifiable certificates issued only after a passing result."
+        title="Learning centre"
+        description="Practical courses with a graded assessment and verifiable certificates."
       />
 
       <Container className="py-8">

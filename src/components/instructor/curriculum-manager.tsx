@@ -674,7 +674,7 @@ export function CurriculumManager({
                   onChange={(event) => setLessonDraft({ ...lessonDraft, isFreePreview: event.target.checked })}
                   className="h-4 w-4 accent-emerald-600"
                 />
-                Free preview — visible without enrolling
+                Free preview: visible without enrolling
               </label>
             </div>
 

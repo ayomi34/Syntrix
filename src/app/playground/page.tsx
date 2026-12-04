@@ -70,16 +70,16 @@ export default async function PlaygroundPage({
     <>
       <PageHeader
         title="Dataset Playground"
-        description="Open a dataset, see exactly what is in it, clean it and chart it. Every statistic on this page is computed from the file itself."
+        description="Profile, clean, chart and export any published dataset."
       />
       <Container className="py-8">
         <Playground datasets={datasets} initialDatasetId={initialId} />
-        <p className="mt-8 max-w-3xl text-sm leading-6 text-slate-500">
+        <p className="mt-8 text-sm text-slate-500">
           Looking for something to analyse?{" "}
           <Link href="/datasets" className="font-medium text-emerald-700 hover:underline">
             Browse the dataset catalogue
-          </Link>{" "}
-          — every published dataset on SYNTRIX can be opened here.
+          </Link>
+          .
         </p>
       </Container>
     </>

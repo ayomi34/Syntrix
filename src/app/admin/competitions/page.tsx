@@ -32,7 +32,7 @@ export default async function AdminCompetitionsPage() {
       <h2 className="text-lg font-semibold text-slate-900">Competitions</h2>
       <p className="mt-1 text-sm text-slate-600">
         All competitions across the platform, including drafts. Organisers manage
-        their own competitions and ground-truth files; administrators can intervene
+        their own competitions and ground truth files; administrators can intervene
         where needed.
       </p>
 
@@ -88,7 +88,7 @@ export default async function AdminCompetitionsPage() {
                 <TableCell className="text-right text-sm text-slate-600">
                   {competition.prize_amount_ngn
                     ? formatNaira(competition.prize_amount_ngn)
-                    : "—"}
+                    : "None"}
                 </TableCell>
                 <TableCell className="text-right text-sm text-slate-500">
                   {formatDateTime(competition.deadline)}

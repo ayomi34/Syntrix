@@ -122,10 +122,10 @@ export default async function SearchPage({
     <>
       <PageHeader
         title="Search SYNTRIX"
-        description="One search across datasets, courses, competitions, projects, community discussions, people and organisations. It covers published material only: datasets still in moderation, private projects and unverified organisations never appear."
+        description="Datasets, courses, competitions, projects, people and organisations. Published material only."
       />
 
-      <Container className="py-6 md:py-8">
+      <Container className="py-8">
         {!supabase ? (
           <ConfigNotice service="Supabase database" />
         ) : (
@@ -152,7 +152,7 @@ export default async function SearchPage({
                 <EmptyState
                   icon={Search}
                   title="What are you looking for?"
-                  description="Search the whole platform at once — Nigerian datasets, SYNTRIX courses, open competitions, member projects, community discussions, people and organisations."
+                  description="Search datasets, courses, competitions, projects, community discussions, people and organisations."
                 />
               </div>
             ) : total === 0 ? (

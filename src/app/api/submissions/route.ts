@@ -197,7 +197,7 @@ export async function POST(request: Request) {
       .from("submissions")
       .update({
         status: "failed",
-        error_message: "Could not read the submission or reference file. Re-upload and retry.",
+        error_message: "Could not read the submission or reference file. Upload again and retry.",
       })
       .eq("id", submissionId);
     return NextResponse.json(
@@ -278,7 +278,7 @@ export async function POST(request: Request) {
 
   if (!Number.isFinite(score)) {
     const message =
-      "The metric produced a non-finite value (check for zero denominators in the data).";
+      "The metric produced a non finite value (check for zero denominators in the data).";
     await admin
       .from("submissions")
       .update({ status: "failed", error_message: message })

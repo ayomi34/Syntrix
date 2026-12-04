@@ -72,7 +72,7 @@ export default async function MyDatasetsPage() {
         <EmptyState
           icon={Database}
           title="You have not uploaded any datasets"
-          description="Share data you have the right to distribute — Nigerian datasets power competitions, research and learning across the platform."
+          description="Share data you have the right to distribute. Nigerian datasets power competitions, research and learning across the platform."
           action={
             <Button asChild>
               <Link href="/datasets/new">Upload your first dataset</Link>

@@ -28,7 +28,7 @@ export function ReputationPanel({
           <Sparkles className="h-4 w-4 text-emerald-600" />
           Reputation
         </h2>
-        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-sm font-bold text-emerald-800">
+        <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-sm font-semibold text-emerald-800">
           {formatNumber(balance)}
         </span>
       </div>

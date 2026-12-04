@@ -27,15 +27,15 @@ export function AccountHeader({
     >
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-600">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-700">
             {eyebrow}
           </p>
         ) : null}
-        <h1 className="mt-1.5 text-balance font-bold text-headline text-slate-900">
+        <h1 className="mt-1.5 text-balance text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
           {title}
         </h1>
         {description ? (
-          <p className="mt-2 max-w-2xl text-lead text-slate-600">{description}</p>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{description}</p>
         ) : null}
       </div>
       {actions ? (

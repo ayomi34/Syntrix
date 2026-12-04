@@ -71,33 +71,23 @@ export function ProfileHero({
   return (
     <header className="relative">
       {/* Cover */}
-      <div className="relative isolate overflow-hidden border-b border-emerald-900/20">
-        <div className="h-28 w-full bg-gradient-to-br from-emerald-400 via-emerald-600 to-emerald-900 sm:h-36 lg:h-44" />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(circle_at_85%_0%,rgba(255,255,255,0.28),transparent_55%)]"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 opacity-[0.16] [background-image:radial-gradient(rgba(255,255,255,0.95)_1px,transparent_1px)] [background-size:18px_18px]"
-        />
-      </div>
+      <div className="h-24 w-full border-b border-slate-200 bg-gradient-to-r from-emerald-600 to-emerald-800 sm:h-28 lg:h-32" />
 
       <Container>
         <div>
           {/* Avatar + identity */}
-          <div className="-mt-12 flex flex-col gap-5 sm:-mt-14 md:flex-row md:items-end md:justify-between md:gap-8">
+          <div className="-mt-10 flex flex-col gap-5 sm:-mt-12 md:flex-row md:items-end md:justify-between md:gap-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-              <Avatar className="h-24 w-24 shrink-0 rounded-2xl border-4 border-white bg-white shadow-lg sm:h-28 sm:w-28 lg:h-32 lg:w-32">
+              <Avatar className="h-20 w-20 shrink-0 rounded-xl border-4 border-white bg-white shadow-sm sm:h-24 sm:w-24 lg:h-28 lg:w-28">
                 <AvatarImage src={profile.avatar_url ?? undefined} alt="" />
-                <AvatarFallback className="rounded-2xl text-xl sm:text-2xl">
+                <AvatarFallback className="rounded-xl text-lg sm:text-xl">
                   {getInitials(profile.full_name || profile.username)}
                 </AvatarFallback>
               </Avatar>
 
               <div className="min-w-0 pb-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-balance text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                  <h1 className="text-balance text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
                     {profile.full_name || profile.username}
                   </h1>
                   {profile.is_verified ? (

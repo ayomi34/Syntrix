@@ -43,7 +43,7 @@ export function AccountTabBar() {
                 aria-current={active ? "page" : undefined}
                 className={cn(
                   "flex h-[58px] flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium transition-colors",
-                  active ? "text-emerald-600" : "text-slate-500 hover:text-slate-800"
+                  active ? "text-emerald-700" : "text-slate-500 hover:text-slate-800"
                 )}
               >
                 <item.icon

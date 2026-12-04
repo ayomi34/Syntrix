@@ -19,28 +19,28 @@ const AUDIENCES = [
     id: "seekers",
     tab: "Data seekers",
     title: "Find the data that moves Nigerian work forward",
-    text: "Search attributed datasets from the NBS, CBN, NPC, NiMet and the World Bank — every entry carrying licence, coverage and data-quality notes.",
+    text: "Attributed datasets from the NBS, CBN, NPC, NiMet and the World Bank. Each entry carries licence, coverage and data quality notes.",
     cta: { href: "/datasets", label: "Browse datasets" },
   },
   {
     id: "builders",
     tab: "Benchmark builders",
     title: "Build benchmarks the community can trust",
-    text: "Turn your evaluation criteria into competitions and tasks with private test sets, transparent metrics and reproducible leaderboards.",
+    text: "Turn your evaluation criteria into competitions with private test sets and reproducible leaderboards.",
     cta: { href: "/competitions/new", label: "Host a competition" },
   },
   {
     id: "practitioners",
     tab: "AI practitioners",
     title: "Ship models on real Nigerian problems",
-    text: "Food prices, inflation, flood risk, school performance — train, evaluate and publish work on problems that actually bite.",
+    text: "Train, evaluate and publish work on food prices, inflation, flood risk and school performance.",
     cta: { href: "/learning", label: "Start learning" },
   },
   {
     id: "setters",
     tab: "Competition setters",
     title: "Run challenges that shape the field",
-    text: "Universities, agencies, startups and businesses publish challenges, sponsor prizes in naira and recruit from the leaderboard.",
+    text: "Publish a challenge, sponsor a prize in naira and recruit from the leaderboard.",
     cta: { href: "/organisations/new", label: "Verify your organisation" },
   },
 ];
@@ -79,7 +79,7 @@ export function Hero({ activity }: { activity: HeroActivityItem[] }) {
         </svg>
       </div>
 
-      <div className="container relative pb-10 pt-10 sm:pt-14 lg:pb-16 lg:pt-20">
+      <div className="container relative pb-10 pt-9 sm:pt-12 lg:pb-14 lg:pt-16">
         <div className="mx-auto max-w-3xl text-center">
           <p className="text-sm font-semibold text-emerald-700">SYNTRIX is for</p>
           <div
@@ -106,7 +106,7 @@ export function Hero({ activity }: { activity: HeroActivityItem[] }) {
             ))}
           </div>
 
-          <h1 className="mt-7 text-balance font-bold text-display text-slate-900">
+          <h1 className="mt-7 text-balance font-semibold text-display text-slate-900">
             {audience.title}
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-balance text-lead text-slate-600">
@@ -144,14 +144,14 @@ export function Hero({ activity }: { activity: HeroActivityItem[] }) {
           <div className="mt-6 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
             <Link
               href={audience.cta.href}
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-emerald-500 px-6 text-base font-semibold text-white shadow-sm transition-colors hover:bg-emerald-600"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-emerald-500 px-5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-emerald-600"
             >
               {audience.cta.label}
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               href="/signup"
-              className="inline-flex h-12 items-center justify-center rounded-lg border border-slate-300 bg-white px-6 text-base font-semibold text-slate-700 transition-colors hover:border-slate-400 hover:text-slate-900"
+              className="inline-flex h-11 items-center justify-center rounded-lg px-4 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900"
             >
               Create a free account
             </Link>

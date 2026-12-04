@@ -13,7 +13,7 @@ export default async function ReportsPage() {
       <div>
         <h2 className="text-lg font-semibold text-slate-900">Report generator</h2>
         <p className="text-sm text-slate-600">
-          Reports are written from the dataset profile and the analyses you select — never from invented numbers. Edit,
+          Reports use the analyses you select. Numbers are never invented. Edit,
           version, share and export as PDF, DOCX or Markdown.
         </p>
       </div>

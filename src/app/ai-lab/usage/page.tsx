@@ -113,7 +113,7 @@ export default async function UsagePage() {
           <h2 className="text-sm font-semibold text-slate-900">Execution sandbox</h2>
           <p className="mt-1 text-xs text-slate-600">
             {sandboxConfigured()
-              ? "PYTHON_EXECUTION_URL is configured. Python runs in the isolated service and SQL runs in its read-only SQLite sandbox."
+              ? "PYTHON_EXECUTION_URL is configured. Python runs in the isolated service and SQL runs in its read only SQLite sandbox."
               : "The Python sandbox is not deployed, so code execution is disabled and reported as unavailable. Analysis, statistics and charts do not depend on it."}
           </p>
           <p className="mt-2 text-[11px] text-slate-500">Deployment steps: python/README.md</p>
@@ -148,7 +148,7 @@ export default async function UsagePage() {
                     <td className="px-3 py-1.5 text-slate-600">
                       {((entry.prompt_tokens ?? 0) + (entry.completion_tokens ?? 0)).toLocaleString()}
                     </td>
-                    <td className="px-3 py-1.5 text-slate-600">{entry.latency_ms ? `${entry.latency_ms} ms` : "—"}</td>
+                    <td className="px-3 py-1.5 text-slate-600">{entry.latency_ms ? `${entry.latency_ms} ms` : "None"}</td>
                     <td className="px-3 py-1.5">
                       <span
                         className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${

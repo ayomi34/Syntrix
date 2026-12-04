@@ -31,7 +31,7 @@ export function AccountStat({
           <Icon className="h-4 w-4 text-emerald-600" />
         </span>
       </div>
-      <div className="mt-2.5 text-2xl font-bold tracking-tight text-slate-900 sm:mt-3 sm:text-3xl">
+      <div className="mt-2.5 text-2xl font-semibold tracking-tight text-slate-900 sm:mt-3 sm:text-3xl">
         {value}
       </div>
       {hint ? (

@@ -116,7 +116,7 @@ export const postSchema = z.object({
 
 export const projectSchema = z.object({
   title: z.string().min(4).max(180),
-  summary: z.string().min(20, "Write a one-line summary").max(300),
+  summary: z.string().min(20, "Write a one line summary").max(300),
   description: z.string().max(12000).optional().or(z.literal("")),
   repoUrl: z.string().url().optional().or(z.literal("")),
   demoUrl: z.string().url().optional().or(z.literal("")),

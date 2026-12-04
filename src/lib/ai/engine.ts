@@ -129,7 +129,7 @@ export function validatePlan(plan: AnalysisPlan, columns: ColumnInfo[]): string[
     }
   }
   if (plan.approach === "crosstab") {
-    if (!plan.x || !plan.y) problems.push("Cross-tabulation needs two categorical columns (x and y).");
+    if (!plan.x || !plan.y) problems.push("Cross tabulation needs two categorical columns (x and y).");
     if (plan.x && numeric.has(plan.x)) problems.push(`"${plan.x}" is numeric; a categorical column is required for cross-tabulation.`);
     if (plan.y && numeric.has(plan.y)) problems.push(`"${plan.y}" is numeric; a categorical column is required for cross-tabulation.`);
   }
@@ -140,7 +140,7 @@ export function validatePlan(plan: AnalysisPlan, columns: ColumnInfo[]): string[
 }
 
 function formatNumber(value: number, digits = 3): string {
-  if (!Number.isFinite(value)) return "—";
+  if (!Number.isFinite(value)) return "None";
   if (Number.isInteger(value)) return value.toLocaleString("en-NG");
   const magnitude = Math.abs(value);
   if (magnitude !== 0 && magnitude < 0.001) return value.toExponential(2);
@@ -175,7 +175,7 @@ function categoricalGroups(table: DataTable, groupColumn: string, valueColumn: s
 }
 
 function metric(label: string, value: string | number | null, hint: string | null = null): ResultMetric {
-  return { label, value: typeof value === "number" ? formatNumber(value) : (value ?? "—"), hint };
+  return { label, value: typeof value === "number" ? formatNumber(value) : (value ?? "None"), hint };
 }
 
 // ─── Descriptive ───────────────────────────────────────────────────────────
@@ -322,7 +322,7 @@ function runCorrelation(table: DataTable, plan: AnalysisPlan): AnalysisResult {
     columnsUsed: selected,
     metrics: [
       metric("Variables", selected.length),
-      metric("Strongest pair", pairs[0] ? `${pairs[0].a} ↔ ${pairs[0].b}` : "—"),
+      metric("Strongest pair", pairs[0] ? `${pairs[0].a} ↔ ${pairs[0].b}` : "None"),
       metric("Strongest r", pairs[0]?.r ?? null),
       metric("Significant pairs (p<0.05)", pairs.filter((pair) => pair.p < 0.05).length),
     ],
@@ -385,7 +385,7 @@ function runGroupComparison(table: DataTable, plan: AnalysisPlan): AnalysisResul
     });
     if (test) {
       metrics = [
-        metric("Test", "Welch independent t-test"),
+        metric("Test", "Welch independent t test"),
         metric("t statistic", test.statistic),
         metric("Degrees of freedom", test.df),
         metric("p-value", formatP(test.pValue)),
@@ -400,7 +400,7 @@ function runGroupComparison(table: DataTable, plan: AnalysisPlan): AnalysisResul
           rows: summaryRows,
         },
         {
-          title: "T-test details",
+          title: "T test details",
           columns: ["Statistic", "Value"],
           rows: [
             ["Difference in means", test.meanDifference],
@@ -422,7 +422,7 @@ function runGroupComparison(table: DataTable, plan: AnalysisPlan): AnalysisResul
     const anova = oneWayAnova(topGroups.map(([name, values]) => ({ name, values })));
     if (anova) {
       metrics = [
-        metric("Test", "One-way ANOVA"),
+        metric("Test", "One way ANOVA"),
         metric("F statistic", anova.statistic),
         metric("Degrees of freedom", `${anova.dfBetween}, ${anova.dfWithin}`),
         metric("p-value", formatP(anova.pValue)),
@@ -442,7 +442,7 @@ function runGroupComparison(table: DataTable, plan: AnalysisPlan): AnalysisResul
       ];
       raw = { test: anova };
       facts.push(
-        `One-way ANOVA F(${anova.dfBetween}, ${anova.dfWithin})=${formatNumber(anova.statistic)}, p=${formatP(anova.pValue)}, eta squared=${formatNumber(anova.etaSquared)}.`
+        `One way ANOVA F(${anova.dfBetween}, ${anova.dfWithin})=${formatNumber(anova.statistic)}, p=${formatP(anova.pValue)}, eta squared=${formatNumber(anova.etaSquared)}.`
       );
       facts.push(anova.interpretation);
     }
@@ -516,7 +516,7 @@ function runRegression(table: DataTable, plan: AnalysisPlan): AnalysisResult {
       metric("R²", result.rSquared),
       metric("Adjusted R²", result.adjustedRSquared),
       metric("F statistic", result.fStatistic),
-      metric("F p-value", formatP(result.fPValue)),
+      metric("F p value", formatP(result.fPValue)),
       metric("Residual standard error", result.residualStandardError),
       metric("RMSE", result.rmse),
     ],
@@ -582,7 +582,7 @@ function buildRegressionScatter(table: DataTable, xColumn: string, yColumn: stri
 // ─── Cross-tab ─────────────────────────────────────────────────────────────
 
 function runCrosstab(table: DataTable, plan: AnalysisPlan): AnalysisResult {
-  if (!plan.x || !plan.y) return failed(plan, "Cross-tabulation needs two categorical columns.");
+  if (!plan.x || !plan.y) return failed(plan, "Cross tabulation needs two categorical columns.");
   const { observed, rowLabels, columnLabels, skipped } = crossTabulate(table.rows, plan.x, plan.y, MAX_CATEGORIES);
   const test = chiSquareTest(observed, rowLabels, columnLabels);
   if (!test) return failed(plan, "The contingency table needs at least two rows and two columns of observations.");
@@ -670,14 +670,14 @@ function runDistribution(table: DataTable, plan: AnalysisPlan): AnalysisResult {
       metric("Std dev", stats.standardDeviation),
       metric("Skewness", stats.skewness),
       metric("Excess kurtosis", stats.kurtosis),
-      metric("Jarque–Bera p", normality ? formatP(normality.pValue) : "not computed"),
+      metric("Jarque Bera p", normality ? formatP(normality.pValue) : "not computed"),
       metric("Outliers (IQR)", outliers?.count ?? 0),
     ],
     tables: [
       {
         title: "Distribution of " + column,
         columns: ["Bin", "Count"],
-        rows: bins.map((bin) => [`${formatNumber(bin.binStart)} – ${formatNumber(bin.binEnd)}`, bin.count]),
+        rows: bins.map((bin) => [`${formatNumber(bin.binStart)} to ${formatNumber(bin.binEnd)}`, bin.count]),
       },
       {
         title: "Quantiles",
@@ -688,14 +688,14 @@ function runDistribution(table: DataTable, plan: AnalysisPlan): AnalysisResult {
           ["Median", stats.median],
           ["Q3", stats.q3],
           ["Maximum", stats.max],
-          ["IQR fences", `${formatNumber(lower)} – ${formatNumber(upper)}`],
+          ["IQR fences", `${formatNumber(lower)} to ${formatNumber(upper)}`],
         ],
       },
     ],
     warnings: normality?.interpretation ? [normality.interpretation] : [],
     facts: [
       `${column}: n=${stats.n}, mean=${formatNumber(stats.mean)}, median=${formatNumber(stats.median)}, sd=${formatNumber(stats.standardDeviation)}, skewness=${formatNumber(stats.skewness)}, excess kurtosis=${formatNumber(stats.kurtosis)}.`,
-      normality ? `Jarque–Bera=${formatNumber(normality.statistic)}, p=${formatP(normality.pValue)}. ${normality.interpretation}` : "",
+      normality ? `Jarque Bera=${formatNumber(normality.statistic)}, p=${formatP(normality.pValue)}. ${normality.interpretation}` : "",
       `IQR outliers: ${outliers?.count ?? 0} of ${stats.n}.`,
       `Range ${formatNumber(stats.min)} to ${formatNumber(stats.max)}.`,
     ].filter(Boolean).join("\n"),
@@ -709,7 +709,7 @@ function runDistribution(table: DataTable, plan: AnalysisPlan): AnalysisResult {
         {
           name: "Frequency",
           points: bins.map((bin) => ({
-            label: `${formatNumber(bin.binStart)}–${formatNumber(bin.binEnd)}`,
+            label: `${formatNumber(bin.binStart)} to ${formatNumber(bin.binEnd)}`,
             x: bin.binStart,
             y: bin.count,
           })),
@@ -759,7 +759,7 @@ function runOutliers(table: DataTable, plan: AnalysisPlan): AnalysisResult {
     ],
     warnings: result.count === 0 ? [] : ["Values outside 1.5 × IQR are flagged; check them before removing anything."],
     facts: [
-      `${column}: ${result.count} of ${result.statistics.n} values (${(result.share * 100).toFixed(1)}%) lie outside ${formatNumber(result.lowerFence)} – ${formatNumber(result.upperFence)}.`,
+      `${column}: ${result.count} of ${result.statistics.n} values (${(result.share * 100).toFixed(1)}%) lie outside ${formatNumber(result.lowerFence)} to ${formatNumber(result.upperFence)}.`,
       result.values.slice(0, 5).map((entry) => `row ${entry.index + 1}: ${formatNumber(entry.value)}`).join("; "),
     ].join("\n"),
     chart: {
@@ -840,7 +840,7 @@ function runMissing(table: DataTable, plan: AnalysisPlan): AnalysisResult {
 function runTimeSeries(table: DataTable, plan: AnalysisPlan): AnalysisResult {
   const valueColumn = plan.y ?? plan.x;
   const orderColumn = plan.x && plan.x !== valueColumn ? plan.x : null;
-  if (!valueColumn) return failed(plan, "Time-series analysis needs a numeric column.");
+  if (!valueColumn) return failed(plan, "Time series analysis needs a numeric column.");
   const numeric = numericColumnByName(table, valueColumn);
   const result = timeSeries(numeric);
   if (!result) return failed(plan, `"${valueColumn}" does not contain enough numeric observations.`);
@@ -858,7 +858,7 @@ function runTimeSeries(table: DataTable, plan: AnalysisPlan): AnalysisResult {
       metric("% change", result.percentChange ?? null),
       metric("Trend slope", result.trendSlope),
       metric("R² of trend", result.rSquared),
-      metric("95% CI of mean", confidence ? `${formatNumber(confidence.lower)} – ${formatNumber(confidence.upper)}` : null),
+      metric("95% CI of mean", confidence ? `${formatNumber(confidence.lower)} to ${formatNumber(confidence.upper)}` : null),
     ],
     tables: [
       {
@@ -891,7 +891,7 @@ function runTimeSeries(table: DataTable, plan: AnalysisPlan): AnalysisResult {
           points: result.points.map((point) => ({ label: String(point.index + 1), x: point.index, y: point.value })),
         },
         {
-          name: "3-period moving average",
+          name: "3 period moving average",
           points: result.movingAverage
             .filter((point) => point.value !== null)
             .map((point) => ({ label: String(point.index + 1), x: point.index, y: point.value as number })),
@@ -1041,7 +1041,7 @@ export function buildChart(table: DataTable, plan: ChartPlan): { spec: AiChartSp
     const bins = histogram(values, 12);
     series.push({
       name: "Frequency",
-      points: bins.map((bin) => ({ label: `${formatNumber(bin.binStart)}–${formatNumber(bin.binEnd)}`, x: bin.binStart, y: bin.count })),
+      points: bins.map((bin) => ({ label: `${formatNumber(bin.binStart)} to ${formatNumber(bin.binEnd)}`, x: bin.binStart, y: bin.count })),
     });
     meta.column = column;
     meta.totalValues = values.length;

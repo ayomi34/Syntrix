@@ -10,11 +10,11 @@ import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 
 export const metadata: Metadata = {
   title: {
-    default: "SYNTRIX — Where Data Meets Discovery.",
+    default: "SYNTRIX · Where Data Meets Discovery",
     template: "%s · SYNTRIX",
   },
   description:
-    "SYNTRIX is Nigeria's data science, AI and research ecosystem: Nigerian datasets, data science competitions, learning, projects and a community of analysts, scientists and researchers.",
+    "Nigeria's data science, AI and research platform: attributed datasets, competitions, courses, projects and a professional community.",
   keywords: [
     "Nigeria data science",
     "Nigerian datasets",
@@ -27,7 +27,7 @@ export const metadata: Metadata = {
   applicationName: "SYNTRIX",
   authors: [{ name: "SYNTRIX" }],
   openGraph: {
-    title: "SYNTRIX — Where Data Meets Discovery.",
+    title: "SYNTRIX · Where Data Meets Discovery",
     description:
       "Nigeria's data science, AI and research ecosystem: datasets, competitions, learning and community.",
     type: "website",
@@ -49,7 +49,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       {/* The bottom padding clears the fixed mobile tab bar on phones only. */}
-      <body className="flex min-h-screen flex-col pb-[68px] lg:pb-0">
+      <body className="flex min-h-screen flex-col pb-[calc(68px+env(safe-area-inset-bottom))] lg:pb-0">
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />

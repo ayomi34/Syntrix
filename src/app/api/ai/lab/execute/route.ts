@@ -70,7 +70,7 @@ export async function POST(request: Request) {
 
   if (input.language === "sql" && columns.length === 0) {
     return NextResponse.json(
-      { ok: false, message: "Select a dataset before running SQL — queries execute against its rows." },
+      { ok: false, message: "Select a dataset before running SQL. Queries execute against its rows." },
       { status: 422 }
     );
   }

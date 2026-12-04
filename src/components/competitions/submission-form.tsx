@@ -119,7 +119,7 @@ export function SubmissionForm({
         ) : (
           <Loader2 className="mx-auto h-10 w-10 text-slate-400" />
         )}
-        <h2 className="mt-3 text-xl font-semibold text-slate-900">
+        <h2 className="mt-3 text-lg font-semibold text-slate-900">
           {scored
             ? "Solution scored"
             : result.status === "failed"
@@ -128,7 +128,7 @@ export function SubmissionForm({
         </h2>
         {typeof result.score === "number" ? (
           <div className="mt-4">
-            <div className="text-3xl font-bold text-emerald-700">
+            <div className="text-3xl font-semibold text-emerald-700">
               {result.score.toLocaleString("en-NG", { maximumFractionDigits: 6 })}
             </div>
             <div className="mt-1 text-xs uppercase tracking-wide text-slate-500">
@@ -159,7 +159,7 @@ export function SubmissionForm({
         <h2 className="text-base font-semibold text-slate-900">Upload your predictions</h2>
         <p className="mt-1.5 text-sm leading-6 text-slate-600">
           Required format: <code className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{submissionFormat}</code>.
-          Files are validated server-side (structure, row coverage, numeric values)
+          Files are validated server side (structure, row coverage, numeric values)
           before scoring against the hidden reference data.
         </p>
       </div>
@@ -173,7 +173,7 @@ export function SubmissionForm({
           {file ? file.name : "Tap to choose your CSV file"}
         </span>
         <span className="mt-1 text-xs text-slate-500">
-          {file ? formatFileSize(file.size) : "CSV only — maximum 10 MB"}
+          {file ? formatFileSize(file.size) : "CSV only, maximum 10 MB"}
         </span>
         <input
           id="submission-file"

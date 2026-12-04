@@ -30,15 +30,15 @@ export function SectionHeading({
     >
       <div className={cn("max-w-2xl", align === "center" && "mx-auto text-center")}>
         {eyebrow ? (
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-600">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-700">
             {eyebrow}
           </p>
         ) : null}
-        <h2 className="mt-2 text-balance font-bold text-headline text-slate-900">
+        <h2 className="mt-2 text-balance font-semibold text-headline text-slate-900">
           {title}
         </h2>
         {description ? (
-          <p className="mt-3 text-lead text-slate-600">{description}</p>
+          <p className="mt-2.5 max-w-xl text-[15px] leading-7 text-slate-600 sm:text-base">{description}</p>
         ) : null}
       </div>
       {action ? (

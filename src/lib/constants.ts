@@ -223,7 +223,7 @@ export const FILE_FORMATS = ["CSV", "JSON", "XLSX", "XLS", "GeoJSON", "Parquet",
 export const LICENCE_OPTIONS = [
   "Open Data Commons Open Database License (ODbL)",
   "Creative Commons Attribution 4.0 (CC BY 4.0)",
-  "Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)",
+  "Creative Commons Attribution ShareAlike 4.0 (CC BY-SA 4.0)",
   "Public Domain / CC0",
   "Publisher's terms of use",
   "Nigerian government open data terms",
@@ -239,7 +239,7 @@ export const EVALUATION_METRICS = [
   { key: "r2", label: "R² (Coefficient of Determination)", direction: "maximize" as const },
   { key: "accuracy", label: "Accuracy", direction: "maximize" as const },
   { key: "f1", label: "F1 Score", direction: "maximize" as const },
-  { key: "auc", label: "AUC-ROC", direction: "maximize" as const },
+  { key: "auc", label: "AUC ROC", direction: "maximize" as const },
 ] as const;
 
 export type EvaluationMetricKey = (typeof EVALUATION_METRICS)[number]["key"];

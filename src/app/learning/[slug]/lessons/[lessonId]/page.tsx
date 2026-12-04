@@ -40,7 +40,7 @@ export default async function LessonPage({
   const supabase = createClient();
   if (!supabase) {
     return (
-      <Container className="py-12">
+      <Container className="py-8">
         <ConfigNotice service="Supabase database" />
       </Container>
     );
@@ -139,7 +139,7 @@ export default async function LessonPage({
   const totalLessons = orderedLessons.length;
 
   return (
-    <Container className="py-6 sm:py-8">
+    <Container className="py-8">
       <LessonViewer
         courseSlug={course.slug}
         courseTitle={course.title}

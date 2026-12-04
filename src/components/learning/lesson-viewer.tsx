@@ -150,7 +150,7 @@ export function LessonViewer({
           ) : null}
           {lesson.is_free_preview ? <Badge variant="warning">Free preview</Badge> : null}
         </div>
-        <h1 className="mt-3 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+        <h1 className="mt-3 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
           {lesson.title}
         </h1>
         {lesson.description ? (
@@ -234,7 +234,7 @@ export function LessonViewer({
             ) : (
               <Circle className="h-4 w-4" />
             )}
-            {isComplete ? "Completed — mark as not done" : "Mark lesson complete"}
+            {isComplete ? "Completed, mark as not done" : "Mark lesson complete"}
           </Button>
         </div>
       </div>
@@ -394,7 +394,7 @@ function LessonBody({
             <a href="/ai-lab/python" className="font-medium underline">
               AI Lab Python assistant
             </a>{" "}
-            to explain the approach — then run your code here.
+            to explain the approach, then run your code here.
           </p>
             <CodePlayground
             exerciseId={exercise.id}

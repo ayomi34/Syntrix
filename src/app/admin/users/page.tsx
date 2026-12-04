@@ -51,7 +51,7 @@ export default async function AdminUsersPage({
           <h2 className="text-lg font-semibold text-slate-900">Users</h2>
           <p className="mt-1 text-sm text-slate-600">
             Manage roles and permissions. Role changes take effect immediately and
-            are audit-logged.
+            are audit logged.
           </p>
         </div>
         <form className="flex gap-2">

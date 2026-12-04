@@ -88,7 +88,7 @@ export function OrganisationForm() {
     return (
       <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-8 text-center">
         <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
-        <h2 className="mt-3 text-xl font-semibold text-emerald-900">
+        <h2 className="mt-3 text-lg font-semibold text-emerald-900">
           Submitted for verification
         </h2>
         <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-emerald-800">
@@ -208,7 +208,7 @@ export function OrganisationForm() {
       <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs leading-5 text-slate-600">
         By submitting, you confirm that you are authorised to represent this
         organisation on SYNTRIX and that the information provided is accurate.
-        Verification reviews identity and authority only — it does not create a
+        Verification reviews identity and authority only. It does not create a
         partnership, sponsorship or endorsement.
       </div>
 

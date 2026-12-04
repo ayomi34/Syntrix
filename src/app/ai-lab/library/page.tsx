@@ -137,7 +137,7 @@ export default async function LibraryPage() {
                         {execution.status}
                       </span>
                     </td>
-                    <td className="px-3 py-1.5 text-slate-600">{execution.duration_ms ?? "—"} ms</td>
+                    <td className="px-3 py-1.5 text-slate-600">{execution.duration_ms ?? "None"} ms</td>
                     <td className="max-w-[280px] truncate px-3 py-1.5 font-mono text-[11px] text-slate-500">
                       {execution.code.split("\n")[0]}
                     </td>

@@ -321,7 +321,7 @@ export function CompetitionActions({
                 <p className="mt-1.5 text-xs text-slate-400">
                   {competition.hasGroundTruth
                     ? "Ground truth is configured. Submissions are scored automatically."
-                    : "No ground truth yet — submissions will wait for manual scoring."}
+                    : "No ground truth yet. Submissions will wait for manual scoring."}
                 </p>
                 {truthMessage ? (
                   <p className="mt-2 rounded-md bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700">

@@ -9,7 +9,6 @@ import { TabNav } from "@/components/shared/tab-nav";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { createClient } from "@/lib/supabase/server";
-import { getSessionContext } from "@/lib/auth";
 import { CompetitionCard } from "@/components/competitions/competition-card";
 import type { Competition } from "@/lib/types";
 
@@ -35,7 +34,6 @@ export default async function CompetitionsPage({
   searchParams: { status?: string };
 }) {
   const supabase = createClient();
-  const session = await getSessionContext();
   const status = searchParams.status ?? "";
 
   let competitions: Competition[] = [];
@@ -50,18 +48,14 @@ export default async function CompetitionsPage({
     competitions = (data ?? []) as Competition[];
   }
 
-  const canPublish =
-    session &&
-    ["competition_organiser", "admin", "super_admin"].includes(session.profile.role);
-
   return (
     <>
       <PageHeader
         title="Data science competitions"
-        description="Compete on real Nigerian problems with transparent metrics, secure submissions and automated scoring. Participate individually or as a team."
+        description="Real Nigerian problems, transparent metrics and automated scoring. Enter alone or as a team."
         actions={
           <Button asChild>
-            <Link href={canPublish ? "/competitions/new" : "/competitions/new"}>
+            <Link href="/competitions/new">
               <Plus className="h-4 w-4" />
               Host a competition
             </Link>
@@ -88,7 +82,7 @@ export default async function CompetitionsPage({
               <EmptyState
                 icon={Trophy}
                 title="No competitions in this view"
-                description="Competitions are published by verified organisations and competition organisers. Check the other tabs, or host a competition for your organisation."
+                description="No competitions match this view. Check the other tabs, or host one for your organisation."
                 action={
                   <Button asChild>
                     <Link href="/competitions/new">Host a competition</Link>
@@ -111,10 +105,9 @@ export default async function CompetitionsPage({
                     Bring your challenge to Nigeria&apos;s data community
                   </h2>
                   <p className="mt-1.5 text-sm leading-6 text-slate-600">
-                    Universities, agencies, startups and businesses can publish
-                    competitions, sponsor challenges and recruit from the leaderboard.
-                    Organisations must complete verification first — SYNTRIX does not
-                    assume any affiliation before that.
+                    Publish a challenge, sponsor a prize and recruit from the
+                    leaderboard. Verified organisations only; verification confirms
+                    identity, not partnership.
                   </p>
                   <div className="mt-4 flex flex-col gap-2 sm:flex-row">
                     <Button asChild size="sm">

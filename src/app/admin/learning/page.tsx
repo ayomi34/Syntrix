@@ -77,7 +77,7 @@ export default async function AdminLearningPage() {
               </span>
               <tile.icon className="h-4 w-4 text-emerald-600" />
             </div>
-            <p className="mt-1.5 text-2xl font-bold text-slate-900">{formatNumber(tile.value)}</p>
+            <p className="mt-1.5 text-2xl font-semibold text-slate-900">{formatNumber(tile.value)}</p>
           </div>
         ))}
       </div>
@@ -161,7 +161,7 @@ export default async function AdminLearningPage() {
               <tbody className="divide-y divide-slate-100">
                 {certificates.map((certificate) => (
                   <tr key={certificate.id}>
-                    <td className="px-3 py-2 text-slate-800">{certificate.profiles?.full_name ?? "—"}</td>
+                    <td className="px-3 py-2 text-slate-800">{certificate.profiles?.full_name ?? "None"}</td>
                     <td className="px-3 py-2 text-slate-600">{certificate.courses?.title ?? certificate.title}</td>
                     <td className="px-3 py-2">
                       <Link

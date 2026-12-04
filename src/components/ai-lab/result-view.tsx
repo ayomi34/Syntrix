@@ -85,7 +85,7 @@ export function ResultView({ result }: { result: ComputedResult }) {
                   <tr key={rowIndex} className="hover:bg-slate-50/70">
                     {row.map((cell, cellIndex) => (
                       <td key={cellIndex} className="max-w-[280px] truncate px-3 py-1.5 text-slate-700" title={String(cell ?? "")}>
-                        {cell === null || cell === undefined ? "—" : typeof cell === "number" ? Number(cell.toFixed(4)).toLocaleString("en-NG") : String(cell)}
+                        {cell === null || cell === undefined ? "None" : typeof cell === "number" ? Number(cell.toFixed(4)).toLocaleString("en-NG") : String(cell)}
                       </td>
                     ))}
                   </tr>

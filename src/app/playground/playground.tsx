@@ -347,16 +347,16 @@ export function Playground({
         {column.unique.toLocaleString()}
       </td>
       <td className="px-3 py-2 text-right text-sm text-slate-600">
-        {column.numeric ? column.numeric.min.toLocaleString() : "—"}
+        {column.numeric ? column.numeric.min.toLocaleString() : "None"}
       </td>
       <td className="px-3 py-2 text-right text-sm text-slate-600">
-        {column.numeric ? column.numeric.max.toLocaleString() : "—"}
+        {column.numeric ? column.numeric.max.toLocaleString() : "None"}
       </td>
       <td className="px-3 py-2 text-right text-sm text-slate-600">
-        {column.numeric ? column.numeric.mean.toLocaleString(undefined, { maximumFractionDigits: 3 }) : "—"}
+        {column.numeric ? column.numeric.mean.toLocaleString(undefined, { maximumFractionDigits: 3 }) : "None"}
       </td>
       <td className="px-3 py-2 text-right text-sm text-slate-600">
-        {column.numeric ? column.numeric.median.toLocaleString(undefined, { maximumFractionDigits: 3 }) : "—"}
+        {column.numeric ? column.numeric.median.toLocaleString(undefined, { maximumFractionDigits: 3 }) : "None"}
       </td>
     </tr>
   );
@@ -382,7 +382,7 @@ export function Playground({
               ) : null}
               {datasets.map((dataset) => (
                 <option key={dataset.id} value={dataset.id}>
-                  {dataset.title} — {dataset.source_name}
+                  {dataset.title} · {dataset.source_name}
                 </option>
               ))}
             </Select>
@@ -814,7 +814,7 @@ export function Playground({
                             className="max-w-[240px] truncate px-3 py-2 text-slate-700"
                           >
                             {row[header] === null || row[header] === undefined
-                              ? "—"
+                              ? "None"
                               : String(row[header])}
                           </td>
                         ))}

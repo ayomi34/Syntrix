@@ -1,22 +1,7 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  BarChart3,
-  Building2,
-  CircleCheck,
-  Database,
-  GraduationCap,
-  LineChart,
-  MessageSquare,
-  ShieldCheck,
-  Smartphone,
-  Sparkles,
-  Trophy,
-  Users,
-} from "lucide-react";
+import { GraduationCap, Trophy } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Hero, type HeroActivityItem } from "@/components/landing/hero";
 import { SectionHeading } from "@/components/landing/section-heading";
 import { SourceMarquee } from "@/components/landing/source-marquee";
@@ -25,91 +10,10 @@ import {
   type ShowcaseDataset,
 } from "@/components/landing/dataset-showcase";
 import { createClient } from "@/lib/supabase/server";
-import { DATASET_CATEGORIES, COMPETITION_THEMES, TRUSTED_SOURCES, LEARNING_CATEGORIES } from "@/lib/constants";
+import { DATASET_CATEGORIES, TRUSTED_SOURCES } from "@/lib/constants";
 import { formatDate, formatNaira, daysUntil } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
-
-const CAPABILITIES = [
-  {
-    icon: Database,
-    title: "Nigerian dataset repository",
-    text: "Population, education, agriculture, the economy, health, transport, technology and the environment — every dataset attributed to its source with licence and quality notes.",
-    href: "/datasets",
-    cta: "Browse datasets",
-  },
-  {
-    icon: Trophy,
-    title: "Competitions on real problems",
-    text: "Food prices, inflation, flood risk, school performance and more. Automated evaluation, transparent metrics and live leaderboards.",
-    href: "/competitions",
-    cta: "View competitions",
-  },
-  {
-    icon: GraduationCap,
-    title: "Learning centre",
-    text: "Python, SQL, Excel, statistics, Power BI, machine learning and research methodology — beginner to advanced, with verifiable certificates.",
-    href: "/learning",
-    cta: "Start learning",
-  },
-  {
-    icon: MessageSquare,
-    title: "Data community",
-    text: "Ask technical questions, share projects, discuss research and find collaborators across Nigeria and beyond.",
-    href: "/community",
-    cta: "Join the discussion",
-  },
-  {
-    icon: LineChart,
-    title: "Projects and portfolios",
-    text: "Publish analysis projects, build a verifiable portfolio and show employers exactly what you can do.",
-    href: "/projects",
-    cta: "Explore projects",
-  },
-  {
-    icon: Sparkles,
-    title: "Built-in AI assistant",
-    text: "Explore a dataset, sketch a model or explain a metric with an assistant that understands Nigerian context.",
-    href: "/ai",
-    cta: "Open the assistant",
-  },
-];
-
-const NIGERIA_FIRST = [
-  {
-    icon: Smartphone,
-    title: "Built for Android first",
-    text: "Fast on affordable data budgets, responsive from entry-level phones to desktops.",
-  },
-  {
-    icon: Users,
-    title: "Nigerian context by default",
-    text: "All 36 states and the FCT, +234 phone format, DD/MM/YYYY dates and Africa/Lagos time.",
-  },
-  {
-    icon: BarChart3,
-    title: "Naira-denominated",
-    text: "Prizes and pricing display in Nigerian Naira (NGN / ₦) with clear terms.",
-  },
-];
-
-const ABOUT_PILLARS = [
-  {
-    icon: ShieldCheck,
-    title: "Transparent methodologies",
-    text: "Every competition states its metric, its data and its scoring rule before the first submission.",
-  },
-  {
-    icon: Database,
-    title: "Attributed, never fabricated",
-    text: "Catalogue entries link to the original publisher. We never invent a statistic or a source.",
-  },
-  {
-    icon: Building2,
-    title: "Verified organisations only",
-    text: "Universities, agencies, institutes and businesses publish here after verification — no assumed affiliation.",
-  },
-];
 
 function mapDataset(row: {
   id: string;
@@ -299,15 +203,30 @@ export default async function HomePage() {
       <Hero activity={activity} />
 
       {/* ── Sources ────────────────────────────────────────────────────── */}
-      <SourceMarquee sources={marqueeSources} label="Data trusted from" />
+      <SourceMarquee sources={marqueeSources} label="Data sources" />
+
+      <section className="border-b border-slate-200 bg-white">
+        <Container>
+          <div className="grid grid-cols-2 sm:grid-cols-4">
+            {statTiles.map((tile) => (
+              <div key={tile.label} className="px-4 py-5 text-center">
+                <p className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
+                  {tile.value}
+                </p>
+                <p className="mt-0.5 text-xs text-slate-500">{tile.label}</p>
+              </div>
+            ))}
+          </div>
+        </Container>
+      </section>
 
       {/* ── Featured datasets ──────────────────────────────────────────── */}
       <section className="section bg-white">
         <Container>
           <SectionHeading
-            eyebrow="The repository"
+            eyebrow="Repository"
             title="Discover Nigeria's open data"
-            description="Top datasets from the institutions that publish them — each one attributed, licensed and documented."
+            description="Top datasets from the institutions that publish them. Each is attributed, licensed and documented."
             action={{ href: "/datasets", label: "View all datasets" }}
           />
           <div className="mt-8">
@@ -342,24 +261,16 @@ export default async function HomePage() {
                 <li key={item.id} className="w-[280px] shrink-0 snap-start sm:w-[320px] lg:w-auto">
                   <Link
                     href={item.href}
-                    className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
+                    className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
                   >
-                    <div className="relative h-28 bg-gradient-to-br from-emerald-500 to-emerald-800">
-                      <div className="absolute inset-x-0 bottom-0 p-4">
-                        <span className="inline-flex rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                          Competition
-                        </span>
-                      </div>
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-xs font-medium text-emerald-700">Competition</span>
+                      <span className="text-xs text-slate-400">{item.time}</span>
                     </div>
-                    <div className="flex flex-1 flex-col p-5">
-                      <span className="text-xs font-medium text-emerald-700">{item.time}</span>
-                      <h3 className="mt-1.5 text-base font-semibold leading-snug text-slate-900 transition-colors group-hover:text-emerald-700">
-                        {item.title}
-                      </h3>
-                      <p className="mt-2 line-clamp-2 flex-1 text-sm leading-6 text-slate-600">
-                        {item.meta}
-                      </p>
-                    </div>
+                    <h3 className="mt-2 text-[15px] font-semibold leading-snug text-slate-900 transition-colors group-hover:text-emerald-700">
+                      {item.title}
+                    </h3>
+                    <p className="mt-auto pt-3 text-sm leading-6 text-slate-600">{item.meta}</p>
                   </Link>
                 </li>
               ))}
@@ -368,12 +279,11 @@ export default async function HomePage() {
             <div className="mt-8 rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
               <Trophy className="mx-auto h-8 w-8 text-emerald-500" />
               <h3 className="mt-3 text-base font-semibold text-slate-900">
-                Competition submissions open soon
+                No open competitions right now
               </h3>
               <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
-                Verified organisations can publish competitions at any time, and
-                every challenge lists its metric, its data and its prize before the
-                first submission is accepted.
+                Verified organisations publish challenges with a fixed metric, a
+                hidden test set and a stated prize.
               </p>
               <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
                 <Button asChild>
@@ -386,45 +296,25 @@ export default async function HomePage() {
             </div>
           )}
 
-          <div className="mt-6 flex flex-wrap gap-2">
-            {COMPETITION_THEMES.slice(0, 6).map((theme) => (
-              <Badge key={theme} variant="outline">
-                {theme}
-              </Badge>
-            ))}
-          </div>
         </Container>
       </section>
 
       {/* ── Host a competition ─────────────────────────────────────────── */}
       <section className="section bg-white">
         <Container>
-          <div className="overflow-hidden rounded-2xl bg-emerald-900 px-6 py-10 sm:px-10 lg:flex lg:items-center lg:justify-between lg:gap-12 lg:py-12">
+          <div className="overflow-hidden rounded-xl bg-emerald-900 px-6 py-10 sm:px-10 lg:flex lg:items-center lg:justify-between lg:gap-12 lg:py-12">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
                 For organisations
               </p>
-              <h2 className="mt-2 text-balance font-bold text-headline text-white">
-                Have a dataset and a problem worth solving?
+              <h2 className="mt-2 text-balance font-semibold text-headline text-white">
+                Have data and a problem worth solving?
               </h2>
-              <p className="mt-3 text-lead text-emerald-100">
-                Publish a competition on SYNTRIX: define the metric, lock the test
-                set, sponsor a prize in naira and recruit from a leaderboard of
-                Nigerian analysts, students, researchers and AI developers.
+              <p className="mt-3 max-w-xl text-[15px] leading-7 text-emerald-100">
+                Define the metric, lock the test set and sponsor a prize in naira.
+                Every submission is scored automatically on a leaderboard of
+                Nigerian analysts, students and researchers.
               </p>
-              <ul className="mt-6 grid gap-2 text-sm text-emerald-100 sm:grid-cols-2">
-                {[
-                  "Automatic evaluation and scoring",
-                  "Live, reproducible leaderboards",
-                  "Private test sets you control",
-                  "Certificates for top performers",
-                ].map((point) => (
-                  <li key={point} className="flex items-center gap-2">
-                    <CircleCheck className="h-4 w-4 shrink-0 text-emerald-400" />
-                    {point}
-                  </li>
-                ))}
-              </ul>
             </div>
             <div className="mt-8 flex flex-col gap-3 lg:mt-0 lg:shrink-0 lg:flex-col">
               <Button
@@ -447,54 +337,6 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* ── Everything you need ────────────────────────────────────────── */}
-      <section className="section bg-white">
-        <Container>
-          <SectionHeading
-            eyebrow="One platform"
-            title="Everything you need to build a data career"
-            description="Data, challenges, learning and a professional community — in one place, built for the way Nigeria works."
-            align="center"
-          />
-
-          <dl className="mx-auto mt-10 grid max-w-4xl grid-cols-2 gap-4 lg:grid-cols-4">
-            {statTiles.map((tile) => (
-              <div
-                key={tile.label}
-                className="rounded-xl border border-slate-200 bg-white p-5 text-center shadow-card"
-              >
-                <dt className="order-2 mt-1 text-sm text-slate-500">{tile.label}</dt>
-                <dd className="order-1 text-3xl font-bold tracking-tight text-emerald-600">
-                  {tile.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {CAPABILITIES.map((item) => (
-              <div
-                key={item.title}
-                className="group flex flex-col rounded-xl border border-slate-200 bg-white p-5 transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50">
-                  <item.icon className="h-5 w-5 text-emerald-600" />
-                </div>
-                <h3 className="mt-4 text-lg font-semibold text-slate-900">{item.title}</h3>
-                <p className="mt-2 flex-1 text-sm leading-6 text-slate-600">{item.text}</p>
-                <Link
-                  href={item.href}
-                  className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 transition-colors hover:text-emerald-800"
-                >
-                  {item.cta}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
-
       {/* ── Learning ───────────────────────────────────────────────────── */}
       <section className="section border-y border-slate-200 bg-slate-50">
         <Container>
@@ -510,29 +352,24 @@ export default async function HomePage() {
                 <li key={course.slug}>
                   <Link
                     href={`/learning/${course.slug}`}
-                    className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
+                    className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-5 transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
                   >
-                    <div className="flex h-24 items-end bg-gradient-to-br from-emerald-600 to-emerald-900 p-4">
-                      <span className="rounded-full bg-white/95 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                        {course.category}
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="text-xs font-medium text-emerald-700">{course.category}</span>
+                      <span className="text-xs text-slate-400">
+                        {course.level.charAt(0).toUpperCase() + course.level.slice(1)}
                       </span>
                     </div>
-                    <div className="flex flex-1 flex-col p-5">
-                      <h3 className="text-base font-semibold leading-snug text-slate-900 transition-colors group-hover:text-emerald-700">
-                        {course.title}
-                      </h3>
-                      <p className="mt-2 line-clamp-2 flex-1 text-sm leading-6 text-slate-600">
-                        {course.description}
-                      </p>
-                      <p className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
-                        <span>
-                          {course.level.charAt(0).toUpperCase() + course.level.slice(1)}
-                        </span>
-                        <span className="font-semibold text-emerald-700">
-                          {course.duration_hours}h · certificate
-                        </span>
-                      </p>
-                    </div>
+                    <h3 className="mt-2 text-[15px] font-semibold leading-snug text-slate-900 transition-colors group-hover:text-emerald-700">
+                      {course.title}
+                    </h3>
+                    <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">
+                      {course.description}
+                    </p>
+                    <p className="mt-auto flex items-center justify-between border-t border-slate-100 pt-3 text-xs text-slate-500">
+                      <span>{course.duration_hours} hours</span>
+                      <span className="font-semibold text-emerald-700">Certificate</span>
+                    </p>
                   </Link>
                 </li>
               ))}
@@ -541,28 +378,14 @@ export default async function HomePage() {
             <div className="mt-8 rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center">
               <GraduationCap className="mx-auto h-8 w-8 text-emerald-500" />
               <h3 className="mt-3 text-base font-semibold text-slate-900">
-                Courses are being published now
+                No courses published yet
               </h3>
-              <p className="mx-auto mt-2 max-w-lg text-sm text-slate-500">
-                The learning catalogue covers these tracks. Every course is written
-                against real Nigerian datasets and finishes with a verifiable
-                certificate.
+              <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+                New courses appear here as instructors publish them.
               </p>
-              <ul className="mx-auto mt-6 flex max-w-2xl flex-wrap justify-center gap-2">
-                {LEARNING_CATEGORIES.map((category) => (
-                  <li key={category}>
-                    <span className="inline-flex rounded-full border border-slate-200 bg-white px-3 py-1 text-sm text-slate-600">
-                      {category}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
+              <div className="mt-5">
                 <Button asChild>
                   <Link href="/learning">Browse the catalogue</Link>
-                </Button>
-                <Button asChild variant="outline">
-                  <Link href="/community">Ask the community</Link>
                 </Button>
               </div>
             </div>
@@ -570,68 +393,6 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* ── About ──────────────────────────────────────────────────────── */}
-      <section className="section bg-white">
-        <Container>
-          <div className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-600">
-                About SYNTRIX
-              </p>
-              <h2 className="mt-2 text-balance font-bold text-headline text-slate-900">
-                Nigeria&apos;s data science, AI and research ecosystem
-              </h2>
-              <p className="mt-4 text-lead text-slate-600">
-                SYNTRIX brings Nigerian analysts, data scientists, AI developers,
-                students, researchers, lecturers, startups and institutions onto one
-                platform — with real datasets, serious competitions, structured
-                learning and a professional community. Core access is free, and the
-                platform is built for the phones and data budgets people actually
-                use.
-              </p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                <Button asChild size="lg">
-                  <Link href="/datasets">Explore the repository</Link>
-                </Button>
-                <Button asChild variant="outline" size="lg">
-                  <Link href="/about">Learn more about SYNTRIX</Link>
-                </Button>
-              </div>
-            </div>
-
-            <div className="space-y-5">
-              {ABOUT_PILLARS.map((pillar) => (
-                <div
-                  key={pillar.title}
-                  className="flex items-start gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-card"
-                >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-emerald-50">
-                    <pillar.icon className="h-5 w-5 text-emerald-600" />
-                  </div>
-                  <div>
-                    <h3 className="text-lg font-semibold text-slate-900">
-                      {pillar.title}
-                    </h3>
-                    <p className="mt-1 text-sm leading-6 text-slate-600">{pillar.text}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-12 grid gap-6 rounded-2xl bg-emerald-900 px-6 py-9 sm:px-10 md:grid-cols-3 md:gap-10">
-            {NIGERIA_FIRST.map((item) => (
-              <div key={item.title}>
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-800">
-                  <item.icon className="h-5 w-5 text-emerald-200" />
-                </div>
-                <h3 className="mt-3 text-base font-semibold text-white">{item.title}</h3>
-                <p className="mt-1.5 text-sm leading-6 text-emerald-100">{item.text}</p>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
     </>
   );
 }

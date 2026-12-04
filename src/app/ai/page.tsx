@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Container } from "@/components/layout/container";
 import { PageHeader } from "@/components/shared/page-header";
+import { Button } from "@/components/ui/button";
 import { ConfigNotice } from "@/components/shared/config-notice";
 import { getSessionContext } from "@/lib/auth";
 import { isAiConfigured } from "@/lib/ai/openrouter";
@@ -23,19 +25,14 @@ export default async function AiPage() {
     <>
       <PageHeader
         title="SYNTRIX AI assistant"
-        description={`Practical help with data analysis, Python, SQL, statistics, machine learning and research methodology. Daily quota: ${AI_DAILY_REQUEST_LIMIT} conversations per member. The assistant never fabricates statistics or results.`}
+        description={`Practical help with data analysis, Python, SQL, statistics and research. Daily quota: ${AI_DAILY_REQUEST_LIMIT} conversations per member.`}
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/ai-lab">Open AI Lab</Link>
+          </Button>
+        }
       />
       <Container className="py-8">
-        <div className="mx-auto mb-6 max-w-3xl rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
-          <p className="font-semibold">Looking for computed answers?</p>
-          <p className="mt-1 leading-6">
-            The AI Lab runs real statistics, Python and SQL against your data,
-            builds charts from the results and exports reports.{" "}
-            <a href="/ai-lab" className="font-medium underline">
-              Open the AI Lab →
-            </a>
-          </p>
-        </div>
         <div className="mx-auto max-w-3xl">
           {!configured ? (
             <ConfigNotice service="OpenRouter (AI assistant)">
@@ -54,31 +51,28 @@ export default async function AiPage() {
                   Sign in
                 </a>{" "}
                 to use the AI assistant. Conversations are tied to your account so
-                fair-use quotas can be enforced.
+                fair use quotas can be enforced.
               </p>
             </ConfigNotice>
           ) : (
             <AiChat />
           )}
 
-          <div className="mt-8 rounded-xl border border-slate-200 bg-white shadow-card p-5">
-            <h2 className="text-sm font-semibold text-slate-900">How the assistant works</h2>
-            <ul className="mt-2 space-y-1.5 text-xs leading-5 text-slate-600">
+          <details className="mt-8 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs leading-6 text-slate-600">
+            <summary className="cursor-pointer font-medium text-slate-700">
+              How the assistant works
+            </summary>
+            <ul className="mt-2 list-disc space-y-1 pl-4">
               <li>
-                Requests are proxied through the SYNTRIX server with per-user daily
-                limits — your API keys are never exposed to the browser.
+                Requests pass through the SYNTRIX server with per member daily limits.
+                API keys are never exposed to the browser.
               </li>
               <li>
-                The model provider is abstracted: the platform can switch models via
-                configuration without changing the interface.
-              </li>
-              <li>
-                The assistant is instructed to avoid fabricating statistics,
-                datasets or partnerships. Always verify important numbers against
-                the original source in the dataset repository.
+                Answers are grounded in the platform. Verify important numbers against
+                the original source.
               </li>
             </ul>
-          </div>
+          </details>
         </div>
       </Container>
     </>

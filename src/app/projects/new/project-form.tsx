@@ -98,7 +98,7 @@ export function ProjectForm() {
         />
       </div>
       <div className="space-y-1.5">
-        <Label htmlFor="summary">One-line summary</Label>
+        <Label htmlFor="summary">Short summary</Label>
         <Input
           id="summary"
           placeholder="What does the project do or discover?"
@@ -179,8 +179,8 @@ export function ProjectForm() {
           value={form.visibility}
           onChange={(e) => set("visibility", e.target.value)}
         >
-          <option value="public">Public — visible to everyone</option>
-          <option value="private">Private — visible only to you</option>
+          <option value="public">Public: visible to everyone</option>
+          <option value="private">Private: visible only to you</option>
         </Select>
       </div>
 

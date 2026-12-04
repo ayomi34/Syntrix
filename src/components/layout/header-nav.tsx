@@ -10,11 +10,11 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
-  Plus,
   Search,
   Settings,
   Shield,
   Trophy,
+  Upload,
   User,
   X,
 } from "lucide-react";
@@ -33,14 +33,41 @@ import { cn, getInitials } from "@/lib/utils";
 import { createClient } from "@/lib/supabase/client";
 import type { Profile } from "@/lib/types";
 
-const NAV_LINKS = [
-  { href: "/datasets", label: "Datasets" },
-  { href: "/playground", label: "Playground" },
-  { href: "/competitions", label: "Competitions" },
-  { href: "/learning", label: "Learning" },
-  { href: "/community", label: "Community" },
-  { href: "/projects", label: "Projects" },
-  { href: "/organisations", label: "Organisations" },
+type NavItem = { href: string; label: string };
+
+/** Four primary destinations, each holding its related pages. */
+const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
+  {
+    label: "Explore",
+    items: [
+      { href: "/datasets", label: "Datasets" },
+      { href: "/playground", label: "Playground" },
+      { href: "/projects", label: "Projects" },
+    ],
+  },
+  {
+    label: "Compete",
+    items: [
+      { href: "/competitions", label: "Competitions" },
+      { href: "/competitions/new", label: "Host a competition" },
+      { href: "/organisations", label: "Organisations" },
+    ],
+  },
+  {
+    label: "Learn",
+    items: [
+      { href: "/learning", label: "Learning centre" },
+      { href: "/ai-lab", label: "AI Lab" },
+      { href: "/ai", label: "AI assistant" },
+    ],
+  },
+  {
+    label: "Community",
+    items: [
+      { href: "/community", label: "Discussions" },
+      { href: "/people", label: "People" },
+    ],
+  },
 ];
 
 type HeaderProfile = Pick<
@@ -48,11 +75,14 @@ type HeaderProfile = Pick<
   "id" | "username" | "full_name" | "avatar_url" | "role" | "points"
 > | null;
 
+function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 /**
- * Global header — Kaggle-inspired: a slim white bar with the wordmark, a
- * text navigation row with a green active underline, an inline search field
- * and the account cluster on the right. Below `lg` the navigation collapses
- * into a slide-down panel so the bar stays usable one-handed on phones.
+ * Site header: compact white bar, wordmark, four grouped navigation menus and
+ * the account cluster. Search and the account menu carry the secondary actions
+ * so the bar never fills up with buttons.
  */
 export function HeaderNav({
   profile,
@@ -68,7 +98,6 @@ export function HeaderNav({
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
-  const searchRef = React.useRef<HTMLInputElement>(null);
 
   React.useEffect(() => {
     setMobileOpen(false);
@@ -76,25 +105,25 @@ export function HeaderNav({
   }, [pathname]);
 
   React.useEffect(() => {
-    if (!mobileOpen) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileOpen(false);
+    if (!mobileOpen && !searchOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        setSearchOpen(false);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [mobileOpen]);
+  }, [mobileOpen, searchOpen]);
 
   const isAdmin = profile?.role === "admin" || profile?.role === "super_admin";
 
-  function submitSearch(e: React.FormEvent) {
-    e.preventDefault();
+  function submitSearch(event: React.FormEvent) {
+    event.preventDefault();
     const term = query.trim();
     router.push(term ? `/search?q=${encodeURIComponent(term)}` : "/search");
     setSearchOpen(false);
-  }
-
-  function isActive(href: string) {
-    return pathname === href || pathname.startsWith(`${href}/`);
+    setMobileOpen(false);
   }
 
   async function signOut() {
@@ -105,87 +134,47 @@ export function HeaderNav({
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80">
-      <div className="container flex h-14 items-center gap-2 sm:h-16 sm:gap-4">
+    <header className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+      <div className="container flex h-14 items-center gap-4 sm:gap-6">
         <Logo />
 
-        {/* Primary navigation — desktop */}
         <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary">
-          {NAV_LINKS.map((link) => {
-            const active = isActive(link.href);
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors",
-                  active
-                    ? "border-emerald-500 text-emerald-700"
-                    : "border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900"
-                )}
-              >
-                {link.label}
-              </Link>
-            );
-          })}
+          {NAV_GROUPS.map((group) => (
+            <DesktopNavGroup key={group.label} group={group} pathname={pathname} />
+          ))}
         </nav>
 
-        {/* Inline search — tablet and up */}
-        <form
-          onSubmit={submitSearch}
-          role="search"
-          className="ml-auto hidden w-72 xl:block"
-        >
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              ref={searchRef}
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search everything on SYNTRIX…"
-              aria-label="Search SYNTRIX"
-              className="h-9 w-full rounded-full border border-slate-200 bg-slate-50 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-emerald-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
-            />
-          </div>
-        </form>
-
-        {/* Account cluster */}
-        <div className="ml-auto flex items-center gap-1.5 xl:ml-0">
-          {/* Mobile search toggle */}
+        <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
           <button
             type="button"
-            onClick={() => setSearchOpen((v) => !v)}
+            onClick={() => setSearchOpen((open) => !open)}
             aria-label={searchOpen ? "Close search" : "Search"}
             aria-expanded={searchOpen}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 xl:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
           >
-            {searchOpen ? <X className="h-5 w-5" /> : <Search className="h-5 w-5" />}
+            {searchOpen ? <X className="h-[18px] w-[18px]" /> : <Search className="h-[18px] w-[18px]" />}
           </button>
 
           {signedIn && profile ? (
             <>
-              <Button asChild variant="outline" size="sm" className="hidden h-9 sm:inline-flex">
-                <Link href="/datasets/new">
-                  <Plus className="h-3.5 w-3.5" />
-                  Upload
-                </Link>
-              </Button>
-              <Button asChild variant="ghost" size="icon" aria-label="Notifications">
-                <Link href="/notifications" className="relative">
-                  <Bell className="h-5 w-5" />
-                  {notificationCount > 0 ? (
-                    <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-emerald-600 px-1 text-[10px] font-semibold text-white">
-                      {notificationCount > 9 ? "9+" : notificationCount}
-                    </span>
-                  ) : null}
-                </Link>
-              </Button>
+              <Link
+                href="/notifications"
+                aria-label={
+                  notificationCount > 0 ? `Notifications, ${notificationCount} unread` : "Notifications"
+                }
+                className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900"
+              >
+                <Bell className="h-[18px] w-[18px]" />
+                {notificationCount > 0 ? (
+                  <span className="absolute right-1.5 top-1.5 flex h-2 w-2 rounded-full bg-emerald-500" />
+                ) : null}
+              </Link>
+
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
-                    className="flex items-center gap-1 rounded-full p-0.5 pr-1.5 transition-colors hover:bg-slate-100"
+                    type="button"
+                    className="ml-0.5 flex items-center gap-1 rounded-full p-0.5 pr-1 transition-colors hover:bg-slate-100"
                     aria-label="Account menu"
                   >
                     <Avatar className="h-8 w-8">
@@ -197,19 +186,24 @@ export function HeaderNav({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-60">
                   <DropdownMenuLabel>
-                    <div className="flex flex-col">
+                    <span className="flex flex-col">
                       <span className="truncate text-sm font-semibold text-slate-900">
                         {profile.full_name || profile.username}
                       </span>
-                      <span className="truncate text-xs text-slate-500">
+                      <span className="truncate text-xs font-normal text-slate-500">
                         @{profile.username}
                       </span>
-                    </div>
+                    </span>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                     <Link href="/dashboard">
                       <LayoutDashboard className="h-4 w-4" /> Dashboard
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/datasets/new">
+                      <Upload className="h-4 w-4" /> Upload dataset
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
@@ -250,28 +244,23 @@ export function HeaderNav({
               </DropdownMenu>
             </>
           ) : (
-            <>
-              {/* On phones the auth actions live in the menu panel so the
-                  header never overflows a 360px screen. */}
-              <Button
-                asChild
-                variant="ghost"
-                size="sm"
-                className="hidden h-9 px-3 sm:inline-flex"
+            <div className="ml-1 flex items-center gap-1.5">
+              <Link
+                href="/login"
+                className="hidden rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors hover:text-slate-900 sm:inline-flex"
               >
-                <Link href="/login">Sign in</Link>
-              </Button>
-              <Button asChild size="sm" className="hidden h-9 px-4 sm:inline-flex">
+                Sign in
+              </Link>
+              <Button asChild size="sm" className="hidden sm:inline-flex">
                 <Link href="/signup">Register</Link>
               </Button>
-            </>
+            </div>
           )}
 
-          {/* Mobile navigation toggle */}
           <button
             type="button"
-            onClick={() => setMobileOpen((v) => !v)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 lg:hidden"
+            onClick={() => setMobileOpen((open) => !open)}
+            className="ml-0.5 inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 lg:hidden"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
           >
@@ -280,53 +269,62 @@ export function HeaderNav({
         </div>
       </div>
 
-      {/* Mobile search sheet */}
       {searchOpen ? (
-        <div className="border-t border-slate-200 bg-white px-4 py-3 xl:hidden">
-          <form onSubmit={submitSearch} role="search">
+        <div className="border-t border-slate-200 bg-white px-4 py-3">
+          <form onSubmit={submitSearch} role="search" className="mx-auto max-w-2xl">
             <div className="relative">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 autoFocus
                 type="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search everything on SYNTRIX…"
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search datasets, courses, competitions"
                 aria-label="Search SYNTRIX"
-                className="h-11 w-full rounded-full border border-slate-200 bg-slate-50 pl-10 pr-4 text-base text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25"
               />
             </div>
           </form>
         </div>
       ) : null}
 
-      {/* Mobile navigation panel */}
       {mobileOpen ? (
         <nav
-          className="max-h-[calc(100vh-3.5rem)] animate-slide-down overflow-y-auto border-t border-slate-200 bg-white px-4 pb-6 pt-2 lg:hidden"
+          className="max-h-[calc(100vh-3.5rem)] animate-slide-down overflow-y-auto border-t border-slate-200 bg-white px-4 pb-6 pt-3 lg:hidden"
           aria-label="Mobile"
         >
-          <div className="flex flex-col">
-            {NAV_LINKS.map((link) => {
-              const active = isActive(link.href);
-              return (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex items-center justify-between border-b border-slate-100 py-3.5 text-[15px] font-medium transition-colors",
-                    active ? "text-emerald-700" : "text-slate-700 hover:text-emerald-700"
-                  )}
-                >
-                  {link.label}
-                  {active ? <span className="h-2 w-2 rounded-full bg-emerald-500" /> : null}
-                </Link>
-              );
-            })}
+          <div className="space-y-5">
+            {NAV_GROUPS.map((group) => (
+              <div key={group.label}>
+                <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+                  {group.label}
+                </p>
+                <ul className="mt-1.5">
+                  {group.items.map((item) => {
+                    const active = isActive(pathname, item.href);
+                    return (
+                      <li key={item.href}>
+                        <Link
+                          href={item.href}
+                          aria-current={active ? "page" : undefined}
+                          className={cn(
+                            "block rounded-lg px-2 py-2.5 text-[15px] transition-colors",
+                            active
+                              ? "bg-emerald-50 font-medium text-emerald-800"
+                              : "text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                          )}
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
           </div>
 
-          <div className="mt-4 flex flex-col gap-2">
+          <div className="mt-5 flex flex-col gap-2 border-t border-slate-100 pt-4">
             {signedIn ? (
               <>
                 <Button asChild className="w-full">
@@ -334,15 +332,14 @@ export function HeaderNav({
                 </Button>
                 <Button asChild variant="outline" className="w-full">
                   <Link href="/datasets/new">
-                    <Plus className="h-4 w-4" />
-                    Upload a dataset
+                    <Upload className="h-4 w-4" /> Upload dataset
                   </Link>
                 </Button>
               </>
             ) : (
               <>
                 <Button asChild className="w-full">
-                  <Link href="/signup">Create your free account</Link>
+                  <Link href="/signup">Create account</Link>
                 </Button>
                 <Button asChild variant="outline" className="w-full">
                   <Link href="/login">Sign in</Link>
@@ -353,5 +350,79 @@ export function HeaderNav({
         </nav>
       ) : null}
     </header>
+  );
+}
+
+/** Desktop dropdown: opens on hover and on click, closes on leave or escape. */
+function DesktopNavGroup({
+  group,
+  pathname,
+}: {
+  group: { label: string; items: NavItem[] };
+  pathname: string;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const timer = React.useRef<number | undefined>(undefined);
+  const active = group.items.some((item) => isActive(pathname, item.href));
+
+  React.useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  function keepOpen() {
+    window.clearTimeout(timer.current);
+    setOpen(true);
+  }
+
+  function closeSoon() {
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setOpen(false), 140);
+  }
+
+  return (
+    <div onPointerEnter={keepOpen} onPointerLeave={closeSoon}>
+      <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
+        <DropdownMenuTrigger asChild>
+          <button
+            type="button"
+            className={cn(
+              "inline-flex items-center gap-1 rounded-lg px-2.5 py-2 text-sm transition-colors",
+              active
+                ? "font-medium text-emerald-700"
+                : "font-normal text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+            )}
+          >
+            {group.label}
+            <ChevronDown
+              className={cn(
+                "h-3.5 w-3.5 transition-transform duration-150",
+                active ? "text-emerald-600" : "text-slate-400",
+                open ? "rotate-180" : null
+              )}
+            />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="start"
+          sideOffset={6}
+          onPointerEnter={keepOpen}
+          onPointerLeave={closeSoon}
+          className="w-52"
+        >
+          {group.items.map((item) => (
+            <DropdownMenuItem key={item.href} asChild>
+              <Link
+                href={item.href}
+                aria-current={isActive(pathname, item.href) ? "page" : undefined}
+                className={cn(
+                  "w-full",
+                  isActive(pathname, item.href) ? "font-medium text-emerald-700" : null
+                )}
+              >
+                {item.label}
+              </Link>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
   );
 }

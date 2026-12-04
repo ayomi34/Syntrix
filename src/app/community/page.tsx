@@ -58,8 +58,8 @@ export default async function CommunityPage({
   return (
     <>
       <PageHeader
-        title="SYNTRIX community"
-        description="Technical questions, project showcases, research discussions and collaboration requests. Be specific, be constructive, and cite sources."
+        title="Community"
+        description="Questions, project showcases and research discussions."
         actions={
           <Button asChild>
             <Link href={session ? "/community/new" : "/login?next=/community/new"}>
@@ -92,7 +92,7 @@ export default async function CommunityPage({
                 <EmptyState
                   icon={MessageSquare}
                   title="No posts in this category yet"
-                  description="Start the conversation — ask a question, share a project or propose a collaboration."
+                  description="Start the conversation: ask a question, share a project or propose a collaboration."
                   action={
                     <Button asChild>
                       <Link href="/community/new">Create the first post</Link>

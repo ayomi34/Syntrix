@@ -35,7 +35,7 @@ export default async function NotificationsPage() {
           title="Notifications"
           description={
             unread > 0
-              ? `You have ${unread} unread notification${unread === 1 ? "" : "s"} — moderation decisions, competition results, role changes and platform announcements.`
+              ? `You have ${unread} unread notification${unread === 1 ? "" : "s"}: moderation decisions, competition results, role changes and platform announcements.`
               : "Updates about your submissions, datasets, competitions and account."
           }
           actions={unread > 0 ? <MarkAllReadButton /> : undefined}

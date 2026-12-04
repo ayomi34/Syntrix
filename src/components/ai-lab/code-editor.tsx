@@ -45,7 +45,7 @@ export function CodeEditor({
           onChange={(event) => onChange?.(event.target.value)}
           spellCheck={false}
           className="h-full w-full resize-none bg-slate-950 px-3 py-3 font-mono text-[12px] leading-5 text-emerald-50 outline-none placeholder:text-slate-600"
-          placeholder={language === "python" ? "# Python code — read your dataset with pd.read_csv(\"dataset.csv\")" : "-- Read-only SQL over table dataset"}
+          placeholder={language === "python" ? "# Python code. Read your dataset with pd.read_csv(\"dataset.csv\")" : "-- Read only SQL over table dataset"}
         />
       </div>
     </div>

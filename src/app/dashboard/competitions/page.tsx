@@ -45,7 +45,7 @@ function statusVariant(status: string) {
 }
 
 function formatScore(score: number | null) {
-  if (score === null) return "—";
+  if (score === null) return "None";
   return Number(score).toLocaleString("en-NG", { maximumFractionDigits: 6 });
 }
 
@@ -84,7 +84,7 @@ export default async function MyCompetitionsPage() {
       <AccountHeader
         eyebrow="Your work"
         title="My competitions"
-        description="Your submissions, scores and team participations — every result is scored by the platform's own evaluation engine."
+        description="Your submissions, scores and team participations. Every result is scored by the platform's own evaluation engine."
         actions={
           <Button asChild size="sm" className="w-full sm:w-auto">
             <Link href="/competitions">Find competitions</Link>
@@ -110,7 +110,7 @@ export default async function MyCompetitionsPage() {
               ? Number(best.score).toLocaleString("en-NG", {
                   maximumFractionDigits: 4,
                 })
-              : "—"
+              : "None"
           }
           icon={Target}
         />
@@ -132,7 +132,7 @@ export default async function MyCompetitionsPage() {
             <EmptyState
               icon={Trophy}
               title="No submissions yet"
-              description="Register for a competition and submit your first solution — scored submissions appear here with their metrics."
+              description="Register for a competition and submit your first solution. Scored submissions appear here with their metrics."
               action={
                 <Button asChild>
                   <Link href="/competitions">Browse competitions</Link>

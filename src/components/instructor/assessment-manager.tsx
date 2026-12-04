@@ -189,7 +189,7 @@ export function AssessmentManager({
               value={settings.title}
               onChange={(event) => setSettings({ ...settings, title: event.target.value })}
               className={fieldClass}
-              placeholder="Final assessment — Foundations of Python"
+              placeholder="Final assessment: Foundations of Python"
             />
           </div>
           <div className="sm:col-span-2">
@@ -252,7 +252,7 @@ export function AssessmentManager({
               onChange={(event) => setSettings({ ...settings, isPublished: event.target.checked })}
               className="h-4 w-4 accent-emerald-600"
             />
-            Publish — learners can load questions once every lesson is complete
+            Publish. Learners can load questions once every lesson is complete
           </label>
         </div>
 
@@ -283,7 +283,7 @@ export function AssessmentManager({
 
         {!quiz ? (
           <p className="mt-3 rounded-lg border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500">
-            Save the assessment settings first — questions attach to the assessment record.
+            Save the assessment settings first. Questions attach to the assessment record.
           </p>
         ) : questions.length === 0 ? (
           <p className="mt-3 rounded-lg border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-500">
@@ -403,7 +403,7 @@ export function AssessmentManager({
               {draft.questionType === "short_answer" ? (
                 <div>
                   <label htmlFor="q-answer" className="text-xs font-medium text-slate-600">
-                    Expected answer (case-insensitive, trimmed)
+                    Expected answer (case insensitive, trimmed)
                   </label>
                   <input
                     id="q-answer"

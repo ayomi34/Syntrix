@@ -47,7 +47,7 @@ export default async function ProjectsPage({
     <>
       <PageHeader
         title="Community projects"
-        description="Analysis projects, models and research from the SYNTRIX community. Publish your work to build a portfolio that stands out to recruiters and collaborators."
+        description="Analysis, models and research from the SYNTRIX community."
         actions={
           <Button asChild>
             <Link href={session ? "/projects/new" : "/login?next=/projects/new"}>
@@ -64,7 +64,7 @@ export default async function ProjectsPage({
           <EmptyState
             icon={FolderKanban}
             title="No published projects yet"
-            description="Be the first to publish. Projects can include analysis notebooks, dashboards, models or research write-ups with links to code and demos."
+            description="Publish analysis notebooks, dashboards, models or research writeups with links to code."
             action={
               <Button asChild>
                 <Link href="/projects/new">Publish a project</Link>

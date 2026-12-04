@@ -8,7 +8,7 @@ export default function NotFound() {
       <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50">
         <SearchX className="h-7 w-7 text-emerald-600" />
       </div>
-      <h1 className="mt-5 text-2xl font-bold tracking-tight text-slate-900">
+      <h1 className="mt-5 text-2xl font-semibold tracking-tight text-slate-900">
         Page not found
       </h1>
       <p className="mt-2 max-w-md text-sm leading-6 text-slate-600">
