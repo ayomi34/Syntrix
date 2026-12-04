@@ -14,9 +14,9 @@ export default async function NewOrganisationPage() {
     <>
       <PageHeader
         title="Submit your organisation for verification"
-        description="Verification confirms that an organisation exists and that the submitter is authorised to represent it on SYNTRIX. It does not imply partnership with or endorsement by SYNTRIX."
+        description="Verification confirms the organisation exists and the submitter represents it. It is not an endorsement."
       />
-      <Container className="py-10">
+      <Container className="py-8">
         <div className="max-w-2xl">
           <OrganisationForm />
         </div>

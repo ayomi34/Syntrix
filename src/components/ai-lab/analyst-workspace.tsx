@@ -12,7 +12,7 @@ import { ErrorNote, formatWhen, postJson, useDatasets } from "./use-lab";
 type AnalysisSummary = { id: string; question: string | null; tool: string; summary: string | null; created_at: string };
 
 const SUGGESTIONS = [
-  "Summarise this dataset and flag data-quality issues.",
+  "Summarise this dataset and flag data quality issues.",
   "Which variables are most strongly correlated?",
   "Compare the average of the main numeric measure across the main categories.",
   "Is there a significant relationship between the two most important categorical variables?",
@@ -196,7 +196,7 @@ export function AnalystWorkspace({ models }: { models: { id: string; label: stri
             <div className="h-16 animate-pulse rounded bg-slate-100" />
             <div className="h-40 animate-pulse rounded bg-slate-100" />
             <p className="text-xs text-slate-500">
-              Computing from {dataset?.row_count.toLocaleString()} rows — this usually takes a few seconds.
+              Computing from {dataset?.row_count.toLocaleString()} rows. This usually takes a few seconds.
             </p>
           </div>
         ) : null}

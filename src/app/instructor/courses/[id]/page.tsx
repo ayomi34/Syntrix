@@ -68,22 +68,22 @@ export default async function ManageCoursePage({ params }: { params: { id: strin
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-card">
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">Students</p>
-          <p className="mt-1 text-xl font-bold text-slate-900">{formatNumber(stats.activeStudents)}</p>
+          <p className="mt-1 text-xl font-semibold text-slate-900">{formatNumber(stats.activeStudents)}</p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-card">
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">Completed</p>
-          <p className="mt-1 text-xl font-bold text-slate-900">{formatNumber(stats.completions)}</p>
+          <p className="mt-1 text-xl font-semibold text-slate-900">{formatNumber(stats.completions)}</p>
           <Progress value={completionRate} className="mt-1.5" />
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-card">
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">Attempts</p>
-          <p className="mt-1 text-xl font-bold text-slate-900">{formatNumber(stats.attempts)}</p>
+          <p className="mt-1 text-xl font-semibold text-slate-900">{formatNumber(stats.attempts)}</p>
           <p className="text-[11px] text-slate-500">{stats.passes} passed</p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-3 shadow-card">
           <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">Rating</p>
-          <p className="mt-1 text-xl font-bold text-slate-900">
-            {stats.reviewCount > 0 ? stats.averageRating.toFixed(1) : "—"}
+          <p className="mt-1 text-xl font-semibold text-slate-900">
+            {stats.reviewCount > 0 ? stats.averageRating.toFixed(1) : "None"}
           </p>
           <p className="text-[11px] text-slate-500">{stats.reviewCount} review{stats.reviewCount === 1 ? "" : "s"}</p>
         </div>

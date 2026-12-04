@@ -61,7 +61,7 @@ export default async function CoursePage({ params }: { params: { slug: string } 
 
   if (!supabase) {
     return (
-      <Container className="py-12">
+      <Container className="py-8">
         <ConfigNotice service="Supabase database" />
       </Container>
     );
@@ -121,7 +121,7 @@ export default async function CoursePage({ params }: { params: { slug: string } 
   return (
     <>
       <div className="border-b border-slate-200 bg-slate-50">
-        <Container className="py-8 sm:py-10">
+        <Container className="py-8">
           <nav className="mb-4 text-sm text-slate-500" aria-label="Breadcrumb">
             <Link href="/learning" className="hover:text-emerald-700">
               Learning centre
@@ -143,7 +143,7 @@ export default async function CoursePage({ params }: { params: { slug: string } 
                 {isOwner ? <Badge variant="default">You teach this</Badge> : null}
               </div>
 
-              <h1 className="mt-3 max-w-3xl text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
+              <h1 className="mt-3 max-w-3xl text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
                 {course.title}
               </h1>
               <p className="mt-3 max-w-2xl text-[15px] leading-7 text-slate-600">{course.description}</p>
@@ -204,7 +204,7 @@ export default async function CoursePage({ params }: { params: { slug: string } 
             </div>
 
             {/* Enrolment card */}
-            <aside className="lg:sticky lg:top-24 lg:self-start">
+            <aside className="lg:sticky lg:top-[4.5rem] lg:self-start">
               <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card sm:p-5">
                 {course.thumbnail_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -290,8 +290,8 @@ export default async function CoursePage({ params }: { params: { slug: string } 
 
                 <p className="mt-4 flex items-start gap-2 rounded-lg bg-emerald-50 p-2.5 text-[11px] leading-5 text-emerald-800">
                   <BadgeCheck className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                  Certificates are issued only after a graded, passing assessment — every code can
-                  be verified publicly.
+                  Certificates are issued after a graded assessment. Every code can be verified
+                  publicly.
                 </p>
               </div>
             </aside>
@@ -299,7 +299,7 @@ export default async function CoursePage({ params }: { params: { slug: string } 
         </Container>
       </div>
 
-      <Container className="py-8 sm:py-10">
+      <Container className="py-8">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr),320px] lg:gap-10">
           <div className="space-y-6">
             {course.learning_objectives.length > 0 ? (
@@ -363,7 +363,7 @@ export default async function CoursePage({ params }: { params: { slug: string } 
             />
           </div>
 
-          <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
+          <aside className="space-y-4 lg:sticky lg:top-[4.5rem] lg:self-start">
             <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
               <h2 className="text-sm font-semibold text-slate-900">Course at a glance</h2>
               <ul className="mt-3 space-y-2 text-sm text-slate-600">

@@ -16,9 +16,9 @@ export default async function NewDatasetPage() {
     <>
       <PageHeader
         title="Upload a dataset"
-        description="Share data you have the right to distribute. Provide honest attribution, licence and quality information — moderators review every upload before it appears publicly."
+        description="Provide honest attribution, licence and quality information. Moderators review every upload before it appears publicly."
       />
-      <Container className="py-10">
+      <Container className="py-8">
         <div className="max-w-3xl">
           <DatasetUploadForm />
         </div>

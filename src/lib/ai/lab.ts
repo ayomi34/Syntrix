@@ -113,7 +113,7 @@ export type LoadedDataset = {
 export async function loadDataset(context: LabContext, datasetId: string): Promise<LoadedDataset> {
   const dataset = await getDataset(context, datasetId);
   if (!dataset.storage_path) {
-    throw new LabError("This dataset has no stored file. Re-upload it or import it again.", 422);
+    throw new LabError("This dataset has no stored file. Upload it again or import it again.", 422);
   }
   const { data: file, error } = await context.supabase.storage
     .from("ai-datasets")

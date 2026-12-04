@@ -38,7 +38,7 @@ export function UpdatePasswordForm() {
       if (updateError) {
         setError(
           updateError.message.includes("session")
-            ? "This reset link has expired or was already used. Request a new one from the forgot-password page."
+            ? "This reset link has expired or was already used. Request a new one from the forgot password page."
             : updateError.message
         );
         return;

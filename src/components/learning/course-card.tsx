@@ -17,41 +17,42 @@ export function CourseCard({
   return (
     <Link
       href={`/learning/${course.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
+      className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
     >
-      <div className="relative aspect-[16/9] w-full overflow-hidden bg-gradient-to-br from-emerald-600 via-emerald-500 to-teal-400">
-        {course.thumbnail_url ? (
-          // eslint-disable-next-line @next/next/no-img-element
+      {course.thumbnail_url ? (
+        <div className="relative aspect-[16/9] w-full overflow-hidden bg-emerald-50">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={course.thumbnail_url}
             alt=""
             className="h-full w-full object-cover"
             loading="lazy"
           />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center px-4">
-            <span className="text-center text-sm font-semibold uppercase tracking-[0.18em] text-white/90">
-              {course.category}
-            </span>
-          </div>
-        )}
-        <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
-          <Badge variant="muted" className="bg-white/95 backdrop-blur">
-            {course.level.charAt(0).toUpperCase() + course.level.slice(1)}
-          </Badge>
-          {course.visibility === "unlisted" ? (
-            <Badge variant="warning" className="bg-amber-50/95">
-              Unlisted
+          <div className="absolute left-2.5 top-2.5 flex flex-wrap gap-1.5">
+            <Badge variant="muted" className="bg-white/95 backdrop-blur">
+              {course.level.charAt(0).toUpperCase() + course.level.slice(1)}
             </Badge>
-          ) : null}
+            {course.visibility === "unlisted" ? (
+              <Badge variant="warning" className="bg-amber-50/95">
+                Unlisted
+              </Badge>
+            ) : null}
+          </div>
         </div>
-      </div>
+      ) : null}
 
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-700">
-          {course.category}
-        </p>
-        <h3 className="mt-1 line-clamp-2 text-sm font-semibold leading-5 text-slate-900 group-hover:text-emerald-800 sm:text-[15px]">
+        <div className="flex items-center justify-between gap-2">
+          <p className="truncate text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-700">
+            {course.category}
+          </p>
+          {course.thumbnail_url ? null : (
+            <span className="shrink-0 text-[11px] text-slate-400">
+              {course.level.charAt(0).toUpperCase() + course.level.slice(1)}
+            </span>
+          )}
+        </div>
+        <h3 className="mt-1 line-clamp-2 text-[15px] font-semibold leading-5 text-slate-900 group-hover:text-emerald-800">
           {course.title}
         </h3>
         <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-slate-500">{course.description}</p>
@@ -92,12 +93,7 @@ export function CourseCard({
                 <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
                 {Number(course.average_rating).toFixed(1)} ({course.rating_count})
               </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 text-slate-400">
-                <Star className="h-3.5 w-3.5" />
-                No ratings yet
-              </span>
-            )}
+            ) : null}
             <span className="inline-flex items-center gap-1">
               <Users className="h-3.5 w-3.5" />
               {formatNumber(course.enrollment_count)}

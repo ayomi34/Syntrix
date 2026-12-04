@@ -71,7 +71,7 @@ export function DatasetManager({
         const payload = JSON.parse(request.responseText || "{}");
         if (request.status >= 200 && request.status < 300 && payload.ok) {
           setFeedback(
-            `Added "${payload.dataset.name}" — ${payload.dataset.row_count.toLocaleString()} rows, ${payload.dataset.column_count} columns.`
+            `Added "${payload.dataset.name}": ${payload.dataset.row_count.toLocaleString()} rows, ${payload.dataset.column_count} columns.`
           );
           if (fileRef.current) fileRef.current.value = "";
           if (nameRef.current) nameRef.current.value = "";
@@ -148,7 +148,7 @@ export function DatasetManager({
             />
             <input
               ref={nameRef}
-              placeholder="Display name (optional — defaults to the file name)"
+              placeholder="Display name (optional, defaults to the file name)"
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             />
             <input
@@ -175,7 +175,7 @@ export function DatasetManager({
             <FileSpreadsheet className="h-4 w-4 text-emerald-600" /> Import from the repository
           </h2>
           <p className="mt-1 text-xs text-slate-500">
-            Copies a dataset you are allowed to read — no duplicate upload, and the repository record is untouched.
+            Copies a dataset you are allowed to read. No duplicate upload, and the repository record is untouched.
           </p>
           <div className="mt-3 space-y-2">
             <select

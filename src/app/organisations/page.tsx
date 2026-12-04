@@ -47,8 +47,8 @@ export default async function OrganisationsPage({
   return (
     <>
       <PageHeader
-        title="Organisations on SYNTRIX"
-        description="Universities, polytechnics, colleges of education, research institutes, technology companies, startups, government agencies, NGOs and businesses. Only verified organisations display the verified badge — verification means identity review, not endorsement."
+        title="Organisations"
+        description="Universities, agencies and companies. The verified badge confirms identity review, not endorsement."
         actions={
           <Button asChild>
             <Link href={session ? "/organisations/new" : "/login?next=/organisations/new"}>
@@ -95,7 +95,7 @@ export default async function OrganisationsPage({
               <EmptyState
                 icon={Building2}
                 title="No verified organisations in this view"
-                description="Verification takes place through an administrative review. If your institution or company should be here, submit it for verification."
+                description="If your institution or company belongs here, submit it for verification."
                 action={
                   <Button asChild>
                     <Link href="/organisations/new">Submit your organisation</Link>

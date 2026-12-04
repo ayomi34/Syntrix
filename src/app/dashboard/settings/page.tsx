@@ -53,16 +53,16 @@ export default async function SettingsPage() {
       <AccountHeader
         eyebrow="Account"
         title="Settings"
-        description="Your account details, password and data controls — all in one place."
+        description="Your account details, password and data controls."
       />
 
       <AccountPanel
         title="Account details"
-        description="Read-only details that identify your account on SYNTRIX."
+        description="Read only details that identify your account on SYNTRIX."
         icon={<UserRound className="h-4 w-4 text-emerald-600" />}
       >
         <SettingRow label="Email" hint="Used to sign in and to receive platform notices.">
-          {session.user.email ?? "—"}
+          {session.user.email ?? "None"}
         </SettingRow>
         <SettingRow label="Username" hint="Your public handle and profile address.">
           <span className="font-medium text-slate-900">@{profile.username}</span>

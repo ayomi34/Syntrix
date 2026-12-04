@@ -35,7 +35,7 @@ export default async function SharedReportPage({ params }: { params: { token: st
   const report = data as AiReport;
 
   return (
-    <Container className="py-10">
+    <Container className="py-8">
       <article className="mx-auto max-w-3xl rounded-2xl border border-slate-200 bg-white p-6 shadow-card sm:p-10">
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-emerald-700">SYNTRIX AI Lab · shared report</p>
         <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">{report.title}</h1>

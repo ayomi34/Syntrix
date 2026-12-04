@@ -21,7 +21,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
     return (
       <ConfigNotice service="Supabase Authentication">
         <p>
-          Sign-in requires a Supabase project. Set{" "}
+          Sign in requires a Supabase project. Set{" "}
           <code className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-medium text-emerald-800">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
           <code className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-medium text-emerald-800">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> in{" "}
           <code className="rounded bg-emerald-50 px-1.5 py-0.5 text-xs font-medium text-emerald-800">.env.local</code>, then restart the

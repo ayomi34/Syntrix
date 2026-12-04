@@ -12,10 +12,10 @@ export default function PrivacyPage() {
     <>
       <PageHeader
         title="Privacy policy"
-        description="Last updated: 02/12/2026. This policy explains how SYNTRIX handles personal data, with reference to the Nigeria Data Protection Act (NDPA) 2023 and applicable law."
+        description="Last updated: 02/12/2026. How SYNTRIX handles personal data under the Nigeria Data Protection Act 2023."
       />
-      <Container className="py-10">
-        <div className="max-w-3xl space-y-8 text-[15px] leading-7 text-slate-700">
+      <Container className="py-8">
+        <div className="max-w-2xl space-y-8 text-[15px] leading-7 text-slate-700">
           <section>
             <h2 className="text-lg font-semibold text-slate-900">1. Who we are</h2>
             <p className="mt-3">
@@ -88,7 +88,7 @@ export default function PrivacyPage() {
               Under the NDPA 2023 you may request access to your personal data,
               correction, deletion, portability, and object to or restrict certain
               processing. You may also withdraw consent where processing is
-              consent-based. To exercise these rights, use the contact route below or
+              based on consent. To exercise these rights, use the contact route below or
               the settings page of your account. You may also lodge a complaint with
               the Nigeria Data Protection Commission (NDPC).
             </p>
@@ -99,7 +99,7 @@ export default function PrivacyPage() {
             <p className="mt-3">
               We keep account data while your account is active and for a reasonable
               period afterwards where required for security, dispute resolution or
-              legal obligations. Security measures include row-level database
+              legal obligations. Security measures include row level database
               authorisation, encrypted transport, protected service credentials and
               audit logging of privileged actions. No system is perfectly secure; we
               act promptly on reported vulnerabilities.
@@ -109,8 +109,8 @@ export default function PrivacyPage() {
           <section>
             <h2 className="text-lg font-semibold text-slate-900">8. Cookies</h2>
             <p className="mt-3">
-              SYNTRIX uses only the session cookies required for sign-in and core
-              functionality. We do not run third-party advertising trackers.
+              SYNTRIX uses only the session cookies required for sign in and core
+              functionality. We do not run third party advertising trackers.
             </p>
           </section>
 

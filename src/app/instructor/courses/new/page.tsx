@@ -14,7 +14,7 @@ export default async function NewCoursePage() {
       <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
         <h2 className="text-sm font-semibold text-emerald-900">Start with the course shell</h2>
         <p className="mt-1 text-xs leading-5 text-emerald-800">
-          Save the details first — the course is created as a draft owned by you. Next you will add
+          Save the details first. The course is created as a draft owned by you. Next you will add
           modules and lessons, then the final assessment. Nothing is visible to learners until you
           publish it.
         </p>

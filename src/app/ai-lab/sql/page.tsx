@@ -19,7 +19,7 @@ export default async function SqlPage() {
       <div>
         <h2 className="text-lg font-semibold text-slate-900">SQL assistant</h2>
         <p className="text-sm text-slate-600">
-          Generate, explain and optimise SQL, then run it read-only against a sandboxed SQLite copy of your dataset. The
+          Generate, explain and optimise SQL, then run it read only against a sandboxed SQLite copy of your dataset. The
           SYNTRIX database is never exposed to these queries.
         </p>
       </div>

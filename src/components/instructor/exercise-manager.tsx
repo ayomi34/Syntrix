@@ -324,13 +324,13 @@ export function ExerciseManager({
                   className={`${fieldClass} font-mono text-[13px]`}
                 />
                 <p className="mt-1 text-[11px] text-slate-400">
-                  Never sent to the browser of a learner — hidden at the database column level.
+                  Never sent to the browser of a learner and hidden at the database column level.
                 </p>
               </div>
 
               <div className="sm:col-span-2">
                 <span className="text-xs font-medium text-slate-600">
-                  Automated checks — each is a Python expression that must be truthy
+                  Automated checks. Each is a Python expression that must be truthy.
                 </span>
                 <div className="mt-1 space-y-2">
                   {draft.tests.map((test, index) => (

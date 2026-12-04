@@ -27,21 +27,20 @@ const HIGHLIGHTS = [
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] bg-slate-50 lg:min-h-[calc(100vh-4rem)]">
-      <div className="container grid min-h-[calc(100vh-3.5rem)] items-center gap-8 py-8 lg:min-h-[calc(100vh-4rem)] lg:grid-cols-2 lg:gap-16 lg:py-12">
+    <div className="min-h-[calc(100vh-3.5rem)] bg-slate-50 lg:min-h-[calc(100vh-3.5rem)]">
+      <div className="container grid min-h-[calc(100vh-3.5rem)] items-center gap-8 py-8 lg:min-h-[calc(100vh-3.5rem)] lg:grid-cols-2 lg:gap-16 lg:py-12">
         {/* Brand panel — hidden on phones, where the form comes first. */}
         <div className="hidden lg:block">
-          <div className="rounded-3xl bg-emerald-900 p-10">
+          <div className="rounded-2xl bg-emerald-900 p-10">
             <div>
-              <Logo onDark />
+              <Logo onDark tagline={false} />
             </div>
-            <h1 className="mt-8 max-w-md text-3xl font-bold leading-tight text-white">
+            <h1 className="mt-8 max-w-md text-3xl font-semibold leading-tight text-white">
               Where Data Meets Discovery.
             </h1>
             <p className="mt-4 max-w-md text-[15px] leading-7 text-emerald-100">
-              Join Nigeria&apos;s data science, AI and research ecosystem. Access data,
-              compete, learn, collaborate and demonstrate technical ability — from
-              anywhere.
+              Access data, compete, learn, collaborate and demonstrate your
+              technical ability.
             </p>
             <div className="mt-8 space-y-5">
               {HIGHLIGHTS.map((item) => (

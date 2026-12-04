@@ -43,7 +43,7 @@ function niceTicks(min: number, max: number, count = 5): number[] {
 }
 
 function formatNumber(value: number): string {
-  if (!Number.isFinite(value)) return "—";
+  if (!Number.isFinite(value)) return "None";
   const absolute = Math.abs(value);
   if (absolute >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
   if (absolute >= 1_000) return `${(value / 1_000).toFixed(1)}k`;
@@ -501,7 +501,7 @@ export function HistogramChart({
                 fill="#0891b2"
                 fillOpacity={0.85}
               >
-                <title>{`${formatNumber(bin.binStart)} – ${formatNumber(bin.binEnd)}: ${bin.count}`}</title>
+                <title>{`${formatNumber(bin.binStart)} to ${formatNumber(bin.binEnd)}: ${bin.count}`}</title>
               </rect>
               {bins.length <= 20 ? (
                 <text
@@ -738,7 +738,7 @@ export function HeatmapChart({
                   fontSize={9}
                   fill="#0f172a"
                 >
-                  {value !== null && Number.isFinite(value) ? value.toFixed(2) : "—"}
+                  {value !== null && Number.isFinite(value) ? value.toFixed(2) : "None"}
                 </text>
               </g>
             ))

@@ -46,7 +46,7 @@ export default async function ApiKeysPage() {
 
       <AccountPanel
         title="Your keys"
-        description="A key is shown once, at creation. SYNTRIX stores only a hash of it, so a lost key cannot be recovered — create another one."
+        description="A key is shown once, at creation. SYNTRIX stores only a hash, so a lost key cannot be recovered. Create another one."
         icon={<KeyRound className="h-4 w-4 text-emerald-600" />}
       >
         <ApiKeyManager initialKeys={keys} initialUsage={usage} />

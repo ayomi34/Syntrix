@@ -50,7 +50,7 @@ export default async function AdminReportsPage() {
         <h2 className="text-lg font-semibold text-slate-900">Open reports</h2>
         <p className="mt-1 text-sm text-slate-600">
           Reports cover copyright, licensing, privacy and quality concerns. Act on
-          content violations promptly — Nigerian data protection law applies to
+          content violations promptly. Nigerian data protection law applies to
           personal data published on the platform.
         </p>
         <div className="mt-4 space-y-3">

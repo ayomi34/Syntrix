@@ -24,8 +24,8 @@ function formatWhen(value: string): string {
 const TOOLS = [
   { href: "/ai-lab/analyst", label: "AI Data Analyst", icon: Sparkles, text: "Ask a question; the engine computes it from your dataset." },
   { href: "/ai-lab/python", label: "Python Assistant", icon: Code2, text: "Generate, explain, debug and run Python in the sandbox." },
-  { href: "/ai-lab/sql", label: "SQL Assistant", icon: MessageSquareText, text: "Write and run read-only SQL against your data." },
-  { href: "/ai-lab/statistics", label: "Statistical Analysis", icon: Sigma, text: "t-tests, ANOVA, chi-square, regression, intervals." },
+  { href: "/ai-lab/sql", label: "SQL Assistant", icon: MessageSquareText, text: "Write and run read only SQL against your data." },
+  { href: "/ai-lab/statistics", label: "Statistical Analysis", icon: Sigma, text: "t tests, ANOVA, chi square, regression, intervals." },
   { href: "/ai-lab/visualisation", label: "Visualisation Studio", icon: PieChart, text: "Charts drawn from real values, exported as PNG or SVG." },
   { href: "/ai-lab/research", label: "Research Assistant", icon: FlaskConical, text: "Projects, notes, methodology and literature guidance." },
   { href: "/ai-lab/reports", label: "Report Generator", icon: BookOpenText, text: "Analytical reports grounded in saved analyses." },
@@ -131,8 +131,8 @@ export default async function AiLabOverviewPage() {
         <section className="rounded-xl border border-dashed border-emerald-300 bg-emerald-50/50 p-6 text-center">
           <h2 className="text-base font-semibold text-slate-900">Start with a dataset</h2>
           <p className="mx-auto mt-1 max-w-lg text-sm text-slate-600">
-            Upload a CSV, XLSX or XLS file, or import a dataset you can access in the SYNTRIX repository. From there the analyst,
-            statistics, charts, Python, SQL and reports all work on the same data.
+            Upload a CSV, XLSX or XLS file, or import a repository dataset. Every
+            tool then works on the same data.
           </p>
           <Link
             href="/ai-lab/datasets"

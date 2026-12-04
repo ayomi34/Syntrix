@@ -147,7 +147,7 @@ export function ApiKeyManager({
             id="api-key-name"
             value={name}
             onChange={(event) => setName(event.target.value)}
-            placeholder="Analytics pipeline (read-only)"
+            placeholder="Analytics pipeline (read only)"
             maxLength={80}
           />
           <Button type="submit" disabled={busy} className="shrink-0">

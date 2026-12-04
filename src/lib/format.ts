@@ -21,13 +21,13 @@ const plainNumber = new Intl.NumberFormat(NGN_LOCALE);
 
 /** Format an amount in Nigerian Naira, e.g. ₦250,000.00 */
 export function formatNaira(amount: number | null | undefined): string {
-  if (amount === null || amount === undefined || Number.isNaN(amount)) return "—";
+  if (amount === null || amount === undefined || Number.isNaN(amount)) return "None";
   return nairaFormatter.format(amount);
 }
 
 /** Format a plain number with locale grouping. */
 export function formatNumber(value: number | null | undefined): string {
-  if (value === null || value === undefined || Number.isNaN(value)) return "—";
+  if (value === null || value === undefined || Number.isNaN(value)) return "None";
   return plainNumber.format(value);
 }
 
@@ -39,9 +39,9 @@ function toDate(value: string | number | Date): Date | null {
 
 /** DD/MM/YYYY — the SYNTRIX default date format. */
 export function formatDate(value: string | number | Date | null | undefined): string {
-  if (!value) return "—";
+  if (!value) return "None";
   const date = toDate(value);
-  if (!date) return "—";
+  if (!date) return "None";
   return new Intl.DateTimeFormat("en-GB", {
     day: "2-digit",
     month: "2-digit",
@@ -52,9 +52,9 @@ export function formatDate(value: string | number | Date | null | undefined): st
 
 /** DD/MM/YYYY, HH:MM in Africa/Lagos. */
 export function formatDateTime(value: string | number | Date | null | undefined): string {
-  if (!value) return "—";
+  if (!value) return "None";
   const date = toDate(value);
-  if (!date) return "—";
+  if (!date) return "None";
   return new Intl.DateTimeFormat("en-GB", {
     day: "2-digit",
     month: "2-digit",
@@ -69,7 +69,7 @@ export function formatDateTime(value: string | number | Date | null | undefined)
 /** Compact relative label for feeds, e.g. "3 days ago". */
 export function formatRelative(value: string | number | Date | null | undefined): string {
   const date = toDate(value ?? "");
-  if (!date) return "—";
+  if (!date) return "None";
   const diffMs = date.getTime() - Date.now();
   const abs = Math.abs(diffMs);
   const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
@@ -99,7 +99,7 @@ export function formatNigerianPhone(input: string): string {
 
 /** Human-readable file size. */
 export function formatFileSize(bytes: number | null | undefined): string {
-  if (!bytes || bytes < 0) return "—";
+  if (!bytes || bytes < 0) return "None";
   const units = ["B", "KB", "MB", "GB"];
   let size = bytes;
   let unit = 0;
@@ -112,7 +112,7 @@ export function formatFileSize(bytes: number | null | undefined): string {
 
 /** Duration in minutes rendered as "4h 30m". */
 export function formatDuration(minutes: number | null | undefined): string {
-  if (!minutes || minutes < 0) return "—";
+  if (!minutes || minutes < 0) return "None";
   const h = Math.floor(minutes / 60);
   const m = Math.round(minutes % 60);
   if (h === 0) return `${m}m`;

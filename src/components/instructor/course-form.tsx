@@ -237,7 +237,7 @@ export function CourseForm({ course }: { course?: Course | null }) {
             >
               {COURSE_VISIBILITIES.map((option) => (
                 <option key={option.key} value={option.key}>
-                  {option.label} — {option.hint}
+                  {option.label}: {option.hint}
                 </option>
               ))}
             </select>

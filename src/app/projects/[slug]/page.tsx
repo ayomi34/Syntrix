@@ -41,7 +41,7 @@ export default async function ProjectDetailPage({
 
   if (!supabase) {
     return (
-      <Container className="py-12">
+      <Container className="py-8">
         <ConfigNotice service="Supabase database" />
       </Container>
     );
@@ -68,7 +68,7 @@ export default async function ProjectDetailPage({
   return (
     <>
       <div className="page-header">
-        <Container className="py-10">
+        <Container className="py-8">
           <nav className="mb-4 text-sm text-slate-500" aria-label="Breadcrumb">
             <Link href="/projects" className="hover:text-emerald-700">
               Projects
@@ -88,7 +88,7 @@ export default async function ProjectDetailPage({
               </Link>
             ))}
           </div>
-          <h1 className="mt-3 max-w-3xl text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
+          <h1 className="mt-3 max-w-3xl text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
             {project.title}
           </h1>
           <p className="mt-3 max-w-2xl text-[15px] leading-7 text-slate-600">
@@ -145,7 +145,7 @@ export default async function ProjectDetailPage({
         </Container>
       </div>
 
-      <Container className="py-10">
+      <Container className="py-8">
         <div className="max-w-3xl">
           {project.description ? (
             <Markdown content={project.description} className="md-body" />

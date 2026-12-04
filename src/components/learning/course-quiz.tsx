@@ -363,7 +363,7 @@ export function CourseQuiz({
               )}
               <div>
                 <h2 className="text-base font-semibold text-slate-900">
-                  {result.passed ? "Passed — your certificate is ready" : "Not passed yet"}
+                  {result.passed ? "Passed. Your certificate is ready" : "Not passed yet"}
                 </h2>
                 <p className="mt-1 text-sm leading-6 text-slate-700">
                   You scored{" "}
@@ -571,7 +571,7 @@ function QuizResultRow({ index, result }: { index: number; result: QuizResult })
   const correctAnswer =
     result.correct_options && result.correct_options.length > 0
       ? result.correct_options.join(" · ")
-      : (result.correct_option ?? "—");
+      : (result.correct_option ?? "None");
   const yourAnswer =
     result.your_options && result.your_options.length > 0
       ? result.your_options.join(" · ")

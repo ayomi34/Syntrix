@@ -273,7 +273,7 @@ export function SignupForm() {
           />
         </div>
         <p className="text-xs text-slate-400">
-          Nigerian international format (+234). Optional — used for account security only.
+          Nigerian international format (+234). Optional, used for account security only.
         </p>
       </div>
 

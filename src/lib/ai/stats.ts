@@ -795,7 +795,7 @@ export function linearRegression(
       const auxiliary = linearRegression(predictorValues[j], others, { computeVif: false });
       coefficients[j + 1].vif = auxiliary ? 1 / Math.max(EPSILON, 1 - auxiliary.rSquared) : null;
       if (coefficients[j + 1].vif && (coefficients[j + 1].vif as number) > 10) {
-        warnings.push(`${names[j]} has a VIF of ${(coefficients[j + 1].vif as number).toFixed(1)} — possible multicollinearity.`);
+        warnings.push(`${names[j]} has a VIF of ${(coefficients[j + 1].vif as number).toFixed(1)}. Possible multicollinearity.`);
       }
     }
   }
@@ -854,7 +854,7 @@ export function jarqueBera(values: number[]): NormalityResult | null {
     n: stats.n,
     interpretation:
       pValue < 0.05
-        ? "The distribution departs significantly from normality; prefer non-parametric tests or transform the variable."
+        ? "The distribution departs significantly from normality; prefer nonparametric tests or transform the variable."
         : "No significant departure from normality was detected.",
   };
 }

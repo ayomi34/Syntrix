@@ -245,7 +245,7 @@ export default async function DashboardPage() {
             ? `${session.profile.professional_title} · ${session.profile.country}${
                 session.profile.state ? `, ${session.profile.state}` : ""
               }`
-            : `Your work on SYNTRIX — datasets, submissions, projects and courses in one place.`
+            : `Your datasets, submissions, projects and courses in one place.`
         }
         actions={
           <>
@@ -426,7 +426,7 @@ export default async function DashboardPage() {
           {profileStatus ? (
             <div>
               <div className="flex items-baseline justify-between gap-3">
-                <span className="text-2xl font-bold tracking-tight text-slate-900">
+                <span className="text-2xl font-semibold tracking-tight text-slate-900">
                   {profileStatus.percentage}%
                 </span>
                 <span className="text-xs text-slate-500">

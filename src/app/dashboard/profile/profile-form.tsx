@@ -327,7 +327,7 @@ export function ProfileForm({
         id="identity"
         icon={UserRound}
         title="Identity"
-        description="Your name, handle and headline — the first thing other members see."
+        description="Your name, handle and headline. These are the first details other members see."
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="fullName" label="Full name">
@@ -466,7 +466,7 @@ export function ProfileForm({
             <Field
               id="phone"
               label="Phone"
-              hint="Stored privately — never shown on your public profile."
+              hint="Stored privately. Never shown on your public profile."
             >
               <Input
                 id="phone"
@@ -531,7 +531,7 @@ export function ProfileForm({
           </div>
         ) : (
           <p className="rounded-lg border border-dashed border-slate-300 px-3 py-4 text-center text-sm text-slate-500">
-            No skills added yet — start typing below.
+            No skills added yet. Start typing below.
           </p>
         )}
 

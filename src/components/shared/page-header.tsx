@@ -18,17 +18,17 @@ export function PageHeader({
 }) {
   return (
     <div className="page-header">
-      <Container className="py-6 md:py-9">
+      <Container className="py-6 md:py-8">
         {breadcrumb ? (
           <div className="mb-3 text-sm text-slate-500">{breadcrumb}</div>
         ) : null}
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
               {title}
             </h1>
             {description ? (
-              <p className="mt-2 text-[15px] leading-7 text-slate-600">{description}</p>
+              <p className="mt-2 text-sm leading-6 text-slate-600 sm:text-[15px] sm:leading-7">{description}</p>
             ) : null}
           </div>
           {actions ? (

@@ -150,7 +150,7 @@ export default async function CourseStudentsPage({ params }: { params: { id: str
                         </div>
                       </td>
                       <td className="px-4 py-3 text-xs text-slate-500">
-                        {student.last_accessed_at ? formatRelative(student.last_accessed_at) : "—"}
+                        {student.last_accessed_at ? formatRelative(student.last_accessed_at) : "None"}
                         {student.completed_at ? (
                           <p className="text-[11px] font-medium text-emerald-700">
                             Completed {formatDate(student.completed_at)}
@@ -186,7 +186,7 @@ export default async function CourseStudentsPage({ params }: { params: { id: str
                             {certificates.get(student.profile_id)}
                           </Link>
                         ) : (
-                          <span className="text-slate-400">—</span>
+                          <span className="text-slate-400">None</span>
                         )}
                       </td>
                     </tr>

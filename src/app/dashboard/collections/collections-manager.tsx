@@ -189,8 +189,8 @@ export function CollectionsManager({
               onChange={(event) => setVisibility(event.target.value as "private" | "public")}
               className="h-11 w-full rounded-lg border border-slate-300 bg-white px-3.5 text-base text-slate-900 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/25 md:h-10 md:text-sm"
             >
-              <option value="private">Private — only you can see it</option>
-              <option value="public">Public — anyone can view it</option>
+              <option value="private">Private: only you can see it</option>
+              <option value="public">Public: anyone can view it</option>
             </select>
           </div>
           <div className="flex gap-2">

@@ -35,7 +35,7 @@ export async function AccountShell({
   return (
     <Container className="py-4 sm:py-6 lg:py-8">
       <div className="grid gap-5 sm:gap-6 lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-8">
-        <aside className="lg:sticky lg:top-20 lg:self-start">
+        <aside className="lg:sticky lg:top-[4.5rem] lg:self-start">
           <div className="lg:mb-5">
             <AccountUserCard profile={context.profile} unread={unread} />
           </div>

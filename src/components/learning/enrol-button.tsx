@@ -157,7 +157,7 @@ export function EnrolButton({
     <div className="space-y-2">
       <Button className="w-full" onClick={() => void enrol()} disabled={busy !== null}>
         {busy === "enrol" ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserPlus className="h-4 w-4" />}
-        {status === "withdrawn" ? "Re-enrol in this course" : "Enrol in this course"}
+        {status === "withdrawn" ? "Enrol again in this course" : "Enrol in this course"}
       </Button>
       <p className="text-center text-xs text-slate-500">Free · learn at your own pace</p>
       {error ? (

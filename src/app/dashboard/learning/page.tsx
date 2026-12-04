@@ -187,7 +187,7 @@ export default async function MyLearningPage() {
             <TrendingUp className="h-4 w-4 text-emerald-600" />
             Overall learning progress
           </p>
-          <span className="text-sm font-bold text-emerald-700">{averageProgress}%</span>
+          <span className="text-sm font-semibold text-emerald-700">{averageProgress}%</span>
         </div>
         <Progress value={averageProgress} className="mt-2" />
         <p className="mt-1.5 text-xs text-slate-500">
@@ -201,7 +201,7 @@ export default async function MyLearningPage() {
         description={
           inProgress > 0
             ? `${inProgress} in progress · resume the exact lesson you left.`
-            : "Every course you are enrolled in, with lesson-by-lesson progress."
+            : "Every course you are enrolled in, with lesson by lesson progress."
         }
         icon={<BookOpen className="h-4 w-4 text-emerald-600" />}
         bodyClassName="p-2 sm:p-3"
@@ -211,7 +211,7 @@ export default async function MyLearningPage() {
             <EmptyState
               icon={BookOpen}
               title="No course enrolments"
-              description="Start a course in the Learning Centre. Progress is tracked lesson by lesson, and a certificate is issued when you pass the final assessment."
+              description="Start a course. Progress is tracked lesson by lesson and a certificate follows a passing final assessment."
               action={
                 <Button asChild>
                   <Link href="/learning">Open learning centre</Link>
@@ -286,7 +286,7 @@ export default async function MyLearningPage() {
       {upcoming.length > 0 ? (
         <AccountPanel
           title="Upcoming assessments"
-          description="Courses with every lesson finished — the graded assessment is unlocked."
+          description="Courses with every lesson finished. The graded assessment is unlocked."
           icon={<ClipboardCheck className="h-4 w-4 text-emerald-600" />}
         >
           <ul className="space-y-2">
@@ -397,7 +397,7 @@ export default async function MyLearningPage() {
 
       <AccountPanel
         title="Certificates"
-        description="Each certificate carries a unique verification code — nothing is issued without a passing, graded assessment."
+        description="Each certificate carries a unique verification code. Nothing is issued without a passing, graded assessment."
         icon={<Award className="h-4 w-4 text-emerald-600" />}
       >
         {certificates.length === 0 ? (

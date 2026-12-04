@@ -28,7 +28,7 @@ const ITEMS = [
 export function AdminNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Admin" className="lg:sticky lg:top-24 lg:self-start">
+    <nav aria-label="Admin" className="lg:sticky lg:top-[4.5rem] lg:self-start">
       <ul className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 lg:mx-0 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-xl lg:border lg:border-slate-200 lg:bg-white lg:p-3 lg:pb-3 lg:shadow-card">
         {ITEMS.map((item) => {
           const active = item.exact

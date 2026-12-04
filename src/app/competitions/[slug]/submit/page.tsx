@@ -23,7 +23,7 @@ export default async function CompetitionSubmitPage({
   const supabase = createClient();
   if (!supabase) {
     return (
-      <Container className="py-12">
+      <Container className="py-8">
         <p>Supabase is not configured.</p>
       </Container>
     );
@@ -65,7 +65,7 @@ export default async function CompetitionSubmitPage({
           </Link>
         }
       />
-      <Container className="py-10">
+      <Container className="py-8">
         <div className="max-w-2xl">
           {!registered ? (
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-6">
@@ -73,7 +73,7 @@ export default async function CompetitionSubmitPage({
                 You are not registered for this competition
               </h2>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Register first — it takes one click — then return here to submit your
+                Register first, then return here to submit your
                 solution.
               </p>
               <Button asChild className="mt-4">

@@ -44,7 +44,7 @@ export default async function AdminOrganisationsPage() {
         <h2 className="text-lg font-semibold text-slate-900">Verification queue</h2>
         <p className="mt-1 text-sm text-slate-600">
           Confirm the organisation exists and the submitter is authorised to
-          represent it. Verification is identity review only — never claim it as a
+          represent it. Verification is identity review only. Never claim it as a
           partnership.
         </p>
         <div className="mt-4 space-y-4">

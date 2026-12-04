@@ -49,7 +49,7 @@ export const PROFILE_CHECKLIST: {
   {
     key: "professionalTitle",
     label: "Add a professional headline",
-    hint: "One line describing what you do — e.g. Senior Data Scientist.",
+    hint: "Short description of what you do, for example Senior Data Scientist.",
     icon: Sparkles,
   },
   {
@@ -130,7 +130,7 @@ export function ProfileStrength({
     <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3.5 sm:px-5">
         <h2 className="text-sm font-semibold text-slate-900">Profile strength</h2>
-        <span className="text-sm font-bold tabular-nums text-emerald-700">
+        <span className="text-sm font-semibold tabular-nums text-emerald-700">
           {percentage}%
         </span>
       </div>
@@ -226,7 +226,7 @@ export function ProfilePreview({
           </Avatar>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <p className="truncate text-sm font-bold text-slate-900">
+              <p className="truncate text-sm font-semibold text-slate-900">
                 {values.fullName || values.username || profile.username}
               </p>
               {profile.is_verified ? (

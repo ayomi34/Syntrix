@@ -187,7 +187,7 @@ export function DatasetUploadForm() {
       setCreatedSlug(inserted.slug);
       setCreatedStatus(inserted.status ?? "pending");
     } catch {
-      setError("Upload failed. Check your connection and try again — Nigerian mobile networks can be unstable.");
+      setError("Upload failed. Check your connection and try again. Mobile networks can be unstable.");
     } finally {
       setUploading(false);
     }
@@ -198,12 +198,12 @@ export function DatasetUploadForm() {
     return (
       <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-8 text-center">
         <CheckCircle2 className="mx-auto h-10 w-10 text-emerald-600" />
-        <h2 className="mt-3 text-xl font-semibold text-emerald-900">
+        <h2 className="mt-3 text-lg font-semibold text-emerald-900">
           {isDraft ? "Draft saved" : "Dataset submitted for review"}
         </h2>
         <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-emerald-800">
           {isDraft
-            ? "Your file is stored and only you can see it. Submit it for review whenever you are ready — it will not appear publicly until a moderator approves it."
+            ? "Your file is stored and only you can see it. Submit it for review whenever you are ready. It will not appear publicly until a moderator approves it."
             : "Your dataset passed file validation and is now awaiting moderator approval. You can view it immediately on your dashboard; it becomes public once approved."}
         </p>
         <div className="mt-5 flex justify-center gap-2">
@@ -358,10 +358,10 @@ export function DatasetUploadForm() {
             onChange={(e) => set("visibility", e.target.value)}
           >
             <option value="public">
-              Public — listed in the catalogue once approved
+              Public, listed in the catalogue once approved
             </option>
             <option value="private">
-              Private — only you can open it, even after approval
+              Private: only you can open it, even after approval
             </option>
           </Select>
           <p className="text-xs text-slate-500">
@@ -438,7 +438,7 @@ export function DatasetUploadForm() {
           <span className="mt-1 text-xs text-slate-500">
             {file
               ? `${(file.size / 1024 / 1024).toFixed(2)} MB`
-              : "CSV, JSON, XLSX, GeoJSON, Parquet or ZIP — maximum 50 MB"}
+              : "CSV, JSON, XLSX, GeoJSON, Parquet or ZIP. Maximum 50 MB."}
           </span>
           <input
             id="file"

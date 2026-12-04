@@ -14,9 +14,9 @@ export default async function NewProjectPage() {
     <>
       <PageHeader
         title="Publish a project"
-        description="Show the community what you can build. Honest descriptions only — recruiters and collaborators value accuracy over hype."
+        description="Honest descriptions only; recruiters and collaborators value accuracy over hype."
       />
-      <Container className="py-10">
+      <Container className="py-8">
         <div className="max-w-2xl">
           <ProjectForm />
         </div>

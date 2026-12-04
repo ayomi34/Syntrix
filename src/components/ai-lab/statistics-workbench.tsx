@@ -11,16 +11,16 @@ import { ErrorNote, numericColumns, postJson, textColumns, useDatasets } from ".
 const METHODS = [
   { key: "describe", label: "Descriptive statistics", needs: "none" },
   { key: "confidence_interval", label: "Confidence interval for a mean", needs: "numeric" },
-  { key: "t_test", label: "t-test (two groups)", needs: "groups" },
-  { key: "anova", label: "One-way ANOVA", needs: "groups" },
-  { key: "chi_square", label: "Chi-square test of independence", needs: "categorical2" },
-  { key: "crosstab", label: "Cross-tabulation + chi-square", needs: "categorical2" },
+  { key: "t_test", label: "t test (two groups)", needs: "groups" },
+  { key: "anova", label: "One way ANOVA", needs: "groups" },
+  { key: "chi_square", label: "Chi square test of independence", needs: "categorical2" },
+  { key: "crosstab", label: "Cross tabulation + chi square", needs: "categorical2" },
   { key: "correlation", label: "Correlation matrix", needs: "none" },
   { key: "regression", label: "Linear regression (OLS)", needs: "regression" },
   { key: "normality", label: "Distribution + normality", needs: "numeric" },
   { key: "outliers", label: "Outlier detection (IQR)", needs: "numeric" },
-  { key: "time_series", label: "Time-series trend", needs: "numeric" },
-  { key: "missing_values", label: "Missing-data audit", needs: "none" },
+  { key: "time_series", label: "Time series trend", needs: "numeric" },
+  { key: "missing_values", label: "Missing data audit", needs: "none" },
 ] as const;
 
 type MethodKey = (typeof METHODS)[number]["key"];
@@ -273,7 +273,7 @@ export function StatisticsWorkbench({ models }: { models: { id: string; label: s
         <ResultView result={result} />
       ) : (
         <p className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white px-4 py-12 text-center text-sm text-slate-500">
-          <Sigma className="h-4 w-4" /> Choose a method and run it — results are computed from the selected columns.
+          <Sigma className="h-4 w-4" /> Choose a method and run it. Results are computed from the selected columns.
         </p>
       )}
     </div>

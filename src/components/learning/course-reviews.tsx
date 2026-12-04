@@ -111,7 +111,7 @@ export function CourseReviews({
         return;
       }
       setEditing(false);
-      setNotice(own ? "Your review was updated." : "Thanks — your review is published.");
+      setNotice(own ? "Your review was updated." : "Thanks. Your review is published.");
       router.refresh();
     } catch {
       setError("The review could not be saved. Check your connection.");
@@ -171,7 +171,7 @@ export function CourseReviews({
       {reviews.length > 0 ? (
         <div className="mt-4 grid gap-4 sm:grid-cols-[auto,1fr] sm:items-center">
           <div className="text-center sm:pr-6 sm:text-left">
-            <p className="text-4xl font-bold text-slate-900">{average.toFixed(1)}</p>
+            <p className="text-4xl font-semibold text-slate-900">{average.toFixed(1)}</p>
             <Stars value={Math.round(average)} size="h-4 w-4" />
             <p className="mt-1 text-xs text-slate-500">
               {reviews.length} review{reviews.length === 1 ? "" : "s"}

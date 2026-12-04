@@ -55,7 +55,7 @@ export default async function CompetitionDetailPage({
 
   if (!supabase) {
     return (
-      <Container className="py-12">
+      <Container className="py-8">
         <ConfigNotice service="Supabase database" />
       </Container>
     );
@@ -144,7 +144,7 @@ export default async function CompetitionDetailPage({
                 competition.participation_type}
             </Badge>
           </div>
-          <h1 className="mt-3 max-w-3xl text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
+          <h1 className="mt-3 max-w-3xl text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
             {competition.title}
           </h1>
           {competition.theme ? (
@@ -197,7 +197,7 @@ export default async function CompetitionDetailPage({
         </Container>
       </div>
 
-      <Container className="grid gap-10 py-10 lg:grid-cols-[1.7fr_1fr]">
+      <Container className="grid gap-10 py-8 lg:grid-cols-[1.7fr_1fr]">
         <div className="space-y-8">
           <section>
             <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
@@ -302,7 +302,7 @@ export default async function CompetitionDetailPage({
                 </div>
               </dl>
               <p className="mt-4 text-xs leading-5 text-slate-500">
-                Scores are computed server-side against a hidden reference file.
+                Scores are computed server side against a hidden reference file.
                 Submissions are validated for structure, row coverage and numeric
                 values before scoring. The leaderboard reflects the best scored
                 submission per participant.

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 export const metadata: Metadata = {
   title: "About SYNTRIX",
   description:
-    "SYNTRIX is Nigeria's data science, AI and research ecosystem — where data meets discovery.",
+    "SYNTRIX is Nigeria's data science, AI and research ecosystem, where data meets discovery.",
 };
 
 export default function AboutPage() {
@@ -15,21 +15,17 @@ export default function AboutPage() {
     <>
       <PageHeader
         title="About SYNTRIX"
-        description="Where Data Meets Discovery."
+        description="Nigeria's data science, AI and research platform."
       />
-      <Container className="py-10">
-        <div className="max-w-3xl space-y-8 text-[15px] leading-7 text-slate-700">
+      <Container className="py-8">
+        <div className="max-w-2xl space-y-8 text-[15px] leading-7 text-slate-700">
           <section>
             <h2 className="text-lg font-semibold text-slate-900">The mission</h2>
             <p className="mt-3">
-              Nigeria produces enormous amounts of data — official statistics,
-              research surveys, administrative records, market prices, sensor
-              readings — and enormous amounts of talent. Too often the two never
-              meet. SYNTRIX exists to close that gap: a serious platform where
-              Nigerian analysts, data scientists, AI developers, students,
-              researchers, lecturers, startups and institutions can access data,
-              compete on real problems, learn, collaborate and demonstrate what
-              they can do.
+              Nigerian data and Nigerian talent rarely meet in one place. SYNTRIX
+              exists to close that gap: analysts, researchers, students and
+              institutions can find attributed data, compete on real problems, learn
+              and publish work they can defend.
             </p>
           </section>
 
@@ -42,21 +38,20 @@ export default function AboutPage() {
                 statistics, competition results or platform metrics.
               </li>
               <li>
-                <strong>Real problems.</strong> Competitions address genuine Nigerian
-                challenges — food prices, inflation, flood risk, school performance,
-                electricity demand and more.
+                <strong>Real problems.</strong> Competitions address genuine national
+                challenges, from food prices to flood risk and school performance.
               </li>
               <li>
                 <strong>Verified trust.</strong> Organisations complete a verification
                 workflow before displaying the verified badge. Verification is
-                identity review, never a claimed partnership or endorsement.
+                identity review. It is not a partnership or endorsement.
               </li>
               <li>
                 <strong>Earned credentials.</strong> Certificates are issued only on
                 real completion records and are verifiable by unique codes.
               </li>
               <li>
-                <strong>Mobile-first access.</strong> Built to work beautifully on
+                <strong>Mobile first access.</strong> Built to work beautifully on
                 Android phones, tablets and desktops on affordable data budgets.
               </li>
             </ul>
@@ -65,11 +60,9 @@ export default function AboutPage() {
           <section>
             <h2 className="text-lg font-semibold text-slate-900">Built for Nigeria, open to the world</h2>
             <p className="mt-3">
-              SYNTRIX defaults to Nigerian conventions — Naira pricing, +234 phone
-              format, DD/MM/YYYY dates, Africa/Lagos time and all 36 states plus the
-              FCT — while welcoming members from every African country and beyond.
-              The plan is simple: prove value at home, then carry the model across
-              the continent.
+              Naira pricing, the +234 phone format, DD/MM/YYYY dates, Africa/Lagos
+              time and all 36 states plus the FCT. Members from every country are
+              welcome.
             </p>
           </section>
 
@@ -91,9 +84,6 @@ export default function AboutPage() {
               </Button>
               <Button asChild variant="outline">
                 <Link href="/organisations/new">Verify your organisation</Link>
-              </Button>
-              <Button asChild variant="outline">
-                <Link href="/datasets">Explore the repository</Link>
               </Button>
             </div>
           </section>

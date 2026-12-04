@@ -34,7 +34,7 @@ export default async function AdminAnalyticsPage() {
 
   if (!supabase) {
     return (
-      <Container className="py-12">
+      <Container className="py-8">
         <ConfigNotice service="Supabase database" />
       </Container>
     );
@@ -107,8 +107,7 @@ export default async function AdminAnalyticsPage() {
       <section>
         <h2 className="text-base font-semibold text-slate-900">Recent audit log</h2>
         <p className="mt-1 text-sm text-slate-600">
-          Every privileged action — role changes, moderation decisions, scoring runs
-          and verification — is recorded here.
+          Every privileged action is recorded here: role changes, moderation decisions, scoring runs and verification.
         </p>
         <div className="mt-4 rounded-xl border border-slate-200 bg-white shadow-card">
           <Table>
@@ -126,7 +125,7 @@ export default async function AdminAnalyticsPage() {
                     <Badge variant="muted">{entry.action}</Badge>
                   </TableCell>
                   <TableCell className="text-slate-600">
-                    {entry.entity_type ?? "—"}
+                    {entry.entity_type ?? "None"}
                     {entry.entity_id ? (
                       <span className="ml-1 font-mono text-xs text-slate-400">
                         {String(entry.entity_id).slice(0, 8)}

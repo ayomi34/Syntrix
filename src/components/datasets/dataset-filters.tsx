@@ -270,7 +270,7 @@ export function DatasetFilters({
 
       {/* Desktop rail */}
       <aside className="hidden lg:block">
-        <div className="sticky top-24 rounded-xl border border-slate-200 bg-white p-5 shadow-card">
+        <div className="sticky top-[4.5rem] rounded-xl border border-slate-200 bg-white p-5 shadow-card">
           <div className="mb-5 flex items-center gap-2">
             <SlidersHorizontal className="h-4 w-4 text-emerald-600" />
             <h2 className="text-sm font-semibold text-slate-900">Filters</h2>

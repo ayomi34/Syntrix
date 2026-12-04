@@ -69,7 +69,7 @@ export async function POST(request: Request) {
   const name = (form.get("name") as string | null)?.trim() || file.name.replace(/\.[^.]+$/, "");
   const description = (form.get("description") as string | null)?.trim() || null;
   if (name.length < 2 || name.length > 120) {
-    return NextResponse.json({ ok: false, message: "Give the dataset a name of 2–120 characters." }, { status: 400 });
+    return NextResponse.json({ ok: false, message: "Give the dataset a name of 2 to 120 characters." }, { status: 400 });
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());

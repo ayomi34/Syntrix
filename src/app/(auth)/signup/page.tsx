@@ -19,7 +19,7 @@ export default function SignupPage() {
       <CardHeader>
         <CardTitle className="text-xl">Create your SYNTRIX account</CardTitle>
         <CardDescription>
-          Free access to the core platform. Nigeria is the default — international
+          Free access to the core platform. Nigeria is the default. International
           members are welcome.
         </CardDescription>
       </CardHeader>
@@ -38,7 +38,7 @@ export default function SignupPage() {
           <Link href="/privacy" className="text-emerald-700 hover:underline">
             privacy policy
           </Link>
-          , including the Nigeria Data Protection Act 2023.
+          . This includes the Nigeria Data Protection Act 2023.
         </p>
       </CardContent>
     </Card>

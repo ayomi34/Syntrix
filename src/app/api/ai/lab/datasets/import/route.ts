@@ -65,7 +65,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         ok: false,
-        message: `This dataset is stored as .${extension}. AI Lab analysis supports CSV, TSV, XLSX and XLS — download it, convert it, then upload.`,
+        message: `This dataset is stored as .${extension}. AI Lab analysis supports CSV, TSV, XLSX and XLS. Download it, convert it, then upload.`,
       },
       { status: 422 }
     );

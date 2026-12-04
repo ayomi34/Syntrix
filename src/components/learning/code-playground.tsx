@@ -248,7 +248,7 @@ export function CodePlayground({
                 {run.passed
                   ? "All checks passed"
                   : run.ok
-                    ? "Code ran — some checks failed"
+                    ? "Code ran. Some checks failed"
                     : "Your code raised an error"}
               </p>
               <span className="text-xs text-slate-500">
@@ -274,7 +274,7 @@ export function CodePlayground({
                     )}
                     <span className={test.passed ? "text-slate-600" : "text-rose-800"}>
                       {test.name}
-                      {!test.passed && test.message ? ` — ${test.message}` : ""}
+                      {!test.passed && test.message ? `: ${test.message}` : ""}
                     </span>
                   </li>
                 ))}

@@ -47,7 +47,7 @@ export default async function PostDetailPage({
 
   if (!supabase) {
     return (
-      <Container className="py-12">
+      <Container className="py-8">
         <ConfigNotice service="Supabase database" />
       </Container>
     );
@@ -84,7 +84,7 @@ export default async function PostDetailPage({
   }
 
   return (
-    <Container className="py-10">
+    <Container className="py-8">
       <nav className="mb-6 text-sm text-slate-500" aria-label="Breadcrumb">
         <Link href="/community" className="hover:text-emerald-700">
           Community
@@ -109,7 +109,7 @@ export default async function PostDetailPage({
                     <Badge variant="warning">Under moderation review</Badge>
                   ) : null}
                 </div>
-                <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+                <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
                   {post.title}
                 </h1>
                 <div className="mt-3 flex items-center gap-2.5">

@@ -60,7 +60,7 @@ export default async function InstructorPage() {
                 <tile.icon className="h-4 w-4 text-emerald-600" />
               </span>
             </div>
-            <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">{formatNumber(tile.value)}</p>
+            <p className="mt-2 text-2xl font-semibold tracking-tight text-slate-900">{formatNumber(tile.value)}</p>
             <p className="mt-0.5 text-xs text-slate-500">{tile.hint}</p>
           </div>
         ))}
@@ -144,7 +144,7 @@ export default async function InstructorPage() {
                     <dt className="text-slate-400">Rating</dt>
                     <dd className="mt-0.5 flex items-center gap-1 font-semibold text-slate-900">
                       <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                      {entry.reviewCount > 0 ? `${entry.averageRating.toFixed(1)} (${entry.reviewCount})` : "—"}
+                      {entry.reviewCount > 0 ? `${entry.averageRating.toFixed(1)} (${entry.reviewCount})` : "None"}
                     </dd>
                   </div>
                 </dl>

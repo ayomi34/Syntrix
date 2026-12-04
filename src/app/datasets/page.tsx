@@ -125,7 +125,7 @@ export default async function DatasetsPage({
     <>
       <PageHeader
         title="Nigerian dataset repository"
-        description="Discover datasets for analysis, research and competitions. Every entry carries source attribution, licence information and data quality notes. Catalogue entries link to the original publisher — SYNTRIX never fabricates statistics."
+        description="Attributed Nigerian datasets with licence, coverage and data quality notes."
         actions={
           session ? (
             <Button asChild>
@@ -142,7 +142,7 @@ export default async function DatasetsPage({
         }
       />
 
-      <Container className="py-6 md:py-8">
+      <Container className="py-8">
         {!supabase ? (
           <ConfigNotice service="Supabase database" />
         ) : (

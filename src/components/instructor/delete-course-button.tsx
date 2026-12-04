@@ -51,7 +51,7 @@ export function DeleteCourseButton({ courseId, courseTitle }: { courseId: string
   return (
     <div className="rounded-lg border border-rose-200 bg-rose-50 p-3">
       <p className="text-xs leading-5 text-rose-900">
-        Delete “{courseTitle}”? Courses with enrolled students cannot be deleted — unpublish them
+        Delete “{courseTitle}”? Courses with enrolled students cannot be deleted. Unpublish them
         instead. This cannot be undone.
       </p>
       <div className="mt-2 flex flex-wrap gap-2">

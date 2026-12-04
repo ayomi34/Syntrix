@@ -73,7 +73,7 @@
 @layer components {
   /* Page section rhythm — generous whitespace, no card overload. */
   .section {
-    @apply py-12 md:py-16;
+    @apply py-10 md:py-14;
   }
 
   .page-header {
@@ -86,7 +86,7 @@
 
   /* Section eyebrow: small uppercase green label above a heading. */
   .eyebrow {
-    @apply text-xs font-semibold uppercase tracking-[0.14em] text-emerald-600;
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700;
   }
 
   /* Surfaces */

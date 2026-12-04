@@ -41,7 +41,7 @@ export default async function CertificatePage({ params }: { params: { code: stri
   const supabase = createClient();
   if (!supabase) {
     return (
-      <Container className="py-12">
+      <Container className="py-8">
         <ConfigNotice service="Supabase database" />
       </Container>
     );
@@ -78,11 +78,11 @@ export default async function CertificatePage({ params }: { params: { code: stri
   const revoked = certificate.status === "revoked";
 
   return (
-    <Container className="py-8 sm:py-12">
+    <Container className="py-8">
       <div className="mx-auto max-w-3xl">
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between print:hidden">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">Certificate verification</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">Certificate verification</h1>
             <p className="mt-1.5 text-sm text-slate-600">
               Issued by SYNTRIX after a passing graded assessment and every lesson complete. Anyone can
               verify it by code or QR.
@@ -113,7 +113,7 @@ export default async function CertificatePage({ params }: { params: { code: stri
           <div className="flex items-center justify-center gap-2.5">
             <LogoMark className="h-10 w-10" />
             <div className="text-left leading-tight">
-              <div className="text-lg font-bold text-slate-900">SYNTRIX</div>
+              <div className="text-lg font-semibold text-slate-900">SYNTRIX</div>
               <div className="text-[10px] font-medium uppercase tracking-wider text-emerald-700">
                 Where Data Meets Discovery
               </div>
@@ -124,7 +124,7 @@ export default async function CertificatePage({ params }: { params: { code: stri
 
           <p className="mt-8 text-sm uppercase tracking-[0.3em] text-slate-400">Certificate of Completion</p>
           <p className="mt-4 text-sm text-slate-500">This certifies that</p>
-          <h2 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">{studentName}</h2>
+          <h2 className="mt-2 text-2xl font-semibold text-slate-900 sm:text-3xl">{studentName}</h2>
           <p className="mt-4 text-sm text-slate-500">has successfully completed</p>
           <h3 className="mt-2 text-lg font-semibold text-emerald-700 sm:text-xl">{courseTitle}</h3>
           {certificate.courses?.level ? (
@@ -189,7 +189,7 @@ export default async function CertificatePage({ params }: { params: { code: stri
             Verify another certificate
           </Link>
           <span className="inline-flex items-center gap-1.5 text-xs text-slate-500">
-            <Award className="h-3.5 w-3.5" /> Issued by SYNTRIX — Where Data Meets Discovery
+            <Award className="h-3.5 w-3.5" /> Issued by SYNTRIX
           </span>
         </div>
       </div>

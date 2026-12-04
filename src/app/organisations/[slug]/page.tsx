@@ -42,7 +42,7 @@ export default async function OrganisationDetailPage({
 
   if (!supabase) {
     return (
-      <Container className="py-12">
+      <Container className="py-8">
         <ConfigNotice service="Supabase database" />
       </Container>
     );
@@ -71,7 +71,7 @@ export default async function OrganisationDetailPage({
   return (
     <>
       <div className="page-header">
-        <Container className="py-10">
+        <Container className="py-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <div>
               <div className="flex flex-wrap items-center gap-2">
@@ -91,7 +91,7 @@ export default async function OrganisationDetailPage({
                   </Badge>
                 )}
               </div>
-              <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
+              <h1 className="mt-3 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
                 {organisation.name}
               </h1>
               <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm text-slate-500">
@@ -130,7 +130,7 @@ export default async function OrganisationDetailPage({
         </Container>
       </div>
 
-      <Container className="py-10">
+      <Container className="py-8">
         <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr]">
           <section>
             <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">

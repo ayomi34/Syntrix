@@ -36,9 +36,9 @@ export default async function NewCompetitionPage() {
     <>
       <PageHeader
         title="Host a competition"
-        description="Publish a data science challenge for the SYNTRIX community. Problem statements should address genuine Nigerian or African problems, use lawful data and define a clear evaluation metric."
+        description="Publish a challenge with lawful data, a clear metric and a real Nigerian or African problem."
       />
-      <Container className="py-10">
+      <Container className="py-8">
         <div className="max-w-3xl">
           {!canPublish ? (
             <div className="rounded-xl border border-slate-200 bg-white shadow-card p-8">
@@ -48,14 +48,13 @@ export default async function NewCompetitionPage() {
                 </div>
                 <div>
                   <h2 className="text-lg font-semibold text-slate-900">
-                    Competition publishing requires verified organiser permissions
+                    Publishing needs organiser permission
                   </h2>
                   <p className="mt-2 text-sm leading-6 text-slate-600">
-                    To keep competitions trustworthy, publishing is limited to the{" "}
+                    Publishing is limited to the{" "}
                     <Badge variant="muted">Competition Organiser</Badge> role and above.
-                    Verified organisations receive organiser permissions after their
-                    organisation is approved. You can request the role now — an
-                    administrator reviews requests in the admin console.
+                    Verified organisations receive it once approved. Request the role
+                    here; an administrator reviews it in the admin console.
                   </p>
                   <div className="mt-5 flex flex-wrap items-center gap-3">
                     <RequestRoleButton />

@@ -156,8 +156,8 @@ export function DatasetRatings({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-white p-5">
         <div className="flex items-center gap-2">
-          <span className="text-3xl font-bold text-slate-900">
-            {averageRating === null ? "—" : averageRating.toFixed(1)}
+          <span className="text-3xl font-semibold text-slate-900">
+            {averageRating === null ? "None" : averageRating.toFixed(1)}
           </span>
           <div>
             <div className="flex items-center gap-0.5" aria-hidden="true">

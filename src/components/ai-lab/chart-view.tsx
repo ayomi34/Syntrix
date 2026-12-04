@@ -23,7 +23,7 @@ function niceMax(value: number): number {
 }
 
 function fmt(value: number): string {
-  if (!Number.isFinite(value)) return "—";
+  if (!Number.isFinite(value)) return "None";
   if (Math.abs(value) >= 1_000_000) return `${(value / 1_000_000).toFixed(1)}M`;
   if (Math.abs(value) >= 1_000) return `${(value / 1_000).toFixed(1)}k`;
   if (Number.isInteger(value)) return String(value);
@@ -514,7 +514,7 @@ function BoxBody({ spec }: { spec: AiChartSpec }) {
               strokeWidth={1.5}
               rx={2}
             >
-              <title>{`${group.name}: median ${fmt(group.median)}, IQR ${fmt(group.q1)}–${fmt(group.q3)}, n=${group.n}`}</title>
+              <title>{`${group.name}: median ${fmt(group.median)}, IQR ${fmt(group.q1)} to ${fmt(group.q3)}, n=${group.n}`}</title>
             </rect>
             <line x1={center - boxWidth / 2} x2={center + boxWidth / 2} y1={yOf(group.median)} y2={yOf(group.median)} stroke="#065f46" strokeWidth={2.5} />
           </g>

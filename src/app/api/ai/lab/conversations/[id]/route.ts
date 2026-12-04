@@ -55,7 +55,7 @@ export async function PATCH(request: Request, { params }: { params: { id: string
   if (typeof body.title === "string") {
     const title = body.title.trim();
     if (title.length < 1 || title.length > 120) {
-      return NextResponse.json({ ok: false, message: "Titles are 1–120 characters." }, { status: 422 });
+      return NextResponse.json({ ok: false, message: "Titles are 1 to 120 characters." }, { status: 422 });
     }
     update.title = title;
   }

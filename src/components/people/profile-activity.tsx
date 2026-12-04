@@ -29,7 +29,7 @@ export function ProfileStatStrip({ stats }: { stats: ProfileStat[] }) {
               <Icon className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
               <span className="truncate">{stat.label}</span>
             </dt>
-            <dd className="mt-1 text-xl font-bold tabular-nums text-slate-900">
+            <dd className="mt-1 text-xl font-semibold tabular-nums text-slate-900">
               {stat.value}
             </dd>
           </div>
@@ -82,7 +82,7 @@ export function ProfileProjectCard({ project }: { project: ProfileProject }) {
 
 function formatScore(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(Number(value))) {
-    return "—";
+    return "None";
   }
   return Number(value).toLocaleString("en-NG", { maximumFractionDigits: 4 });
 }
@@ -91,8 +91,8 @@ function formatScore(value: number | null | undefined): string {
 function RankBadge({ rank }: { rank: number | null }) {
   if (!rank) {
     return (
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-sm font-bold tabular-nums text-slate-400">
-        —
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-sm font-semibold tabular-nums text-slate-400">
+        None
       </span>
     );
   }
@@ -108,7 +108,7 @@ function RankBadge({ rank }: { rank: number | null }) {
 
   return (
     <span
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-bold tabular-nums ${tone}`}
+      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-sm font-semibold tabular-nums ${tone}`}
       title={`Ranked ${rank}`}
     >
       {rank}
@@ -194,7 +194,7 @@ export function ProfileCompetitionRowItem({
           <div className="text-[11px] font-semibold uppercase tracking-[0.1em] text-slate-400">
             Best score
           </div>
-          <div className="mt-0.5 text-sm font-bold tabular-nums text-emerald-700">
+          <div className="mt-0.5 text-sm font-semibold tabular-nums text-emerald-700">
             {formatScore(result.best_score)}
           </div>
         </div>

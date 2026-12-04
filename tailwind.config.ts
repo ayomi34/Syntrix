@@ -133,34 +133,34 @@ const config: Config = {
         orange: GREEN,
       },
       fontSize: {
-        xs: ["0.75rem", { lineHeight: "1.05rem" }],
-        sm: ["0.8125rem", { lineHeight: "1.2rem" }],
+        xs: ["0.8125rem", { lineHeight: "1.15rem" }],
+        sm: ["0.875rem", { lineHeight: "1.35rem" }],
         base: ["0.9375rem", { lineHeight: "1.5rem" }],
-        lg: ["1.0625rem", { lineHeight: "1.65rem" }],
+        lg: ["1.0625rem", { lineHeight: "1.6rem" }],
         xl: ["1.1875rem", { lineHeight: "1.75rem" }],
-        "2xl": ["1.375rem", { lineHeight: "1.9rem" }],
-        "3xl": ["1.75rem", { lineHeight: "2.1rem" }],
+        "2xl": ["1.375rem", { lineHeight: "1.85rem" }],
+        "3xl": ["1.75rem", { lineHeight: "2.15rem" }],
         "4xl": ["2.125rem", { lineHeight: "2.4rem" }],
-        "5xl": ["2.75rem", { lineHeight: "1.08" }],
-        "6xl": ["3.5rem", { lineHeight: "1.04" }],
+        "5xl": ["2.5rem", { lineHeight: "1.1" }],
+        "6xl": ["3rem", { lineHeight: "1.06" }],
         /* Fluid sizes: they scale with the viewport between phone and desktop.
            `display` carries the hero, `headline` a section heading, `title` a
            card heading and `lead` a paragraph of supporting copy. */
         display: [
-          "clamp(2.25rem, 6.6vw, 4.5rem)",
-          { lineHeight: "1.02", letterSpacing: "-0.032em" },
+          "clamp(1.875rem, 4.4vw, 3.25rem)",
+          { lineHeight: "1.1", letterSpacing: "-0.028em" },
         ],
         headline: [
-          "clamp(1.75rem, 3.6vw, 2.75rem)",
-          { lineHeight: "1.12", letterSpacing: "-0.024em" },
+          "clamp(1.375rem, 2.1vw, 1.75rem)",
+          { lineHeight: "1.26", letterSpacing: "-0.018em" },
         ],
         title: [
-          "clamp(1.3125rem, 2.4vw, 1.875rem)",
-          { lineHeight: "1.24", letterSpacing: "-0.018em" },
+          "clamp(1.25rem, 1.6vw, 1.5rem)",
+          { lineHeight: "1.32", letterSpacing: "-0.012em" },
         ],
         lead: [
-          "clamp(1.0625rem, 1.35vw, 1.3125rem)",
-          { lineHeight: "1.68" },
+          "clamp(1rem, 1.1vw, 1.125rem)",
+          { lineHeight: "1.65" },
         ],
       },
       borderRadius: {

@@ -98,7 +98,7 @@ export function PostForm() {
         <Label htmlFor="title">Title</Label>
         <Input
           id="title"
-          placeholder="e.g. How do you handle missing state-level values in NBS datasets?"
+          placeholder="e.g. How do you handle missing state level values in NBS datasets?"
           value={form.title}
           onChange={(e) => set("title", e.target.value)}
           required
