@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { chatCompletionStream, type ChatMessage } from "@/lib/ai/openrouter";
+import { chatCompletionStream, isAiConfigured, type ChatMessage } from "@/lib/ai/openrouter";
+import { generateSyntrixAssistantReply } from "@/lib/ai/assistant-fallback";
 import { getDataset, labContext, quotaExceeded, recordUsage } from "@/lib/ai/lab";
 import { describeStoredColumns } from "@/lib/ai/dataset";
 import { pythonSystemPrompt, researchSystemPrompt, sqlSystemPrompt } from "@/lib/ai/plans";
@@ -165,27 +166,52 @@ export async function POST(request: Request) {
       };
       send({ type: "start", conversationId, tool: input.tool });
 
-      const result = await chatCompletionStream(
-        modelMessages,
-        {
-          system: systemPromptFor(input.tool, dataset, researchContext),
-          model: input.model ?? undefined,
-          maxTokens: 1800,
-          temperature: 0.35,
-        },
-        (delta) => send({ type: "delta", content: delta })
-      );
+      const schemaSummary = dataset ? describeStoredColumns(dataset) : null;
+      let finalContent = "";
+      let finalModel = input.model ?? "syntrix-assistant";
+      let promptTokens = 0;
+      let completionTokens = 0;
+      let costUsd: number | null = null;
+      let latencyMs = 0;
 
-      if (!result.ok) {
-        await recordUsage(context, {
-          tool: input.tool,
-          model: input.model ?? "",
-          status: "error",
-          conversationId,
+      if (isAiConfigured()) {
+        const result = await chatCompletionStream(
+          modelMessages,
+          {
+            system: systemPromptFor(input.tool, dataset, researchContext),
+            model: input.model ?? undefined,
+            maxTokens: 1800,
+            temperature: 0.35,
+          },
+          (delta) => send({ type: "delta", content: delta })
+        );
+
+        if (result.ok) {
+          finalContent = result.content;
+          finalModel = result.model;
+          promptTokens = result.promptTokens;
+          completionTokens = result.completionTokens;
+          costUsd = result.costUsd;
+          latencyMs = result.latencyMs;
+        } else if (result.status === 429) {
+          await recordUsage(context, {
+            tool: input.tool,
+            model: input.model ?? "",
+            status: "error",
+            conversationId,
+          });
+          send({ type: "error", message: result.message });
+          controller.close();
+          return;
+        }
+      }
+
+      if (!finalContent) {
+        finalContent = generateSyntrixAssistantReply(modelMessages, {
+          datasetSchema: schemaSummary,
         });
-        send({ type: "error", message: result.message });
-        controller.close();
-        return;
+        finalModel = "syntrix-assistant";
+        send({ type: "delta", content: finalContent });
       }
 
       const { data: savedMessage } = await context.supabase
@@ -193,10 +219,10 @@ export async function POST(request: Request) {
         .insert({
           conversation_id: conversationId,
           role: "assistant",
-          content: result.content,
-          model: result.model,
-          prompt_tokens: result.promptTokens,
-          completion_tokens: result.completionTokens,
+          content: finalContent,
+          model: finalModel,
+          prompt_tokens: promptTokens,
+          completion_tokens: completionTokens,
           metadata: { tool: input.tool, datasetId: input.datasetId ?? null },
         })
         .select("id")
@@ -204,17 +230,17 @@ export async function POST(request: Request) {
 
       await context.supabase
         .from("ai_conversations")
-        .update({ model: result.model })
+        .update({ model: finalModel })
         .eq("id", conversationId);
 
       await recordUsage(context, {
         tool: input.tool,
-        model: result.model,
+        model: finalModel,
         status: "ok",
-        promptTokens: result.promptTokens,
-        completionTokens: result.completionTokens,
-        latencyMs: result.latencyMs,
-        costUsd: result.costUsd,
+        promptTokens,
+        completionTokens,
+        latencyMs,
+        costUsd,
         conversationId,
       });
 
@@ -222,11 +248,11 @@ export async function POST(request: Request) {
         type: "done",
         messageId: savedMessage?.id ?? null,
         conversationId,
-        model: result.model,
+        model: finalModel,
         usage: {
-          promptTokens: result.promptTokens,
-          completionTokens: result.completionTokens,
-          costUsd: result.costUsd,
+          promptTokens,
+          completionTokens,
+          costUsd,
         },
       });
       controller.close();

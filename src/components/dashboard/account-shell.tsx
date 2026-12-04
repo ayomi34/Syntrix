@@ -5,12 +5,8 @@ import { requireSession, type SessionContext } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * The account shell: an identity card and a grouped navigation rail on the
- * left, the page content on the right. Shared by the dashboard and the
- * notifications page so the whole account area feels like one product.
- *
- * Phones get a compact identity strip above the content — the navigation
- * itself lives in the fixed account tab bar at the bottom of the screen.
+ * The account shell: a compact identity card and structured navigation rail on
+ * the left, with the active workspace view on the right.
  */
 export async function AccountShell({
   children,
@@ -33,17 +29,17 @@ export async function AccountShell({
   }
 
   return (
-    <Container className="py-4 sm:py-6 lg:py-8">
-      <div className="grid gap-5 sm:gap-6 lg:grid-cols-[264px_minmax(0,1fr)] lg:gap-8">
-        <aside className="lg:sticky lg:top-[4.5rem] lg:self-start">
-          <div className="lg:mb-5">
+    <div className="flex-1 bg-slate-50/60">
+      <Container className="py-4 sm:py-6 lg:py-7">
+        <div className="grid gap-4 sm:gap-5 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-7">
+          <aside className="space-y-3.5 lg:sticky lg:top-[4.5rem] lg:self-start">
             <AccountUserCard profile={context.profile} unread={unread} />
-          </div>
-          <DashboardNav role={context.profile.role} unread={unread} />
-        </aside>
+            <DashboardNav role={context.profile.role} unread={unread} />
+          </aside>
 
-        <div className="min-w-0">{children}</div>
-      </div>
-    </Container>
+          <div className="min-w-0">{children}</div>
+        </div>
+      </Container>
+    </div>
   );
 }

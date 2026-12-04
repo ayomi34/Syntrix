@@ -5,16 +5,9 @@ import { usePathname } from "next/navigation";
 import { Github, Linkedin, Twitter, Youtube } from "lucide-react";
 import { Container } from "./container";
 import { AccountFooter } from "./account-footer";
+import { Logo } from "./logo";
 import { isAccountPath } from "@/lib/routes";
 
-/**
- * Kaggle-style footer: a wide multi-column link directory with a slim
- * bottom bar carrying the copyright, locale and social links.
- *
- * The platform pitch and the "create a free account" calls to action live
- * on the landing page, where there is room for them. The footer is a
- * directory — it tells you where everything is, and nothing more.
- */
 const FOOTER_COLUMNS: { title: string; links: { href: string; label: string }[] }[] = [
   {
     title: "Platform",
@@ -24,6 +17,7 @@ const FOOTER_COLUMNS: { title: string; links: { href: string; label: string }[] 
       { href: "/learning", label: "Learning centre" },
       { href: "/projects", label: "Projects" },
       { href: "/ai-lab", label: "AI Lab" },
+      { href: "/ai", label: "AI assistant" },
     ],
   },
   {
@@ -40,6 +34,7 @@ const FOOTER_COLUMNS: { title: string; links: { href: string; label: string }[] 
     links: [
       { href: "/about", label: "About SYNTRIX" },
       { href: "/pricing", label: "Plans and pricing" },
+      { href: "/docs/api", label: "Developer API" },
       { href: "/about#contact", label: "Contact" },
     ],
   },
@@ -61,49 +56,68 @@ const SOCIALS = [
   { href: "https://www.youtube.com", label: "YouTube", Icon: Youtube },
 ];
 
-export function SiteFooter() {
+export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
   const pathname = usePathname();
 
-  // Signed-in pages get the slim account footer: no platform pitch, no
-  // "create a free account" call to action.
   if (isAccountPath(pathname)) return <AccountFooter />;
 
+  const homeHref = signedIn ? "/dashboard" : "/";
+
   return (
-    <footer className="mt-auto border-t border-slate-200 bg-white">
-      <Container className="py-10 md:py-12">
-        <nav
-          aria-label="Footer"
-          className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4"
-        >
-          {FOOTER_COLUMNS.map((column) => (
-            <div key={column.title}>
-              <h4 className="text-sm font-semibold text-slate-900">{column.title}</h4>
-              <ul className="mt-3.5 space-y-2.5">
-                {column.links.map((link) => (
-                  <li key={`${column.title}-${link.href}-${link.label}`}>
-                    <Link
-                      href={link.href}
-                      className="text-sm text-slate-500 transition-colors hover:text-emerald-700"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+    <footer className="mt-auto border-t border-emerald-900 bg-emerald-950 bg-green-dots text-white">
+      <Container className="py-12 md:py-14">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,2.65fr)] lg:gap-12">
+          {/* Website identity */}
+          <div className="max-w-sm">
+            <Logo onDark alwaysShowTagline href={homeHref} />
+            <p className="mt-4 text-sm leading-6 text-white/80">
+              Nigeria&apos;s data science, AI and research ecosystem — curated open
+              datasets, automated competitions, structured courses and a collaborative
+              professional community.
+            </p>
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/90">
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
+              Built for Nigeria · Open to the world
             </div>
-          ))}
-        </nav>
+          </div>
+
+          {/* Directory */}
+          <nav
+            aria-label="Footer"
+            className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4"
+          >
+            {FOOTER_COLUMNS.map((column) => (
+              <div key={column.title}>
+                <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-white">
+                  {column.title}
+                </h4>
+                <ul className="mt-4 space-y-2.5">
+                  {column.links.map((link) => (
+                    <li key={`${column.title}-${link.href}-${link.label}`}>
+                      <Link
+                        href={link.href}
+                        className="text-sm text-white/80 transition-colors hover:text-white"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+        </div>
       </Container>
 
       {/* Bottom bar */}
-      <div className="border-t border-slate-200 bg-slate-50">
+      <div className="border-t border-white/10 bg-emerald-950/60">
         <Container className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs leading-5 text-slate-400">
-            &copy; {new Date().getFullYear()} SYNTRIX
+          <p className="text-xs leading-5 text-white/75">
+            &copy; {new Date().getFullYear()} SYNTRIX · Where Data Meets Discovery. All rights reserved.
           </p>
           <div className="flex items-center gap-5">
-            <span className="text-xs text-slate-400">Nigeria · English</span>
-            <ul className="flex items-center gap-3">
+            <span className="text-xs text-white/75">Nigeria · English</span>
+            <ul className="flex items-center gap-2.5">
               {SOCIALS.map(({ href, label, Icon }) => (
                 <li key={label}>
                   <a
@@ -111,7 +125,7 @@ export function SiteFooter() {
                     target="_blank"
                     rel="noreferrer noopener"
                     aria-label={label}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition-colors hover:border-emerald-300 hover:text-emerald-700"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/5 text-white transition-colors hover:border-emerald-300 hover:bg-white/15"
                   >
                     <Icon className="h-4 w-4" />
                   </a>

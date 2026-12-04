@@ -20,7 +20,7 @@ export function CourseCard({
       className="group flex h-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
     >
       {course.thumbnail_url ? (
-        <div className="relative aspect-[16/9] w-full overflow-hidden bg-emerald-50">
+        <div className="bg-green-dots-subtle relative aspect-[16/9] w-full overflow-hidden bg-emerald-50">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={course.thumbnail_url}

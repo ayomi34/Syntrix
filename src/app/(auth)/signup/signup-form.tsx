@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +20,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export function SignupForm() {
+  const router = useRouter();
   const [form, setForm] = React.useState({
     fullName: "",
     username: "",
@@ -77,7 +79,7 @@ export function SignupForm() {
     try {
       const supabase = createClient();
       const origin = window.location.origin;
-      const { error: signUpError } = await supabase.auth.signUp({
+      const { data: signUpData, error: signUpError } = await supabase.auth.signUp({
         email: parsed.data.email,
         password: parsed.data.password,
         options: {
@@ -101,6 +103,11 @@ export function SignupForm() {
             ? "An account with this email already exists. Try signing in instead."
             : signUpError.message
         );
+        return;
+      }
+      if (signUpData.session) {
+        router.replace("/dashboard");
+        router.refresh();
         return;
       }
       setDone(true);

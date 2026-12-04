@@ -98,15 +98,15 @@ export default async function UsagePage() {
       </section>
 
       <section className="grid gap-3 sm:grid-cols-2">
-        <div className={`rounded-xl border p-4 ${isAiConfigured() ? "border-emerald-200 bg-emerald-50/50" : "border-amber-200 bg-amber-50"}`}>
-          <h2 className="text-sm font-semibold text-slate-900">AI provider</h2>
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
+          <h2 className="text-sm font-semibold text-slate-900">SYNTRIX AI Engine</h2>
           <p className="mt-1 text-xs text-slate-600">
             {isAiConfigured()
-              ? "OpenRouter is configured on the server. Model availability depends on the account's credit."
-              : "OPENROUTER_API_KEY is not set, so AI features report that they are unconfigured. Statistical computation and charts still work."}
+              ? "Live language model routing is active alongside the deterministic SYNTRIX statistical engine."
+              : "SYNTRIX built-in analytical assistant and deterministic statistical engine are active."}
           </p>
           <p className="mt-2 text-[11px] text-slate-500">
-            Models selectable: {modelsForClient().map((model) => model.label).join(", ")}
+            Available models: {modelsForClient().map((model) => model.label).join(", ")}
           </p>
         </div>
         <div className={`rounded-xl border p-4 ${sandboxConfigured() ? "border-emerald-200 bg-emerald-50/50" : "border-amber-200 bg-amber-50"}`}>

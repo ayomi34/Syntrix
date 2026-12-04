@@ -3,8 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
- * Stat tile for the account area: a large number, a label, an icon and a
- * quiet supporting line. The whole tile is a link when `href` is given.
+ * Compact KPI tile for the account workspace.
  */
 export function AccountStat({
   label,
@@ -22,22 +21,22 @@ export function AccountStat({
   className?: string;
 }) {
   const body = (
-    <>
-      <div className="flex items-start justify-between gap-2">
-        <span className="text-[11px] font-semibold uppercase leading-4 tracking-[0.12em] text-slate-400">
+    <div className="flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
           {label}
         </span>
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 sm:h-8 sm:w-8">
-          <Icon className="h-4 w-4 text-emerald-600" />
-        </span>
+        <div className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900">
+          {value}
+        </div>
+        {hint ? (
+          <p className="mt-0.5 truncate text-xs text-slate-500">{hint}</p>
+        ) : null}
       </div>
-      <div className="mt-2.5 text-2xl font-semibold tracking-tight text-slate-900 sm:mt-3 sm:text-3xl">
-        {value}
-      </div>
-      {hint ? (
-        <p className="mt-1 text-xs leading-5 text-slate-500">{hint}</p>
-      ) : null}
-    </>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+        <Icon className="h-4 w-4" />
+      </span>
+    </div>
   );
 
   const shell = cn(

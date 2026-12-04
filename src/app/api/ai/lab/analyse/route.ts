@@ -75,7 +75,7 @@ export async function POST(request: Request) {
       {
         ok: false,
         message:
-          "AI analysis needs OPENROUTER_API_KEY on the server. The Statistics and Visualisation tools still compute directly from your data without AI.",
+          "Automated natural-language planning is temporarily unavailable. Use the Statistics and Visualisation tabs to compute directly from your dataset.",
       },
       { status: 503 }
     );

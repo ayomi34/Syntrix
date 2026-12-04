@@ -71,7 +71,9 @@ export function ProfileHero({
   return (
     <header className="relative">
       {/* Cover */}
-      <div className="h-24 w-full border-b border-slate-200 bg-gradient-to-r from-emerald-600 to-emerald-800 sm:h-28 lg:h-32" />
+      <div className="relative h-24 w-full overflow-hidden border-b border-slate-200 bg-gradient-to-r from-emerald-600 to-emerald-800 sm:h-28 lg:h-32">
+        <div aria-hidden="true" className="bg-green-dots pointer-events-none absolute inset-0" />
+      </div>
 
       <Container>
         <div>

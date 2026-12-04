@@ -181,283 +181,285 @@ export default async function MyLearningPage() {
         />
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-            <TrendingUp className="h-4 w-4 text-emerald-600" />
-            Overall learning progress
-          </p>
-          <span className="text-sm font-semibold text-emerald-700">{averageProgress}%</span>
-        </div>
-        <Progress value={averageProgress} className="mt-2" />
-        <p className="mt-1.5 text-xs text-slate-500">
-          Average completion across {enrollments.length} course{enrollments.length === 1 ? "" : "s"} ·{" "}
-          {lessonsCompleted} lesson{lessonsCompleted === 1 ? "" : "s"} completed recently
-        </p>
-      </div>
-
-      <AccountPanel
-        title="Your courses"
-        description={
-          inProgress > 0
-            ? `${inProgress} in progress · resume the exact lesson you left.`
-            : "Every course you are enrolled in, with lesson by lesson progress."
-        }
-        icon={<BookOpen className="h-4 w-4 text-emerald-600" />}
-        bodyClassName="p-2 sm:p-3"
-      >
-        {enrollments.length === 0 ? (
-          <div className="px-3 py-6">
-            <EmptyState
-              icon={BookOpen}
-              title="No course enrolments"
-              description="Start a course. Progress is tracked lesson by lesson and a certificate follows a passing final assessment."
-              action={
-                <Button asChild>
-                  <Link href="/learning">Open learning centre</Link>
-                </Button>
-              }
-            />
+      {enrollments.length === 0 && certificates.length === 0 && latestAttempts.length === 0 ? (
+        <EmptyState
+          icon={BookOpen}
+          title="No course enrolments yet"
+          description="Start a structured course in Python, SQL, statistics or machine learning. Progress is tracked lesson by lesson and a verified certificate follows a passing final assessment."
+          action={
+            <Button asChild>
+              <Link href="/learning">Open learning centre</Link>
+            </Button>
+          }
+        />
+      ) : (
+        <>
+          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="flex items-center gap-2 text-sm font-semibold text-slate-900">
+                <TrendingUp className="h-4 w-4 text-emerald-600" />
+                Overall learning progress
+              </p>
+              <span className="text-sm font-semibold text-emerald-700">{averageProgress}%</span>
+            </div>
+            <Progress value={averageProgress} className="mt-2" />
+            <p className="mt-1.5 text-xs text-slate-500">
+              Average completion across {enrollments.length} course{enrollments.length === 1 ? "" : "s"} ·{" "}
+              {lessonsCompleted} lesson{lessonsCompleted === 1 ? "" : "s"} completed recently
+            </p>
           </div>
-        ) : (
-          <ul className="space-y-1">
-            {enrollments.map((enrollment) => (
-              <li key={enrollment.id}>
-                <div className="rounded-lg px-3 py-3 transition-colors hover:bg-slate-50">
-                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="min-w-0">
-                      <Link
-                        href={`/learning/${enrollment.courses?.slug ?? ""}`}
-                        className="truncate text-sm font-semibold text-slate-900 hover:text-emerald-700"
-                      >
-                        {enrollment.courses?.title ?? "Course"}
-                      </Link>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
-                        {enrollment.courses?.level ? (
-                          <Badge variant="muted">
-                            {enrollment.courses.level.charAt(0).toUpperCase() +
-                              enrollment.courses.level.slice(1)}
-                          </Badge>
-                        ) : null}
+
+          <AccountPanel
+            title="Your courses"
+            description={
+              inProgress > 0
+                ? `${inProgress} in progress · resume the exact lesson you left.`
+                : "Every course you are enrolled in, with lesson by lesson progress."
+            }
+            icon={<BookOpen className="h-4 w-4 text-emerald-600" />}
+            bodyClassName="p-2 sm:p-3"
+          >
+            <ul className="space-y-1">
+              {enrollments.map((enrollment) => (
+                <li key={enrollment.id}>
+                  <div className="rounded-lg px-3 py-3 transition-colors hover:bg-slate-50">
+                    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0">
+                        <Link
+                          href={`/learning/${enrollment.courses?.slug ?? ""}`}
+                          className="truncate text-sm font-semibold text-slate-900 hover:text-emerald-700"
+                        >
+                          {enrollment.courses?.title ?? "Course"}
+                        </Link>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                          {enrollment.courses?.level ? (
+                            <Badge variant="muted">
+                              {enrollment.courses.level.charAt(0).toUpperCase() +
+                                enrollment.courses.level.slice(1)}
+                            </Badge>
+                          ) : null}
+                          {enrollment.completed_at ? (
+                            <span className="font-medium text-emerald-700">
+                              Completed {formatDate(enrollment.completed_at)}
+                            </span>
+                          ) : enrollment.last_accessed_at ? (
+                            <span>Last studied {formatRelative(enrollment.last_accessed_at)}</span>
+                          ) : (
+                            <span>Enrolled {formatDate(enrollment.enrolled_at)}</span>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-3">
+                        <span className="text-sm font-semibold text-emerald-700">
+                          {enrollment.progress_pct}%
+                        </span>
                         {enrollment.completed_at ? (
-                          <span className="font-medium text-emerald-700">
-                            Completed {formatDate(enrollment.completed_at)}
-                          </span>
-                        ) : enrollment.last_accessed_at ? (
-                          <span>Last studied {formatRelative(enrollment.last_accessed_at)}</span>
+                          <Button asChild size="sm" variant="outline">
+                            <Link href={`/learning/${enrollment.courses?.slug ?? ""}#assessment`}>
+                              Assessment
+                            </Link>
+                          </Button>
                         ) : (
-                          <span>Enrolled {formatDate(enrollment.enrolled_at)}</span>
+                          <Button asChild size="sm">
+                            <Link
+                              href={
+                                enrollment.last_lesson_id
+                                  ? `/learning/${enrollment.courses?.slug ?? ""}/lessons/${enrollment.last_lesson_id}`
+                                  : `/learning/${enrollment.courses?.slug ?? ""}#curriculum`
+                              }
+                            >
+                              Resume
+                            </Link>
+                          </Button>
                         )}
                       </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-3">
-                      <span className="text-sm font-semibold text-emerald-700">
-                        {enrollment.progress_pct}%
-                      </span>
-                      {enrollment.completed_at ? (
-                        <Button asChild size="sm" variant="outline">
-                          <Link href={`/learning/${enrollment.courses?.slug ?? ""}#assessment`}>
-                            Assessment
-                          </Link>
-                        </Button>
-                      ) : (
-                        <Button asChild size="sm">
-                          <Link
-                            href={
-                              enrollment.last_lesson_id
-                                ? `/learning/${enrollment.courses?.slug ?? ""}/lessons/${enrollment.last_lesson_id}`
-                                : `/learning/${enrollment.courses?.slug ?? ""}#curriculum`
-                            }
-                          >
-                            Resume
-                          </Link>
-                        </Button>
-                      )}
-                    </div>
+                    <Progress value={enrollment.progress_pct} className="mt-2.5" />
                   </div>
-                  <Progress value={enrollment.progress_pct} className="mt-2.5" />
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </AccountPanel>
-
-      {upcoming.length > 0 ? (
-        <AccountPanel
-          title="Upcoming assessments"
-          description="Courses with every lesson finished. The graded assessment is unlocked."
-          icon={<ClipboardCheck className="h-4 w-4 text-emerald-600" />}
-        >
-          <ul className="space-y-2">
-            {upcoming.map((row) => (
-              <li
-                key={row.id}
-                className="flex flex-col gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <span className="text-sm font-medium text-emerald-900">
-                  {row.courses?.title ?? "Course"}
-                </span>
-                <Button asChild size="sm">
-                  <Link href={`/learning/${row.courses?.slug ?? ""}#assessment`}>
-                    Sit the assessment
-                  </Link>
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </AccountPanel>
-      ) : null}
-
-      <AccountPanel
-        title="Recently accessed lessons"
-        description="Your resume points, newest first."
-        icon={<Clock className="h-4 w-4 text-emerald-600" />}
-      >
-        {recentLessons.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">
-            No lessons opened yet. Start a course and your last lesson will appear here.
-          </p>
-        ) : (
-          <ul className="divide-y divide-slate-100">
-            {recentLessons.map((row) => {
-              const course = row.lessons?.modules?.courses;
-              return (
-                <li key={row.lesson_id}>
-                  <Link
-                    href={`/learning/${course?.slug}/lessons/${row.lesson_id}`}
-                    className="flex items-center justify-between gap-3 px-1 py-2.5 transition-colors hover:bg-slate-50"
-                  >
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium text-slate-800">
-                        {row.lessons?.title ?? "Lesson"}
-                      </span>
-                      <span className="block truncate text-xs text-slate-500">
-                        {course?.title ?? "Course"} · {formatRelative(row.last_accessed_at)}
-                      </span>
-                    </span>
-                    <span className="flex shrink-0 items-center gap-2">
-                      {row.completed_at ? (
-                        <Badge variant="default">Done</Badge>
-                      ) : (
-                        <Badge variant="muted">In progress</Badge>
-                      )}
-                      <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
-                    </span>
-                  </Link>
                 </li>
-              );
-            })}
-          </ul>
-        )}
-      </AccountPanel>
+              ))}
+            </ul>
+          </AccountPanel>
 
-      <AccountPanel
-        title="Assessment results"
-        description="Your most recent graded attempt at each course assessment."
-        icon={<ClipboardCheck className="h-4 w-4 text-emerald-600" />}
-      >
-        {latestAttempts.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">
-            No assessments attempted yet. Finish a course to unlock its final assessment.
-          </p>
-        ) : (
-          <ul className="space-y-1">
-            {latestAttempts.map((attempt) => (
-              <li key={attempt.id}>
-                <Link
-                  href={`/learning/${attempt.courses?.slug ?? ""}#assessment`}
-                  className="group flex flex-col gap-2 rounded-lg px-3 py-3 transition-colors hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold text-slate-900 group-hover:text-emerald-700">
-                      {attempt.courses?.title ?? "Course assessment"}
+          {upcoming.length > 0 ? (
+            <AccountPanel
+              title="Upcoming assessments"
+              description="Courses with every lesson finished. The graded assessment is unlocked."
+              icon={<ClipboardCheck className="h-4 w-4 text-emerald-600" />}
+            >
+              <ul className="space-y-2">
+                {upcoming.map((row) => (
+                  <li
+                    key={row.id}
+                    className="flex flex-col gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <span className="text-sm font-medium text-emerald-900">
+                      {row.courses?.title ?? "Course"}
+                    </span>
+                    <Button asChild size="sm">
+                      <Link href={`/learning/${row.courses?.slug ?? ""}#assessment`}>
+                        Sit the assessment
+                      </Link>
+                    </Button>
+                  </li>
+                ))}
+              </ul>
+            </AccountPanel>
+          ) : null}
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <AccountPanel
+              title="Recently accessed lessons"
+              description="Your resume points, newest first."
+              icon={<Clock className="h-4 w-4 text-emerald-600" />}
+            >
+              {recentLessons.length === 0 ? (
+                <p className="py-4 text-center text-xs text-slate-500">
+                  No lessons opened yet.
+                </p>
+              ) : (
+                <ul className="divide-y divide-slate-100">
+                  {recentLessons.map((row) => {
+                    const course = row.lessons?.modules?.courses;
+                    return (
+                      <li key={row.lesson_id}>
+                        <Link
+                          href={`/learning/${course?.slug}/lessons/${row.lesson_id}`}
+                          className="flex items-center justify-between gap-3 px-1 py-2.5 transition-colors hover:bg-slate-50"
+                        >
+                          <span className="min-w-0">
+                            <span className="block truncate text-sm font-medium text-slate-800">
+                              {row.lessons?.title ?? "Lesson"}
+                            </span>
+                            <span className="block truncate text-xs text-slate-500">
+                              {course?.title ?? "Course"} · {formatRelative(row.last_accessed_at)}
+                            </span>
+                          </span>
+                          <span className="flex shrink-0 items-center gap-2">
+                            {row.completed_at ? (
+                              <Badge variant="default">Done</Badge>
+                            ) : (
+                              <Badge variant="muted">In progress</Badge>
+                            )}
+                            <ExternalLink className="h-3.5 w-3.5 text-slate-400" />
+                          </span>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </AccountPanel>
+
+            <AccountPanel
+              title="Assessment results"
+              description="Most recent graded attempt per course."
+              icon={<ClipboardCheck className="h-4 w-4 text-emerald-600" />}
+            >
+              {latestAttempts.length === 0 ? (
+                <p className="py-4 text-center text-xs text-slate-500">
+                  Finish a course to unlock its final assessment.
+                </p>
+              ) : (
+                <ul className="space-y-1">
+                  {latestAttempts.map((attempt) => (
+                    <li key={attempt.id}>
+                      <Link
+                        href={`/learning/${attempt.courses?.slug ?? ""}#assessment`}
+                        className="group flex flex-col gap-2 rounded-lg px-3 py-2.5 transition-colors hover:bg-slate-50 sm:flex-row sm:items-center sm:justify-between"
+                      >
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-semibold text-slate-900 group-hover:text-emerald-700">
+                            {attempt.courses?.title ?? "Course assessment"}
+                          </div>
+                          <div className="mt-0.5 text-xs text-slate-500">
+                            {Number(attempt.score)} of {Number(attempt.total_points)} points ·{" "}
+                            {formatDate(attempt.submitted_at)}
+                          </div>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-3">
+                          {attempt.passed ? (
+                            <Badge variant="default">Passed</Badge>
+                          ) : (
+                            <Badge variant="warning">Not passed</Badge>
+                          )}
+                          <span className="text-sm font-semibold text-slate-900">
+                            {Number(attempt.percentage).toFixed(0)}%
+                          </span>
+                        </div>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </AccountPanel>
+          </div>
+
+          <AccountPanel
+            title="Certificates"
+            description="Verifiable credentials earned on passing assessments."
+            icon={<Award className="h-4 w-4 text-emerald-600" />}
+          >
+            {certificates.length === 0 ? (
+              <p className="py-4 text-center text-xs text-slate-500">
+                Certificates appear here automatically when you pass a course assessment.
+              </p>
+            ) : (
+              <ul className="grid gap-3 sm:grid-cols-2">
+                {certificates.map((certificate) => (
+                  <li key={certificate.id}>
+                    <Link
+                      href={`/certificates/${certificate.code}`}
+                      className="group flex h-full items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 transition-colors hover:border-emerald-300 hover:bg-emerald-100"
+                    >
+                      <Award className="mt-0.5 h-7 w-7 shrink-0 text-emerald-600" />
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm font-semibold text-emerald-900 group-hover:text-emerald-800">
+                          {certificate.title}
+                        </span>
+                        <span className="mt-0.5 block text-xs text-emerald-800">
+                          Issued {formatDate(certificate.issued_at)}
+                        </span>
+                        <span className="mt-1 block font-mono text-[11px] text-emerald-700">
+                          {certificate.code}
+                        </span>
+                        {certificate.status === "revoked" ? (
+                          <span className="mt-1 block text-[11px] font-medium text-rose-700">Revoked</span>
+                        ) : null}
+                      </span>
+                      <ExternalLink className="h-4 w-4 shrink-0 text-emerald-500" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </AccountPanel>
+
+          {activity.length > 0 ? (
+            <AccountPanel
+              title="Learning activity"
+              description="Recent milestones across the Learning Centre."
+              icon={<TrendingUp className="h-4 w-4 text-emerald-600" />}
+            >
+              <ol className="space-y-2.5">
+                {activity.map((item, index) => (
+                  <li key={`${item.at}-${index}`} className="flex items-start gap-3">
+                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-50">
+                      <item.icon className="h-3.5 w-3.5 text-emerald-600" />
+                    </span>
+                    <div className="min-w-0">
+                      <Link href={item.href} className="text-sm text-slate-700 hover:text-emerald-700">
+                        {item.label}
+                      </Link>
+                      <p className="text-[11px] text-slate-400">{formatRelative(item.at)}</p>
                     </div>
-                    <div className="mt-0.5 text-xs text-slate-500">
-                      {Number(attempt.score)} of {Number(attempt.total_points)} points ·{" "}
-                      {formatDate(attempt.submitted_at)}
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-3">
-                    {attempt.passed ? (
-                      <Badge variant="default">Passed</Badge>
-                    ) : (
-                      <Badge variant="warning">Not passed</Badge>
-                    )}
-                    <span className="text-sm font-semibold text-slate-900">
-                      {Number(attempt.percentage).toFixed(0)}%
-                    </span>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </AccountPanel>
-
-      <AccountPanel
-        title="Certificates"
-        description="Each certificate carries a unique verification code. Nothing is issued without a passing, graded assessment."
-        icon={<Award className="h-4 w-4 text-emerald-600" />}
-      >
-        {certificates.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">
-            Certificates appear here when you pass a course assessment.
-          </p>
-        ) : (
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {certificates.map((certificate) => (
-              <li key={certificate.id}>
-                <Link
-                  href={`/certificates/${certificate.code}`}
-                  className="group flex h-full items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-4 transition-colors hover:border-emerald-300 hover:bg-emerald-100"
-                >
-                  <Award className="mt-0.5 h-7 w-7 shrink-0 text-emerald-600" />
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold text-emerald-900 group-hover:text-emerald-800">
-                      {certificate.title}
-                    </span>
-                    <span className="mt-0.5 block text-xs text-emerald-800">
-                      Issued {formatDate(certificate.issued_at)}
-                    </span>
-                    <span className="mt-1 block font-mono text-[11px] text-emerald-700">
-                      {certificate.code}
-                    </span>
-                    {certificate.status === "revoked" ? (
-                      <span className="mt-1 block text-[11px] font-medium text-rose-700">Revoked</span>
-                    ) : null}
-                  </span>
-                  <ExternalLink className="h-4 w-4 shrink-0 text-emerald-500" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </AccountPanel>
-
-      {activity.length > 0 ? (
-        <AccountPanel
-          title="Learning activity"
-          description="Your recent milestones across the Learning Centre."
-          icon={<TrendingUp className="h-4 w-4 text-emerald-600" />}
-        >
-          <ol className="space-y-3">
-            {activity.map((item, index) => (
-              <li key={`${item.at}-${index}`} className="flex items-start gap-3">
-                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-50">
-                  <item.icon className="h-3.5 w-3.5 text-emerald-600" />
-                </span>
-                <div className="min-w-0">
-                  <Link href={item.href} className="text-sm text-slate-700 hover:text-emerald-700">
-                    {item.label}
-                  </Link>
-                  <p className="text-[11px] text-slate-400">{formatRelative(item.at)}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </AccountPanel>
-      ) : null}
+                  </li>
+                ))}
+              </ol>
+            </AccountPanel>
+          ) : null}
+        </>
+      )}
     </div>
   );
 }

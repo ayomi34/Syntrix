@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import {
   Card,
   CardContent,
@@ -7,17 +8,30 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { createClient } from "@/lib/supabase/server";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
   title: "Sign in",
 };
 
-export default function LoginPage({
+export const dynamic = "force-dynamic";
+
+export default async function LoginPage({
   searchParams,
 }: {
   searchParams: { next?: string; error?: string };
 }) {
+  const supabase = createClient();
+  if (supabase) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) {
+      redirect("/dashboard");
+    }
+  }
+
   return (
     <Card className="mx-auto w-full max-w-md">
       <CardHeader>

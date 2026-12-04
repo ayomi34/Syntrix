@@ -31,9 +31,9 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
       <div className="container grid min-h-[calc(100vh-3.5rem)] items-center gap-8 py-8 lg:min-h-[calc(100vh-3.5rem)] lg:grid-cols-2 lg:gap-16 lg:py-12">
         {/* Brand panel — hidden on phones, where the form comes first. */}
         <div className="hidden lg:block">
-          <div className="rounded-2xl bg-emerald-900 p-10">
+          <div className="rounded-2xl bg-emerald-900 bg-green-dots p-10">
             <div>
-              <Logo onDark tagline={false} />
+              <Logo onDark alwaysShowTagline />
             </div>
             <h1 className="mt-8 max-w-md text-3xl font-semibold leading-tight text-white">
               Where Data Meets Discovery.
