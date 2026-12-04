@@ -90,7 +90,7 @@ export async function POST(request: Request) {
       {
         ok: false,
         message:
-          "Chart interpretation needs OPENROUTER_API_KEY. The Statistics tool still produces histogram and box plot data without AI.",
+          "Natural-language chart generation is temporarily unavailable. Use the Statistics tab for direct histograms and box plots.",
       },
       { status: 503 }
     );

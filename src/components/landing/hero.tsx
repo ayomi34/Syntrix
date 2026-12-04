@@ -55,9 +55,9 @@ export function Hero({ activity }: { activity: HeroActivityItem[] }) {
 
   return (
     <section className="relative overflow-hidden border-b border-slate-200 bg-white">
-      {/* Backdrop: layered green ridges, drawn rather than imported. */}
+      {/* Backdrop: layered green ridges and subtle dot matrix. */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(70%_60%_at_50%_0%,rgba(32,190,112,0.16),transparent_70%)]" />
+        <div className="absolute inset-x-0 top-0 h-[520px] bg-[radial-gradient(70%_60%_at_50%_0%,rgba(32,190,112,0.18),transparent_70%)]" />
         <svg
           className="absolute inset-x-0 bottom-0 h-[320px] w-full"
           viewBox="0 0 1440 320"
@@ -77,6 +77,7 @@ export function Hero({ activity }: { activity: HeroActivityItem[] }) {
             fill="#D7E9DF"
           />
         </svg>
+        <div className="bg-green-dots-subtle absolute inset-0" />
       </div>
 
       <div className="container relative pb-10 pt-9 sm:pt-12 lg:pb-14 lg:pt-16">

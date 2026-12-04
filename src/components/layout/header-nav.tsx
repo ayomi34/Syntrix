@@ -136,7 +136,21 @@ export function HeaderNav({
   return (
     <header className="sticky top-0 z-50 w-full border-b border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="container flex h-14 items-center gap-4 sm:gap-6">
-        <Logo />
+        <Logo href={signedIn ? "/dashboard" : "/"} />
+
+        {signedIn ? (
+          <Link
+            href="/dashboard"
+            className={cn(
+              "hidden items-center gap-1 rounded-lg px-2.5 py-2 text-sm transition-colors lg:inline-flex",
+              pathname === "/dashboard" || pathname.startsWith("/dashboard/")
+                ? "font-medium text-emerald-700"
+                : "font-normal text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+            )}
+          >
+            Dashboard
+          </Link>
+        ) : null}
 
         <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary">
           {NAV_GROUPS.map((group) => (

@@ -128,15 +128,15 @@ function headers(): Record<string, string> | null {
 function failureFor(status: number, detail: string): ChatResult {
   let message: string;
   if (status === 401 || status === 403) {
-    message = "The AI provider rejected the configured API key. An administrator must update OPENROUTER_API_KEY.";
+    message = "SYNTRIX AI model service is temporarily unavailable. Please try again shortly.";
   } else if (status === 402) {
-    message = "The AI provider account has no remaining credit. Add credit in the OpenRouter dashboard.";
+    message = "SYNTRIX AI model capacity is temporarily paused. Please try again later.";
   } else if (status === 404 || status === 400) {
-    message = `The selected model is unavailable on this account. Choose another model in the AI Lab. (${detail.slice(0, 160)})`;
+    message = "The selected model is currently unavailable. Choose another model in the AI Lab.";
   } else if (status === 429) {
-    message = "The AI provider is rate limiting requests right now. Try again in a moment.";
+    message = "High demand right now — please wait a moment and try again.";
   } else {
-    message = `The AI provider returned an error (${status}). ${detail.slice(0, 200)}`;
+    message = `The AI service returned a temporary error (${status}). ${detail.slice(0, 140)}`;
   }
   return { ok: false, message, status };
 }
@@ -171,8 +171,7 @@ export async function chatCompletion(messages: ChatMessage[], options: ChatOptio
     return {
       ok: false,
       status: 503,
-      message:
-        "The AI service is not configured. Set OPENROUTER_API_KEY (and optionally OPENROUTER_MODEL) in the server environment to enable it.",
+      message: "Live model generation is temporarily unavailable.",
     };
   }
 
@@ -244,7 +243,7 @@ export async function chatCompletionStream(
     return {
       ok: false,
       status: 503,
-      message: "The AI service is not configured. Set OPENROUTER_API_KEY to enable it.",
+      message: "Live model generation is temporarily unavailable.",
     };
   }
 

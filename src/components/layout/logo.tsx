@@ -31,22 +31,26 @@ export function LogoMark({ className }: { className?: string }) {
 }
 
 /**
- * Wordmark lock-up. The tagline is hidden on small screens so the header
- * never wraps on a 360px-wide phone; `onDark` inverts it for the green
- * brand panels.
+ * Wordmark lock-up. The tagline is hidden on small screens in the top header so
+ * the bar never wraps on a 360px-wide phone; `alwaysShowTagline` keeps it visible
+ * in brand sections like the footer; `onDark` inverts it for dark green surfaces.
  */
 export function Logo({
   className,
   tagline = true,
+  alwaysShowTagline = false,
   onDark = false,
+  href = "/",
 }: {
   className?: string;
   tagline?: boolean;
+  alwaysShowTagline?: boolean;
   onDark?: boolean;
+  href?: string;
 }) {
   return (
     <Link
-      href="/"
+      href={href}
       aria-label="SYNTRIX home"
       className={cn("flex shrink-0 items-center gap-2.5", className)}
     >
@@ -63,8 +67,9 @@ export function Logo({
         {tagline ? (
           <span
             className={cn(
-              "mt-0.5 hidden text-[10px] font-medium uppercase tracking-[0.16em] xl:block",
-              onDark ? "text-emerald-300" : "text-emerald-600"
+              "mt-0.5 text-[10px] font-medium uppercase tracking-[0.16em]",
+              alwaysShowTagline ? "block" : "hidden xl:block",
+              onDark ? "text-emerald-200" : "text-emerald-600"
             )}
           >
             Where Data Meets Discovery

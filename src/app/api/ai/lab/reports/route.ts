@@ -40,7 +40,7 @@ export async function POST(request: Request) {
   }
   if (!isAiConfigured()) {
     return NextResponse.json(
-      { ok: false, message: "Report generation needs OPENROUTER_API_KEY on the server." },
+      { ok: false, message: "Automated narrative report drafting is temporarily unavailable." },
       { status: 503 }
     );
   }

@@ -2,19 +2,21 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
-  Award,
+  Bell,
   BookOpen,
+  Bot,
+  CheckCircle2,
+  Clock,
   Database,
   FolderKanban,
   Sparkles,
   Trophy,
   Upload,
-  Users,
+  UserCheck,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/misc";
-import { AccountHeader } from "@/components/dashboard/account-header";
 import { AccountPanel } from "@/components/dashboard/account-panel";
 import { AccountStat } from "@/components/dashboard/account-stat";
 import { requireSession } from "@/lib/auth";
@@ -28,7 +30,7 @@ export const dynamic = "force-dynamic";
 
 type ActivityItem = {
   id: string;
-  kind: "Dataset" | "Submission" | "Project" | "Course";
+  kind: "Dataset" | "Submission" | "Project";
   title: string;
   href: string;
   date: string;
@@ -76,10 +78,9 @@ export default async function DashboardPage() {
           .limit(5),
         supabase
           .from("enrollments")
-          .select(
-            "id, progress_pct, enrolled_at, courses(title, slug)",
-            { count: "exact" }
-          )
+          .select("id, progress_pct, enrolled_at, courses(title, slug)", {
+            count: "exact",
+          })
           .eq("profile_id", userId)
           .order("enrolled_at", { ascending: false })
           .limit(4),
@@ -88,7 +89,7 @@ export default async function DashboardPage() {
           .select("id, title, code, issued_at", { count: "exact" })
           .eq("profile_id", userId)
           .order("issued_at", { ascending: false })
-          .limit(5),
+          .limit(4),
         supabase
           .from("notifications")
           .select("id, title, body, link, created_at, is_read")
@@ -123,7 +124,6 @@ export default async function DashboardPage() {
     enrolled_at: string;
     courses: { title: string; slug: string } | null;
   }[];
-  const certificates = certificatesResult?.data ?? [];
   const notifications = notificationsResult?.data ?? [];
 
   const activity: ActivityItem[] = [
@@ -131,7 +131,9 @@ export default async function DashboardPage() {
       id: `sub-${sub.id}`,
       kind: "Submission" as const,
       title: sub.competitions?.title ?? "Competition submission",
-      href: sub.competitions ? `/competitions/${sub.competitions.slug}` : "/dashboard/competitions",
+      href: sub.competitions
+        ? `/competitions/${sub.competitions.slug}`
+        : "/dashboard/competitions",
       date: sub.created_at,
       status: sub.status,
       statusVariant:
@@ -164,20 +166,16 @@ export default async function DashboardPage() {
       date: project.created_at,
       status: project.status,
       statusVariant:
-        project.status === "published"
-          ? ("default" as const)
-          : ("muted" as const),
+        project.status === "published" ? ("default" as const) : ("muted" as const),
     })),
   ]
     .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 8);
+    .slice(0, 6);
 
   const publishedDatasets = publishedDatasetsResult?.count ?? 0;
   const scoredSubmissions = scoredSubmissionsResult?.count ?? 0;
+  const certificateCount = certificatesResult?.count ?? 0;
 
-  // The reputation ledger and the profile-completeness check are real
-  // database queries, so the numbers on this page come from the member's
-  // own records.
   const [reputationResult, completenessResult] = supabase
     ? await Promise.all([
         supabase.rpc("my_reputation"),
@@ -202,32 +200,25 @@ export default async function DashboardPage() {
       href: "/dashboard/datasets",
     },
     {
-      label: "Submissions",
+      label: "Competitions",
       value: submissionsResult?.count ?? 0,
       hint: `${scoredSubmissions} scored`,
       icon: Trophy,
       href: "/dashboard/competitions",
     },
     {
-      label: "Projects",
-      value: projectsResult?.count ?? 0,
-      hint: "Portfolio work",
-      icon: FolderKanban,
-      href: "/dashboard/projects",
-    },
-    {
-      label: "Certificates",
-      value: certificatesResult?.count ?? 0,
-      hint: "Verified completion",
-      icon: Award,
+      label: "Learning",
+      value: enrollmentsResult?.count ?? 0,
+      hint: `${certificateCount} certificate${certificateCount === 1 ? "" : "s"}`,
+      icon: BookOpen,
       href: "/dashboard/learning",
     },
     {
-      label: "Reputation",
-      value: session.profile.points ?? 0,
-      hint: `${reputationEntries.length} award${reputationEntries.length === 1 ? "" : "s"}`,
-      icon: Sparkles,
-      href: `/people/${session.profile.username}`,
+      label: "Projects",
+      value: projectsResult?.count ?? 0,
+      hint: `${formatNumber(session.profile.points ?? 0)} reputation pts`,
+      icon: FolderKanban,
+      href: "/dashboard/projects",
     },
   ];
 
@@ -236,42 +227,82 @@ export default async function DashboardPage() {
   )[0];
 
   return (
-    <div className="space-y-5 sm:space-y-6">
-      <AccountHeader
-        eyebrow="Account overview"
-        title={`Welcome back, ${firstName}`}
-        description={
-          session.profile.professional_title
-            ? `${session.profile.professional_title} · ${session.profile.country}${
-                session.profile.state ? `, ${session.profile.state}` : ""
-              }`
-            : `Your datasets, submissions, projects and courses in one place.`
-        }
-        actions={
-          <>
+    <div className="space-y-4 sm:space-y-5">
+      {/* Tier 1: Dark-green dotted welcome & quick actions bar */}
+      <section className="overflow-hidden rounded-xl border border-emerald-900 bg-emerald-950 bg-green-dots p-5 text-white shadow-card sm:p-6">
+        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-300">
+                Workspace overview
+              </span>
+              {profileStatus && !profileStatus.complete ? (
+                <Link
+                  href="/dashboard/profile"
+                  className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-white transition-colors hover:bg-white/20"
+                >
+                  Profile {profileStatus.percentage}% complete
+                  <ArrowRight className="h-3 w-3" />
+                </Link>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-200">
+                  <CheckCircle2 className="h-3 w-3" />
+                  Profile complete
+                </span>
+              )}
+            </div>
+
+            <h1 className="mt-1.5 text-xl font-semibold tracking-tight text-white sm:text-2xl">
+              Welcome back, {firstName}
+            </h1>
+            <p className="mt-1 max-w-xl text-xs leading-5 text-white/80 sm:text-sm">
+              {session.profile.professional_title
+                ? `${session.profile.professional_title} · ${session.profile.country}${
+                    session.profile.state ? `, ${session.profile.state}` : ""
+                  }`
+                : "Manage your datasets, competition submissions, courses and research in one organised workspace."}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
             <Button
               asChild
-              variant="outline"
               size="sm"
-              className="w-full sm:w-auto"
+              className="bg-white text-emerald-950 hover:bg-emerald-50"
             >
-              <Link href="/dashboard/profile">
-                <Sparkles className="h-4 w-4" />
-                Edit profile
+              <Link href="/datasets/new">
+                <Upload className="h-4 w-4" />
+                Upload dataset
               </Link>
             </Button>
-            <Button asChild size="sm" className="w-full sm:w-auto">
-              <Link href={`/people/${session.profile.username}`}>
-                Public profile
-                <ArrowRight className="h-4 w-4" />
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              className="border-white/25 bg-white/5 text-white hover:border-white/40 hover:bg-white/15 hover:text-white"
+            >
+              <Link href="/competitions">
+                <Trophy className="h-4 w-4" />
+                Compete
               </Link>
             </Button>
-          </>
-        }
-      />
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              className="border-white/25 bg-white/5 text-white hover:border-white/40 hover:bg-white/15 hover:text-white"
+            >
+              <Link href="/ai">
+                <Bot className="h-4 w-4" />
+                AI Assistant
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </section>
 
-      {/* Stat tiles */}
-      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4 lg:gap-4">
+      {/* Tier 2: Balanced 4-column KPI strip */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map((stat) => (
           <AccountStat
             key={stat.label}
@@ -284,298 +315,228 @@ export default async function DashboardPage() {
         ))}
       </div>
 
-      <div className="grid gap-3 sm:gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        {/* Continue learning */}
-        <AccountPanel
-          title="Continue learning"
-          description="Pick up where you left off."
-          icon={<BookOpen className="h-4 w-4 text-emerald-600" />}
-          action={{ href: "/dashboard/learning", label: "All learning" }}
-          bodyClassName="p-2 sm:p-3"
-        >
-          {enrollments.length === 0 ? (
-            <div className="px-3 py-8 text-center">
-              <p className="text-sm text-slate-500">
-                You are not enrolled in a course yet.
-              </p>
-              <Button asChild size="sm" className="mt-4">
-                <Link href="/learning">Browse courses</Link>
-              </Button>
-            </div>
-          ) : (
-            <ul className="space-y-1">
-              {enrollments.map((enrollment) => (
-                <li key={enrollment.id}>
-                  <Link
-                    href={`/learning/${enrollment.courses?.slug ?? ""}`}
-                    className="group block rounded-lg px-3 py-3 transition-colors hover:bg-slate-50"
-                  >
-                    <div className="flex items-center justify-between gap-3">
-                      <span className="truncate text-sm font-medium text-slate-900 group-hover:text-emerald-700">
-                        {enrollment.courses?.title ?? "Course"}
-                      </span>
-                      <span className="shrink-0 text-xs font-semibold text-emerald-700">
-                        {enrollment.progress_pct}%
-                      </span>
-                    </div>
-                    <Progress value={enrollment.progress_pct} className="mt-2" />
-                    <p className="mt-1.5 text-xs text-slate-500">
-                      Enrolled {formatDate(enrollment.enrolled_at)}
-                    </p>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </AccountPanel>
-
-        {/* Notifications */}
-        <AccountPanel
-          title="Notifications"
-          icon={<Sparkles className="h-4 w-4 text-emerald-600" />}
-          action={{ href: "/notifications", label: "All" }}
-          bodyClassName="p-2 sm:p-3"
-        >
-          {notifications.length === 0 ? (
-            <p className="px-3 py-8 text-center text-sm text-slate-500">
-              No notifications yet.
-            </p>
-          ) : (
-            <ul className="space-y-1">
-              {notifications.map((notification) => (
-                <li key={notification.id}>
-                  <Link
-                    href={notification.link ?? "/notifications"}
-                    className={`block rounded-lg px-3 py-2.5 transition-colors ${
-                      notification.is_read
-                        ? "hover:bg-slate-50"
-                        : "bg-emerald-50 hover:bg-emerald-100"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="text-sm font-medium text-slate-900">
-                        {notification.title}
-                      </span>
-                      {!notification.is_read ? (
-                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
-                      ) : null}
-                    </div>
-                    <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-slate-600">
-                      {notification.body}
-                    </p>
-                    <p className="mt-1 text-[11px] text-slate-400">
-                      {formatRelative(notification.created_at)}
-                    </p>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </AccountPanel>
-      </div>
-
-      {/* Reputation and profile strength */}
-      <div className="grid gap-3 sm:gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <AccountPanel
-          title="Reputation"
-          description="Points you have earned on SYNTRIX."
-          icon={<Sparkles className="h-4 w-4 text-emerald-600" />}
-          action={{
-            href: `/people/${session.profile.username}`,
-            label: "Public profile",
-          }}
-        >
-          {reputationEntries.length === 0 ? (
-            <p className="text-sm leading-6 text-slate-500">
-              No points yet. Pass a course assessment, publish an approved
-              dataset or complete your profile to start earning.
-            </p>
-          ) : (
-            <ul className="-mx-3 divide-y divide-slate-100">
-              {reputationEntries.slice(0, 5).map((entry, index) => (
-                <li
-                  key={`${entry.rule_key}-${entry.created_at}-${index}`}
-                  className="flex items-start gap-3 px-3 py-3"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium text-slate-900">
-                      {entry.rule_label}
-                    </p>
-                    <p className="mt-0.5 text-xs leading-5 text-slate-500">
-                      {entry.reason}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-slate-400">
-                      {formatDate(entry.created_at)}
-                    </p>
-                  </div>
-                  <span className="shrink-0 text-sm font-semibold text-emerald-700">
-                    +{formatNumber(entry.rule_points)}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </AccountPanel>
-
-        <AccountPanel
-          title="Profile strength"
-          description="A complete profile helps people find your work."
-          icon={<Users className="h-4 w-4 text-emerald-600" />}
-          action={{ href: "/dashboard/profile", label: "Edit profile" }}
-        >
-          {profileStatus ? (
-            <div>
-              <div className="flex items-baseline justify-between gap-3">
-                <span className="text-2xl font-semibold tracking-tight text-slate-900">
-                  {profileStatus.percentage}%
-                </span>
-                <span className="text-xs text-slate-500">
-                  {profileStatus.complete
-                    ? "Complete"
-                    : `${profileStatus.missing.length} item${
-                        profileStatus.missing.length === 1 ? "" : "s"
-                      } left`}
-                </span>
-              </div>
-              <Progress value={profileStatus.percentage} className="mt-2" />
-              {profileStatus.missing.length > 0 ? (
-                <ul className="mt-4 space-y-1.5">
-                  {profileStatus.missing.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-center gap-2 text-sm text-slate-600"
-                    >
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400" />
-                      Add your {item.toLowerCase()}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-3 text-sm leading-6 text-slate-600">
-                  Your profile is complete. You have earned the profile
-                  completion points.
-                </p>
-              )}
-            </div>
-          ) : (
-            <p className="text-sm text-slate-500">Profile details unavailable.</p>
-          )}
-        </AccountPanel>
-      </div>
-
-      {/* Recent activity */}
-      <AccountPanel
-        title="Recent activity"
-        description="Everything you have submitted, uploaded or published."
-        icon={<Sparkles className="h-4 w-4 text-emerald-600" />}
-        bodyClassName="p-2 sm:p-3"
-      >
-        {activity.length === 0 ? (
-          <div className="px-3 py-10 text-center">
-            <p className="text-sm text-slate-500">
-              Nothing here yet. Your submissions, uploads and projects will appear
-              as soon as you start.
-            </p>
-            <div className="mt-4 flex flex-col justify-center gap-2 sm:flex-row">
-              <Button asChild size="sm" className="w-full sm:w-auto">
-                <Link href="/datasets/new">
-                  <Upload className="h-4 w-4" />
-                  Upload a dataset
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="sm" className="w-full sm:w-auto">
-                <Link href="/competitions">
-                  <Trophy className="h-4 w-4" />
-                  Find a competition
-                </Link>
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <ul className="divide-y divide-slate-100">
-            {activity.map((item) => (
-              <li key={item.id}>
-                <Link
-                  href={item.href}
-                  className="flex items-center justify-between gap-3 rounded-lg px-3 py-3 transition-colors hover:bg-slate-50"
-                >
-                  <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
-                    <Badge variant="outline" className="shrink-0">
-                      {item.kind}
-                    </Badge>
-                    <span className="min-w-0">
-                      <span className="block truncate text-sm font-medium text-slate-900">
-                        {item.title}
-                      </span>
-                      <span className="block text-xs text-slate-500">
-                        {formatRelative(item.date)}
-                      </span>
-                    </span>
-                  </div>
-                  <span className="shrink-0">
-                    {item.score !== undefined && item.score !== null ? (
-                      <span className="text-sm font-semibold text-emerald-700">
-                        {Number(item.score).toLocaleString("en-NG", {
-                          maximumFractionDigits: 4,
-                        })}
-                      </span>
-                    ) : (
-                      <Badge variant={item.statusVariant}>{item.status}</Badge>
-                    )}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </AccountPanel>
-
-      {/* Quick actions */}
-      <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
-        {[
-          {
-            href: "/datasets/new",
-            icon: Upload,
-            title: "Upload a dataset",
-            text: "Share data you have the right to distribute.",
-          },
-          {
-            href: "/competitions",
-            icon: Trophy,
-            title: "Find a competition",
-            text: "Solve a real Nigerian problem.",
-          },
-          {
-            href: "/projects/new",
-            icon: FolderKanban,
-            title: "Publish a project",
-            text: "Build a portfolio recruiters can read.",
-          },
-          {
-            href: "/people",
-            icon: Users,
-            title: "Find collaborators",
-            text: "Follow analysts, researchers and builders.",
-          },
-        ].map((action) => (
-          <Link
-            key={action.href}
-            href={action.href}
-            className="group flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-card transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
+      {/* Tier 3: Clean two-column workspace */}
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
+        {/* Primary Column: Active Work */}
+        <div className="space-y-4">
+          <AccountPanel
+            title="Active learning"
+            description="Courses currently in progress"
+            icon={<BookOpen className="h-4 w-4 text-emerald-600" />}
+            action={{ href: "/dashboard/learning", label: "All learning" }}
+            bodyClassName="p-3 sm:p-4"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50">
-              <action.icon className="h-4 w-4 text-emerald-600" />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-sm font-semibold text-slate-900 group-hover:text-emerald-700">
-                {action.title}
-              </span>
-              <span className="mt-0.5 block text-xs leading-5 text-slate-500">
-                {action.text}
-              </span>
-            </span>
-          </Link>
-        ))}
+            {enrollments.length === 0 ? (
+              <div className="flex flex-col items-start justify-between gap-3 rounded-lg border border-dashed border-slate-200 bg-slate-50/70 px-4 py-4 sm:flex-row sm:items-center">
+                <div>
+                  <p className="text-sm font-medium text-slate-900">
+                    No active courses yet
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    Start a structured course in Python, SQL, statistics or ML.
+                  </p>
+                </div>
+                <Button asChild size="sm" className="shrink-0">
+                  <Link href="/learning">Browse courses</Link>
+                </Button>
+              </div>
+            ) : (
+              <ul className="divide-y divide-slate-100">
+                {enrollments.map((enrollment) => (
+                  <li key={enrollment.id}>
+                    <Link
+                      href={`/learning/${enrollment.courses?.slug ?? ""}`}
+                      className="group block rounded-lg px-2 py-2.5 transition-colors hover:bg-slate-50"
+                    >
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="truncate text-sm font-medium text-slate-900 group-hover:text-emerald-700">
+                          {enrollment.courses?.title ?? "Course"}
+                        </span>
+                        <span className="shrink-0 text-xs font-semibold text-emerald-700">
+                          {enrollment.progress_pct}%
+                        </span>
+                      </div>
+                      <Progress value={enrollment.progress_pct} className="mt-2" />
+                      <p className="mt-1 text-[11px] text-slate-400">
+                        Enrolled {formatDate(enrollment.enrolled_at)}
+                      </p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </AccountPanel>
+
+          <AccountPanel
+            title="Recent activity"
+            description="Your latest submissions, dataset uploads and projects"
+            icon={<Clock className="h-4 w-4 text-emerald-600" />}
+            bodyClassName="p-3 sm:p-4"
+          >
+            {activity.length === 0 ? (
+              <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/70 px-4 py-6 text-center">
+                <p className="text-sm font-medium text-slate-900">
+                  Your workspace timeline is ready
+                </p>
+                <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-slate-500">
+                  Upload an attributed dataset, submit to an open competition or
+                  publish a portfolio project to see activity here.
+                </p>
+                <div className="mt-3.5 flex flex-wrap justify-center gap-2">
+                  <Button asChild size="sm">
+                    <Link href="/datasets/new">Upload dataset</Link>
+                  </Button>
+                  <Button asChild variant="outline" size="sm">
+                    <Link href="/projects/new">Publish project</Link>
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <ul className="divide-y divide-slate-100">
+                {activity.map((item) => (
+                  <li key={item.id}>
+                    <Link
+                      href={item.href}
+                      className="flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-slate-50"
+                    >
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <Badge variant="outline" className="shrink-0">
+                          {item.kind}
+                        </Badge>
+                        <span className="min-w-0">
+                          <span className="block truncate text-sm font-medium text-slate-900">
+                            {item.title}
+                          </span>
+                          <span className="block text-[11px] text-slate-400">
+                            {formatRelative(item.date)}
+                          </span>
+                        </span>
+                      </div>
+                      <span className="shrink-0">
+                        {item.score !== undefined && item.score !== null ? (
+                          <span className="text-sm font-semibold text-emerald-700">
+                            {Number(item.score).toLocaleString("en-NG", {
+                              maximumFractionDigits: 4,
+                            })}
+                          </span>
+                        ) : (
+                          <Badge variant={item.statusVariant}>{item.status}</Badge>
+                        )}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </AccountPanel>
+        </div>
+
+        {/* Secondary Column: Profile Checklist, Inbox & Reputation */}
+        <div className="space-y-4">
+          {profileStatus && !profileStatus.complete ? (
+            <AccountPanel
+              title="Complete your profile"
+              description={`${profileStatus.percentage}% ready`}
+              icon={<UserCheck className="h-4 w-4 text-emerald-600" />}
+              action={{ href: "/dashboard/profile", label: "Edit" }}
+              bodyClassName="p-4"
+            >
+              <Progress value={profileStatus.percentage} />
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {profileStatus.missing.map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800"
+                  >
+                    + {item}
+                  </span>
+                ))}
+              </div>
+            </AccountPanel>
+          ) : null}
+
+          <AccountPanel
+            title="Notifications"
+            icon={<Bell className="h-4 w-4 text-emerald-600" />}
+            action={{ href: "/notifications", label: "Inbox" }}
+            bodyClassName="p-3 sm:p-4"
+          >
+            {notifications.length === 0 ? (
+              <p className="py-3 text-center text-xs text-slate-500">
+                You are all caught up — no new notifications.
+              </p>
+            ) : (
+              <ul className="space-y-1.5">
+                {notifications.map((notification) => (
+                  <li key={notification.id}>
+                    <Link
+                      href={notification.link ?? "/notifications"}
+                      className={`block rounded-lg px-3 py-2 transition-colors ${
+                        notification.is_read
+                          ? "hover:bg-slate-50"
+                          : "bg-emerald-50 hover:bg-emerald-100"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-xs font-semibold text-slate-900">
+                          {notification.title}
+                        </span>
+                        {!notification.is_read ? (
+                          <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
+                        ) : null}
+                      </div>
+                      <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-slate-600">
+                        {notification.body}
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-slate-400">
+                        {formatRelative(notification.created_at)}
+                      </p>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </AccountPanel>
+
+          <AccountPanel
+            title="Reputation"
+            description={`${formatNumber(session.profile.points ?? 0)} total points`}
+            icon={<Sparkles className="h-4 w-4 text-emerald-600" />}
+            action={{
+              href: `/people/${session.profile.username}`,
+              label: "Public profile",
+            }}
+            bodyClassName="p-3 sm:p-4"
+          >
+            {reputationEntries.length === 0 ? (
+              <p className="text-xs leading-5 text-slate-500">
+                Earn reputation points by completing your profile, passing course
+                assessments and publishing approved datasets.
+              </p>
+            ) : (
+              <ul className="divide-y divide-slate-100">
+                {reputationEntries.slice(0, 4).map((entry, index) => (
+                  <li
+                    key={`${entry.rule_key}-${entry.created_at}-${index}`}
+                    className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-medium text-slate-900">
+                        {entry.rule_label}
+                      </p>
+                      <p className="truncate text-[11px] text-slate-400">
+                        {formatDate(entry.created_at)}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-xs font-semibold text-emerald-700">
+                      +{formatNumber(entry.rule_points)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </AccountPanel>
+        </div>
       </div>
     </div>
   );

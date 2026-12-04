@@ -47,8 +47,8 @@ export default async function AiLabLayout({ children }: { children: React.ReactN
             most the first 20,000 rows of the selected dataset, and returns results only.
           </li>
           <li>
-            When you ask an AI assistant for help, OpenRouter (the model gateway) receives your prompt, the
-            recent conversation and a <span className="font-medium">profile</span> of the attached dataset:
+            When you ask the SYNTRIX AI assistant for help, only your prompt, the recent conversation and a{" "}
+            <span className="font-medium">summary profile</span> of the attached dataset are processed:
             column names and types, missing/unique counts, numeric ranges and up to three frequent category
             values, plus any computed result you ask it to interpret. Whole rows are not sent.
           </li>

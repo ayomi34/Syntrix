@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { GraduationCap, Trophy } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
@@ -44,6 +45,15 @@ function mapDataset(row: {
 
 export default async function HomePage() {
   const supabase = createClient();
+
+  if (supabase) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (user) {
+      redirect("/dashboard");
+    }
+  }
 
   let stats = {
     datasets: 0,
@@ -302,7 +312,7 @@ export default async function HomePage() {
       {/* ── Host a competition ─────────────────────────────────────────── */}
       <section className="section bg-white">
         <Container>
-          <div className="overflow-hidden rounded-xl bg-emerald-900 px-6 py-10 sm:px-10 lg:flex lg:items-center lg:justify-between lg:gap-12 lg:py-12">
+          <div className="overflow-hidden rounded-xl bg-emerald-900 bg-green-dots px-6 py-10 sm:px-10 lg:flex lg:items-center lg:justify-between lg:gap-12 lg:py-12">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-emerald-300">
                 For organisations

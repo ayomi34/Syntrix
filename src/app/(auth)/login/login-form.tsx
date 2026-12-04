@@ -56,7 +56,9 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
         );
         return;
       }
-      router.push(nextPath && nextPath.startsWith("/") ? nextPath : "/dashboard");
+      const destination =
+        nextPath && nextPath.startsWith("/") && nextPath !== "/" ? nextPath : "/dashboard";
+      router.replace(destination);
       router.refresh();
     } catch {
       setError("Something went wrong. Check your connection and try again.");

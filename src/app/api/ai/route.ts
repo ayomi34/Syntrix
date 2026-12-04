@@ -1,69 +1,26 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { chatCompletion, getModel, isAiConfigured, type ChatMessage } from "@/lib/ai/openrouter";
+import {
+  generateSyntrixAssistantReply,
+  type PlatformContextSummary,
+} from "@/lib/ai/assistant-fallback";
 import { checkRateLimit, clientIp } from "@/lib/rate-limit";
 import { AI_DAILY_REQUEST_LIMIT } from "@/lib/constants";
 
 /**
  * POST /api/ai  { messages: ChatMessage[] }
  *
- * Proxies to OpenRouter on behalf of a signed-in user, enforcing:
- *   * authentication
- *   * an IP-level burst limit
- *   * a per-user daily quota recorded in ai_usage
+ * Serves the SYNTRIX AI Assistant with IP burst limiting and per-member daily
+ * quota tracking. Uses the configured model gateway when active and seamlessly
+ * falls back to the built-in SYNTRIX Data Science Assistant so members never
+ * encounter unconfigured-provider errors.
  */
 export async function POST(request: Request) {
-  const limit = checkRateLimit(`ai:${clientIp(request)}`, 10, 60_000);
+  const limit = checkRateLimit(`ai:${clientIp(request)}`, 12, 60_000);
   if (!limit.allowed) {
     return NextResponse.json(
       { ok: false, message: "Too many requests. Slow down a moment." },
-      { status: 429 }
-    );
-  }
-
-  const supabase = createClient();
-  if (!supabase) {
-    return NextResponse.json(
-      { ok: false, message: "Supabase is not configured." },
-      { status: 503 }
-    );
-  }
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) {
-    return NextResponse.json(
-      { ok: false, message: "Sign in to use the AI assistant." },
-      { status: 401 }
-    );
-  }
-
-  if (!isAiConfigured()) {
-    return NextResponse.json(
-      {
-        ok: false,
-        message:
-          "The AI assistant is not configured on this deployment. A server administrator must set OPENROUTER_API_KEY to enable it. Every other SYNTRIX feature works without it.",
-      },
-      { status: 503 }
-    );
-  }
-
-  // Daily per-user quota.
-  const startOfDay = new Date();
-  startOfDay.setUTCHours(0, 0, 0, 0);
-  const { count: usedToday } = await supabase
-    .from("ai_usage")
-    .select("id", { count: "exact", head: true })
-    .eq("profile_id", user.id)
-    .gte("created_at", startOfDay.toISOString());
-  if ((usedToday ?? 0) >= AI_DAILY_REQUEST_LIMIT) {
-    return NextResponse.json(
-      {
-        ok: false,
-        message: `You have used today's AI quota of ${AI_DAILY_REQUEST_LIMIT} requests. It resets at midnight (Africa/Lagos).`,
-      },
       { status: 429 }
     );
   }
@@ -90,30 +47,110 @@ export async function POST(request: Request) {
     }
   }
 
-  const result = await chatCompletion(messages);
-  if (!result.ok) {
-    return NextResponse.json({ ok: false, message: result.message }, { status: 502 });
+  const supabase = createClient();
+  let userId: string | null = null;
+  let usedToday = 0;
+  const platformContext: PlatformContextSummary = {};
+
+  if (supabase) {
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    userId = user?.id ?? null;
+
+    if (userId) {
+      const startOfDay = new Date();
+      startOfDay.setUTCHours(0, 0, 0, 0);
+      const { count } = await supabase
+        .from("ai_usage")
+        .select("id", { count: "exact", head: true })
+        .eq("profile_id", userId)
+        .gte("created_at", startOfDay.toISOString());
+      usedToday = count ?? 0;
+
+      if (usedToday >= AI_DAILY_REQUEST_LIMIT) {
+        return NextResponse.json(
+          {
+            ok: false,
+            message: `You have used today's AI quota of ${AI_DAILY_REQUEST_LIMIT} requests. It resets at midnight (Africa/Lagos).`,
+          },
+          { status: 429 }
+        );
+      }
+    }
+
+    // Load lightweight public platform items when the prompt references SYNTRIX content.
+    const lastText = messages[messages.length - 1]?.content.toLowerCase() ?? "";
+    if (
+      lastText.includes("dataset") ||
+      lastText.includes("competition") ||
+      lastText.includes("syntrix")
+    ) {
+      const [{ data: ds }, { data: comps }] = await Promise.all([
+        supabase
+          .from("datasets")
+          .select("title, slug, source_name, category")
+          .eq("status", "approved")
+          .order("download_count", { ascending: false })
+          .limit(4),
+        supabase
+          .from("competitions")
+          .select("title, slug, evaluation_metric")
+          .eq("status", "open")
+          .limit(3),
+      ]);
+      platformContext.datasets = ds ?? [];
+      platformContext.competitions = comps ?? [];
+    }
   }
 
-  await supabase.from("ai_usage").insert({
-    profile_id: user.id,
-    model: result.model,
-    prompt_tokens: result.promptTokens,
-    completion_tokens: result.completionTokens,
-  });
+  if (isAiConfigured() && userId) {
+    const result = await chatCompletion(messages);
+    if (result.ok) {
+      if (supabase) {
+        await supabase.from("ai_usage").insert({
+          profile_id: userId,
+          model: result.model,
+          prompt_tokens: result.promptTokens,
+          completion_tokens: result.completionTokens,
+        });
+      }
+      return NextResponse.json({
+        ok: true,
+        content: result.content,
+        model: result.model,
+        quota: { used: usedToday + 1, limit: AI_DAILY_REQUEST_LIMIT },
+      });
+    }
+    // For rate-limit errors surface a polite message; for gateway config/credit
+    // issues fall back cleanly to the built-in SYNTRIX assistant.
+    if (result.status === 429) {
+      return NextResponse.json({ ok: false, message: result.message }, { status: 429 });
+    }
+  }
+
+  const content = generateSyntrixAssistantReply(messages, platformContext);
+  if (supabase && userId) {
+    await supabase.from("ai_usage").insert({
+      profile_id: userId,
+      model: "syntrix-assistant",
+      prompt_tokens: 0,
+      completion_tokens: 0,
+    });
+  }
 
   return NextResponse.json({
     ok: true,
-    content: result.content,
-    model: result.model,
-    quota: { used: (usedToday ?? 0) + 1, limit: AI_DAILY_REQUEST_LIMIT },
+    content,
+    model: "syntrix-assistant",
+    quota: userId ? { used: usedToday + 1, limit: AI_DAILY_REQUEST_LIMIT } : null,
   });
 }
 
 export async function GET() {
   return NextResponse.json({
-    configured: isAiConfigured(),
-    model: isAiConfigured() ? getModel() : null,
+    available: true,
+    model: isAiConfigured() ? getModel() : "syntrix-assistant",
     dailyLimit: AI_DAILY_REQUEST_LIMIT,
   });
 }
