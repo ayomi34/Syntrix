@@ -21,33 +21,39 @@ export default async function AiLabLayout({ children }: { children: React.ReactN
   return (
     <Container className="py-4 sm:py-6">
       <h1 className="sr-only">AI Lab</h1>
-      <LabTabs />
-      <details className="mt-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs leading-6 text-slate-600 shadow-card">
-        <summary className="cursor-pointer font-medium text-slate-700">
-          What data leaves SYNTRIX? (Nigeria Data Protection Act 2023)
-        </summary>
-        <ul className="mt-2 list-disc space-y-1 pl-4">
-          <li>
-            Uploaded files stay in your private Supabase bucket. Row level security ties every dataset,
-            analysis, chart and report to your account.
-          </li>
-          <li>
-            Python and SQL run in an isolated sandbox with no network access; it receives your code and at
-            most the first 20,000 rows of the selected dataset, and returns results only.
-          </li>
-          <li>
-            When you ask the SYNTRIX AI assistant for help, only your prompt, the recent conversation and a{" "}
-            <span className="font-medium">summary profile</span> of the attached dataset are processed:
-            column names and types, missing/unique counts, numeric ranges and up to three frequent category
-            values, plus any computed result you ask it to interpret. Whole rows are not sent.
-          </li>
-          <li>
-            Only process personal data you are authorised to handle. You can delete datasets, charts and
-            reports at any time; deleting a dataset removes its analyses and the stored file.
-          </li>
-        </ul>
-      </details>
-      <div className="mt-4">{children}</div>
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[220px_minmax(0,1fr)] lg:items-start lg:gap-6">
+        <div className="lg:sticky lg:top-[4.5rem]">
+          <LabTabs />
+        </div>
+        <div className="min-w-0">
+          <details className="mb-4 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs leading-6 text-slate-600 shadow-card">
+            <summary className="cursor-pointer font-medium text-slate-700">
+              What data leaves SYNTRIX? (Nigeria Data Protection Act 2023)
+            </summary>
+            <ul className="mt-2 list-disc space-y-1 pl-4">
+              <li>
+                Uploaded files stay in your private Supabase bucket. Row level security ties every dataset,
+                analysis, chart and report to your account.
+              </li>
+              <li>
+                Python and SQL run in an isolated sandbox with no network access; it receives your code and at
+                most the first 20,000 rows of the selected dataset, and returns results only.
+              </li>
+              <li>
+                When you ask the SYNTRIX AI assistant for help, only your prompt, the recent conversation and a{" "}
+                <span className="font-medium">summary profile</span> of the attached dataset are processed:
+                column names and types, missing/unique counts, numeric ranges and up to three frequent category
+                values, plus any computed result you ask it to interpret. Whole rows are not sent.
+              </li>
+              <li>
+                Only process personal data you are authorised to handle. You can delete datasets, charts and
+                reports at any time; deleting a dataset removes its analyses and the stored file.
+              </li>
+            </ul>
+          </details>
+          {children}
+        </div>
+      </div>
     </Container>
   );
 }
