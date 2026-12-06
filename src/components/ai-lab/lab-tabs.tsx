@@ -34,7 +34,10 @@ const TABS = [
 export function LabTabs() {
   const pathname = usePathname();
   return (
-    <nav aria-label="AI Lab tools" className="-mx-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+    <nav
+      aria-label="AI Lab tools"
+      className="no-scrollbar -mx-4 overflow-x-auto px-3 pb-1 sm:-mx-6 sm:px-5 lg:mx-0 lg:px-0"
+    >
       <ul className="flex min-w-max items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-card">
         {TABS.map((tab) => {
           const active = tab.exact ? pathname === tab.href : pathname === tab.href || pathname.startsWith(`${tab.href}/`);
@@ -44,7 +47,7 @@ export function LabTabs() {
               <Link
                 href={tab.href}
                 className={cn(
-                  "flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1.5 text-xs font-medium transition-colors sm:text-[13px]",
+                  "flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-2 text-xs font-medium transition-colors sm:px-3 sm:text-[13px]",
                   active ? "bg-emerald-600 text-white shadow-sm" : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 )}
                 aria-current={active ? "page" : undefined}

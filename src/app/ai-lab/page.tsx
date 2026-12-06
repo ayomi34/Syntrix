@@ -22,14 +22,14 @@ function formatWhen(value: string): string {
 }
 
 const TOOLS = [
-  { href: "/ai-lab/analyst", label: "AI Data Analyst", icon: Sparkles, text: "Ask a question; the engine computes it from your dataset." },
-  { href: "/ai-lab/python", label: "Python Assistant", icon: Code2, text: "Generate, explain, debug and run Python in the sandbox." },
-  { href: "/ai-lab/sql", label: "SQL Assistant", icon: MessageSquareText, text: "Write and run read only SQL against your data." },
-  { href: "/ai-lab/statistics", label: "Statistical Analysis", icon: Sigma, text: "t tests, ANOVA, chi square, regression, intervals." },
-  { href: "/ai-lab/visualisation", label: "Visualisation Studio", icon: PieChart, text: "Charts drawn from real values, exported as PNG or SVG." },
-  { href: "/ai-lab/research", label: "Research Assistant", icon: FlaskConical, text: "Projects, notes, methodology and literature guidance." },
-  { href: "/ai-lab/reports", label: "Report Generator", icon: BookOpenText, text: "Analytical reports grounded in saved analyses." },
-  { href: "/ai-lab/datasets", label: "Datasets", icon: Database, text: "Upload CSV, XLSX or XLS, or import from the repository." },
+  { href: "/ai-lab/analyst", label: "AI Data Analyst", icon: Sparkles },
+  { href: "/ai-lab/python", label: "Python Assistant", icon: Code2 },
+  { href: "/ai-lab/sql", label: "SQL Assistant", icon: MessageSquareText },
+  { href: "/ai-lab/statistics", label: "Statistical Analysis", icon: Sigma },
+  { href: "/ai-lab/visualisation", label: "Visualisation Studio", icon: PieChart },
+  { href: "/ai-lab/research", label: "Research Assistant", icon: FlaskConical },
+  { href: "/ai-lab/reports", label: "Report Generator", icon: BookOpenText },
+  { href: "/ai-lab/datasets", label: "Datasets", icon: Database },
 ];
 
 export default async function AiLabOverviewPage() {
@@ -128,15 +128,13 @@ export default async function AiLabOverviewPage() {
       </section>
 
       {isEmpty ? (
-        <section className="rounded-xl border border-dashed border-emerald-300 bg-emerald-50/50 p-6 text-center">
-          <h2 className="text-base font-semibold text-slate-900">Start with a dataset</h2>
-          <p className="mx-auto mt-1 max-w-lg text-sm text-slate-600">
-            Upload a CSV, XLSX or XLS file, or import a repository dataset. Every
-            tool then works on the same data.
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-emerald-300 bg-emerald-50/50 px-4 py-3">
+          <p className="text-sm font-medium text-slate-900">
+            Start with a dataset — every tool works on the same file.
           </p>
           <Link
             href="/ai-lab/datasets"
-            className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-700"
           >
             Add a dataset <ArrowRight className="h-4 w-4" />
           </Link>
@@ -144,21 +142,17 @@ export default async function AiLabOverviewPage() {
       ) : null}
 
       <section>
-        <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-slate-500">Tools</h2>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {TOOLS.map((tool) => {
             const Icon = tool.icon;
             return (
               <Link
                 key={tool.href}
                 href={tool.href}
-                className="group rounded-xl border border-slate-200 bg-white p-3 transition-colors hover:border-emerald-300"
+                className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-900 transition-colors hover:border-emerald-300 hover:bg-emerald-50/40"
               >
-                <span className="flex items-center gap-2 text-sm font-medium text-slate-900">
-                  <Icon className="h-4 w-4 text-emerald-600" />
-                  {tool.label}
-                </span>
-                <span className="mt-1 block text-xs leading-5 text-slate-500">{tool.text}</span>
+                <Icon className="h-4 w-4 shrink-0 text-emerald-600" />
+                <span className="truncate">{tool.label}</span>
               </Link>
             );
           })}

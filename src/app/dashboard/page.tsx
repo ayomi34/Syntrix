@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
-  Bell,
   BookOpen,
   Bot,
   CheckCircle2,
@@ -50,7 +49,6 @@ export default async function DashboardPage() {
     projectsResult,
     enrollmentsResult,
     certificatesResult,
-    notificationsResult,
     publishedDatasetsResult,
     scoredSubmissionsResult,
   ] = supabase
@@ -91,12 +89,6 @@ export default async function DashboardPage() {
           .order("issued_at", { ascending: false })
           .limit(4),
         supabase
-          .from("notifications")
-          .select("id, title, body, link, created_at, is_read")
-          .eq("profile_id", userId)
-          .order("created_at", { ascending: false })
-          .limit(4),
-        supabase
           .from("datasets")
           .select("id", { count: "exact", head: true })
           .eq("uploaded_by", userId)
@@ -124,7 +116,6 @@ export default async function DashboardPage() {
     enrolled_at: string;
     courses: { title: string; slug: string } | null;
   }[];
-  const notifications = notificationsResult?.data ?? [];
 
   const activity: ActivityItem[] = [
     ...submissions.map((sub) => ({
@@ -254,10 +245,10 @@ export default async function DashboardPage() {
       <section className="overflow-hidden rounded-xl border border-emerald-900 bg-emerald-950 bg-green-dots px-4 py-4 text-white shadow-card sm:p-6">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.15em] text-emerald-300 sm:text-[11px]">
-                Workspace overview
-              </span>
+            <h1 className="text-lg font-semibold tracking-tight text-white sm:text-2xl">
+              Welcome back, {firstName}
+            </h1>
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               {profileStatus && !profileStatus.complete ? (
                 <Link
                   href="/dashboard/profile"
@@ -274,15 +265,10 @@ export default async function DashboardPage() {
               )}
             </div>
 
-            <h1 className="mt-1.5 text-lg font-semibold tracking-tight text-white sm:text-2xl">
-              Welcome back, {firstName}
-            </h1>
-            <p className="mt-1 max-w-xl text-[13px] leading-5 text-white/80 sm:text-sm">
-              {session.profile.professional_title
-                ? `${session.profile.professional_title} · ${session.profile.country}${
-                    session.profile.state ? `, ${session.profile.state}` : ""
-                  }`
-                : "Manage your datasets, competition submissions, courses and research in one organised workspace."}
+            <p className="mt-2 truncate text-[13px] leading-5 text-white/80 sm:text-sm">
+              {[session.profile.professional_title, session.profile.country, session.profile.state]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
           </div>
 
@@ -469,49 +455,6 @@ export default async function DashboardPage() {
         {/* Secondary Column: Inbox & Reputation */}
         <div className="space-y-3 sm:space-y-4">
           <div className="hidden sm:block">{profilePanel}</div>
-
-          <AccountPanel
-            title="Notifications"
-            icon={<Bell className="h-4 w-4 text-emerald-600" />}
-            action={{ href: "/notifications", label: "Inbox" }}
-            bodyClassName="p-3 sm:p-4"
-          >
-            {notifications.length === 0 ? (
-              <p className="py-3 text-center text-xs text-slate-500">
-                You are all caught up — no new notifications.
-              </p>
-            ) : (
-              <ul className="space-y-1.5">
-                {notifications.map((notification) => (
-                  <li key={notification.id}>
-                    <Link
-                      href={notification.link ?? "/notifications"}
-                      className={`block rounded-lg px-3 py-2 transition-colors ${
-                        notification.is_read
-                          ? "hover:bg-slate-50"
-                          : "bg-emerald-50 hover:bg-emerald-100"
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <span className="text-xs font-semibold text-slate-900">
-                          {notification.title}
-                        </span>
-                        {!notification.is_read ? (
-                          <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-emerald-500" />
-                        ) : null}
-                      </div>
-                      <p className="mt-0.5 line-clamp-2 text-xs leading-5 text-slate-600">
-                        {notification.body}
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-slate-400">
-                        {formatRelative(notification.created_at)}
-                      </p>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </AccountPanel>
 
           <AccountPanel
             title="Reputation"

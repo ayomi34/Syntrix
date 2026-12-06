@@ -19,21 +19,10 @@ export default async function AiLabLayout({ children }: { children: React.ReactN
   }
 
   return (
-    <Container className="py-8">
-      <header className="mb-5">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">AI Lab</h1>
-          <p className="text-xs text-slate-500">
-            Signed in as <span className="font-medium text-slate-700">@{session.profile.username}</span>
-          </p>
-        </div>
-        <p className="mt-1 max-w-2xl text-sm leading-6 text-slate-600">
-          Statistics, Python, SQL, charts and reports on your own data. Every number is computed by the
-          SYNTRIX engine; the model plans and explains.
-        </p>
-      </header>
+    <Container className="py-4 sm:py-6">
+      <h1 className="sr-only">AI Lab</h1>
       <LabTabs />
-      <details className="mt-4 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs leading-6 text-slate-600 shadow-card">
+      <details className="mt-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs leading-6 text-slate-600 shadow-card">
         <summary className="cursor-pointer font-medium text-slate-700">
           What data leaves SYNTRIX? (Nigeria Data Protection Act 2023)
         </summary>
@@ -58,7 +47,7 @@ export default async function AiLabLayout({ children }: { children: React.ReactN
           </li>
         </ul>
       </details>
-      <div className="mt-5">{children}</div>
+      <div className="mt-4">{children}</div>
     </Container>
   );
 }

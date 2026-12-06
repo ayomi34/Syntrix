@@ -6,10 +6,10 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   ChevronDown,
+  Compass,
   Database,
   FolderKanban,
   GraduationCap,
-  Hash,
   LayoutDashboard,
   LogOut,
   Search,
@@ -116,11 +116,13 @@ export function HeaderNav({
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
+  const [exploreOpen, setExploreOpen] = React.useState(false);
   const [query, setQuery] = React.useState("");
 
   React.useEffect(() => {
     setMobileOpen(false);
     setSearchOpen(false);
+    setExploreOpen(false);
   }, [pathname]);
 
   React.useEffect(() => {
@@ -280,18 +282,33 @@ export function HeaderNav({
                     </Link>
                   </DropdownMenuItem>
 
-                  {/* Browse the platform */}
+                  {/* Browse the platform — one entry that opens in place,
+                      instead of a long list of every section. */}
                   <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="px-2 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-                    Explore
-                  </DropdownMenuLabel>
-                  {NAV_GROUPS.flatMap((group) => group.items).map((item) => (
-                    <DropdownMenuItem key={item.href} asChild>
-                      <Link href={item.href}>
-                        <Hash className="h-4 w-4" /> {item.label}
-                      </Link>
-                    </DropdownMenuItem>
-                  ))}
+                  <DropdownMenuItem
+                    onSelect={(event) => {
+                      event.preventDefault();
+                      setExploreOpen((open) => !open);
+                    }}
+                    aria-expanded={exploreOpen}
+                  >
+                    <Compass className="h-4 w-4" /> Explore
+                    <ChevronDown
+                      className={cn(
+                        "ml-auto h-3.5 w-3.5 text-slate-400 transition-transform duration-150",
+                        exploreOpen ? "rotate-180" : null
+                      )}
+                    />
+                  </DropdownMenuItem>
+                  {exploreOpen ? (
+                    <div className="mb-1 ml-3 border-l border-slate-200 pl-1.5">
+                      {NAV_GROUPS.flatMap((group) => group.items).map((item) => (
+                        <DropdownMenuItem key={item.href} asChild>
+                          <Link href={item.href}>{item.label}</Link>
+                        </DropdownMenuItem>
+                      ))}
+                    </div>
+                  ) : null}
 
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>

@@ -16,13 +16,6 @@ export default async function SqlPage() {
   await requireSession();
   return (
     <div className="space-y-3">
-      <div>
-        <h2 className="text-lg font-semibold text-slate-900">SQL assistant</h2>
-        <p className="text-sm text-slate-600">
-          Generate, explain and optimise SQL, then run it read only against a sandboxed SQLite copy of your dataset. The
-          SYNTRIX database is never exposed to these queries.
-        </p>
-      </div>
       <Suspense fallback={<p className="text-sm text-slate-500">Loading the SQL workbench…</p>}>
         <CodeWorkbench
           language="sql"
@@ -38,13 +31,9 @@ export default async function SqlPage() {
           placeholder="Ask for SQL, paste a query to explain, or describe what you want to calculate…"
           starter={STARTER}
           emptyState={
-            <div className="rounded-lg bg-slate-50 p-3 text-xs leading-5 text-slate-600">
-              <p className="font-medium text-slate-800">Your dataset becomes a table called dataset.</p>
-              <p className="mt-1">
-                Only SELECT statements are accepted. PRAGMA, ATTACH, DDL, writes and multiple statements are rejected, and
-                queries are time limited with capped result sets.
-              </p>
-            </div>
+            <p className="text-xs leading-5 text-slate-500">
+              Your dataset is the table <code className="rounded bg-slate-100 px-1">dataset</code>. SELECT statements only.
+            </p>
           }
         />
       </Suspense>

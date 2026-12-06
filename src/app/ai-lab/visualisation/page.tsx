@@ -11,12 +11,6 @@ export default async function VisualisationPage() {
   await requireSession();
   return (
     <div className="space-y-3">
-      <div>
-        <h2 className="text-lg font-semibold text-slate-900">Visualisation studio</h2>
-        <p className="text-sm text-slate-600">
-          Describe a chart; the model chooses the encoding and the engine draws it from real values. Export as PNG or SVG.
-        </p>
-      </div>
       <Suspense fallback={<p className="text-sm text-slate-500">Loading the studio…</p>}>
         <ChartStudio models={modelsForClient()} />
       </Suspense>
