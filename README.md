@@ -174,9 +174,11 @@ green-grey neutral ramp for text, borders and surfaces.
   lift + green border on hover.
 * **Navigation.** A slim white header with a green active underline, an inline
   search field on wide screens and a slide-down panel on phones. There is no
-  fixed bottom tab bar: pages own their little navigation. In the account area
-  the sidebar folds into an expandable "Workspace" menu on phones
-  (`src/components/dashboard/mobile-workspace-nav.tsx`).
+  fixed bottom tab bar: pages own their little navigation. Signed-in members
+  have exactly **one** phone menu — the header avatar menu, which carries the
+  account destinations plus the public sections; the sidebar rail is desktop
+  only and no menu button is shown beside the avatar. Visitors who are not
+  signed in keep the menu (☰) button, since they have no account menu.
 * **Discovery pages.** A sticky filter rail on desktop
   (`src/components/datasets/dataset-filters.tsx`) that becomes a bottom sheet
   on phones, plus Kaggle-style underline tabs for status and level filters.

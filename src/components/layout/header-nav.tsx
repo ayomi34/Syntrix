@@ -6,10 +6,12 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   Bell,
   ChevronDown,
+  Database,
   FolderKanban,
+  GraduationCap,
+  Hash,
   LayoutDashboard,
   LogOut,
-  Menu,
   Search,
   Settings,
   Shield,
@@ -74,6 +76,23 @@ type HeaderProfile = Pick<
   Profile,
   "id" | "username" | "full_name" | "avatar_url" | "role" | "points"
 > | null;
+
+/** Three-line menu glyph, used only for the signed-out mobile drawer. */
+function MenuIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      aria-hidden="true"
+      className="h-5 w-5"
+    >
+      <path d="M3 6h18M3 12h18M3 18h18" />
+    </svg>
+  );
+}
 
 function isActive(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -198,31 +217,46 @@ export function HeaderNav({
                     <ChevronDown className="hidden h-3.5 w-3.5 text-slate-400 sm:block" />
                   </button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-60">
+                <DropdownMenuContent align="end" className="w-64">
                   <DropdownMenuLabel>
-                    <span className="flex flex-col">
-                      <span className="truncate text-sm font-semibold text-slate-900">
-                        {profile.full_name || profile.username}
-                      </span>
-                      <span className="truncate text-xs font-normal text-slate-500">
-                        @{profile.username}
+                    <span className="flex items-center gap-2.5">
+                      <Avatar className="h-8 w-8">
+                        <AvatarImage src={profile.avatar_url ?? undefined} alt="" />
+                        <AvatarFallback>
+                          {getInitials(profile.full_name || profile.username)}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="flex min-w-0 flex-col">
+                        <span className="truncate text-sm font-semibold text-slate-900">
+                          {profile.full_name || profile.username}
+                        </span>
+                        <span className="truncate text-xs font-normal text-slate-500">
+                          @{profile.username}
+                        </span>
                       </span>
                     </span>
                   </DropdownMenuLabel>
                   <DropdownMenuSeparator />
+
+                  {/* Your workspace */}
                   <DropdownMenuItem asChild>
                     <Link href="/dashboard">
                       <LayoutDashboard className="h-4 w-4" /> Dashboard
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href="/datasets/new">
-                      <Upload className="h-4 w-4" /> Upload dataset
+                    <Link href="/notifications">
+                      <Bell className="h-4 w-4" /> Notifications
+                      {notificationCount > 0 ? (
+                        <span className="ml-auto rounded-full bg-emerald-500 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+                          {notificationCount > 9 ? "9+" : notificationCount}
+                        </span>
+                      ) : null}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
-                    <Link href={`/people/${profile.username}`}>
-                      <User className="h-4 w-4" /> Public profile
+                    <Link href="/dashboard/datasets">
+                      <Database className="h-4 w-4" /> My datasets
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
@@ -236,19 +270,46 @@ export function HeaderNav({
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>
+                    <Link href="/dashboard/learning">
+                      <GraduationCap className="h-4 w-4" /> My learning
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
                     <Link href="/dashboard/settings">
                       <Settings className="h-4 w-4" /> Settings
                     </Link>
                   </DropdownMenuItem>
+
+                  {/* Browse the platform */}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuLabel className="px-2 pb-1 pt-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+                    Explore
+                  </DropdownMenuLabel>
+                  {NAV_GROUPS.flatMap((group) => group.items).map((item) => (
+                    <DropdownMenuItem key={item.href} asChild>
+                      <Link href={item.href}>
+                        <Hash className="h-4 w-4" /> {item.label}
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem asChild>
+                    <Link href="/datasets/new">
+                      <Upload className="h-4 w-4" /> Upload dataset
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href={`/people/${profile.username}`}>
+                      <User className="h-4 w-4" /> Public profile
+                    </Link>
+                  </DropdownMenuItem>
                   {isAdmin ? (
-                    <>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem asChild>
-                        <Link href="/admin">
-                          <Shield className="h-4 w-4" /> Administration
-                        </Link>
-                      </DropdownMenuItem>
-                    </>
+                    <DropdownMenuItem asChild>
+                      <Link href="/admin">
+                        <Shield className="h-4 w-4" /> Administration
+                      </Link>
+                    </DropdownMenuItem>
                   ) : null}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onSelect={signOut}>
@@ -271,15 +332,20 @@ export function HeaderNav({
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={() => setMobileOpen((open) => !open)}
-            className="ml-0.5 inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 lg:hidden"
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileOpen}
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          {/* Visitors who are not signed in have no account menu, so they keep a
+              menu button. Members use the avatar menu instead — one drawer, not
+              two competing ones. */}
+          {!signedIn ? (
+            <button
+              type="button"
+              onClick={() => setMobileOpen((open) => !open)}
+              className="ml-0.5 inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 lg:hidden"
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              aria-expanded={mobileOpen}
+            >
+              {mobileOpen ? <X className="h-5 w-5" /> : <MenuIcon />}
+            </button>
+          ) : null}
         </div>
       </div>
 
@@ -302,7 +368,7 @@ export function HeaderNav({
         </div>
       ) : null}
 
-      {mobileOpen ? (
+      {mobileOpen && !signedIn ? (
         <nav
           className="max-h-[calc(100vh-3.5rem)] animate-slide-down overflow-y-auto border-t border-slate-200 bg-white px-4 pb-6 pt-3 lg:hidden"
           aria-label="Mobile"
