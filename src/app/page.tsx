@@ -3,10 +3,9 @@ import { redirect } from "next/navigation";
 import { GraduationCap, Trophy } from "lucide-react";
 import { Container } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
-import { Hero, type HeroActivityItem } from "@/components/landing/hero";
+import { Hero, type HeroIndicator } from "@/components/landing/hero";
 import { SectionHeading } from "@/components/landing/section-heading";
 import { SourceMarquee } from "@/components/landing/source-marquee";
-import { LiveEconomy } from "@/components/landing/live-economy";
 import { getNigeriaSnapshot } from "@/lib/live-data";
 import {
   DatasetShowcase,
@@ -63,7 +62,13 @@ export default async function HomePage() {
     courses: 0,
     members: 0,
   };
-  let live: HeroActivityItem[] = [];
+  let live: {
+    id: string;
+    title: string;
+    href: string;
+    meta: string;
+    time: string;
+  }[] = [];
   let trending: ShowcaseDataset[] = [];
   let recent: ShowcaseDataset[] = [];
   let catalogue: ShowcaseDataset[] = [];
@@ -150,7 +155,6 @@ export default async function HomePage() {
       id: comp.id,
       title: comp.title,
       href: `/competitions/${comp.slug}`,
-      tag: "Competition",
       meta: comp.prize_amount_ngn
         ? `${formatNaira(comp.prize_amount_ngn)} prize · ${comp.participant_count} participants`
         : `${comp.participant_count} participants · ${comp.evaluation_metric.toUpperCase()}`,
@@ -180,64 +184,42 @@ export default async function HomePage() {
   const marqueeSources =
     sources.length > 0 ? sources : TRUSTED_SOURCES.slice(0, 12);
 
-  // The hero rail shows whatever is happening on the platform right now —
-  // open competitions first, then the newest datasets and courses.
-  const activity: HeroActivityItem[] = [
-    ...live,
-    ...recent.slice(0, 4).map((dataset) => ({
-      id: dataset.id,
-      title: dataset.title,
-      href: `/datasets/${dataset.slug}`,
-      tag: "Dataset",
-      meta: `${dataset.source} · ${dataset.coverage}`,
-      time: `Added ${dataset.updated}`,
-    })),
-    ...courses.slice(0, 3).map((course) => ({
-      id: course.slug,
-      title: course.title,
-      href: `/learning/${course.slug}`,
-      tag: "Course",
-      meta: `${course.category} · ${course.duration_hours} hours`,
-      time: "New course",
-    })),
-  ];
-
-  // Live macro indicators. Failure here only removes the band — it never
-  // blocks the rest of the landing page.
+  // Live macro indicators. Failure here only empties the hero panel — it
+  // never blocks the rest of the landing page.
   const snapshot = await getNigeriaSnapshot();
 
-  const statTiles = [
-    { value: stats.datasets.toLocaleString("en-NG"), label: "Curated datasets" },
-    { value: stats.competitions.toLocaleString("en-NG"), label: "Open competitions" },
-    { value: stats.courses.toLocaleString("en-NG"), label: "Learning courses" },
-    { value: stats.members.toLocaleString("en-NG"), label: "Registered members" },
-  ];
+  // The hero panel carries the indicators that matter most to a first visit:
+  // output, prices, people and the naira. Anything missing simply drops out.
+  const PRIORITY = ["gdp", "inflation", "population", "fx"];
+  const rank = (key: string) => {
+    const index = PRIORITY.indexOf(key);
+    return index === -1 ? PRIORITY.length : index;
+  };
+  const heroIndicators: HeroIndicator[] = [...snapshot]
+    .sort((a, b) => rank(a.key) - rank(b.key))
+    .map((metric) => ({
+      key: metric.key,
+      label: metric.label,
+      value: metric.value,
+      hint: metric.hint,
+      period: metric.period,
+    }));
 
   return (
     <>
-      {/* ── Hero ───────────────────────────────────────────────────────── */}
-      <Hero activity={activity} />
+      {/* ── Hero: promise, search and the live indicators ──────────────── */}
+      <Hero
+        stats={{
+          datasets: stats.datasets,
+          competitions: stats.competitions,
+          courses: stats.courses,
+          members: stats.members,
+        }}
+        indicators={heroIndicators}
+      />
 
       {/* ── Sources ────────────────────────────────────────────────────── */}
       <SourceMarquee label="Data sources" />
-
-      {/* ── Live Nigerian indicators ───────────────────────────────────── */}
-      <LiveEconomy metrics={snapshot} />
-
-      <section className="border-b border-slate-200 bg-white">
-        <Container>
-          <div className="grid grid-cols-2 sm:grid-cols-4">
-            {statTiles.map((tile) => (
-              <div key={tile.label} className="px-4 py-5 text-center">
-                <p className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">
-                  {tile.value}
-                </p>
-                <p className="mt-0.5 text-xs text-slate-500">{tile.label}</p>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
 
       {/* ── Featured datasets ──────────────────────────────────────────── */}
       <section className="section bg-white">
