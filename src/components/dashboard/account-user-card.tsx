@@ -17,45 +17,21 @@ const ROLE_LABELS: Record<string, string> = {
 };
 
 /**
- * Compact identity card anchoring the dashboard sidebar.
+ * Compact identity card anchoring the dashboard rail — desktop only.
  */
-export function AccountUserCard({
-  profile,
-  unread,
-}: {
-  profile: Profile;
-  unread?: number;
-}) {
+export function AccountUserCard({ profile }: { profile: Profile }) {
   const location = [profile.state, profile.country].filter(Boolean).join(", ");
   const roleLabel =
     ROLE_LABELS[profile.role] ?? profile.role.replace(/_/g, " ");
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-      {/* Dark-green dotted identity band — desktop */}
-      <div className="relative hidden h-12 bg-emerald-950 bg-green-dots lg:block" />
+    <div className="hidden overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card lg:block">
+      {/* Dark-green dotted identity band */}
+      <div className="relative h-12 bg-emerald-950 bg-green-dots" />
 
-      {/* Mobile: one quiet meta line. The page heading already greets the
-          member by name, so this strip only carries points and unread mail. */}
-      <div className="flex items-center justify-between gap-3 px-3.5 py-2 lg:hidden">
-        <p className="truncate text-xs text-slate-500">
-          {location ? `${location} · ` : ""}@{profile.username}
-        </p>
-        <div className="flex shrink-0 items-center gap-2">
-          <Badge variant="default">{formatNumber(profile.points)} pts</Badge>
-          {unread && unread > 0 ? (
-            <Link
-              href="/notifications"
-              className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold text-white"
-            >
-              {unread} new
-            </Link>
-          ) : null}
-        </div>
-      </div>
-
-      {/* Desktop: clean, compact card */}
-      <div className="hidden lg:block">
+      {/* Desktop identity card: the page hero greets the member on phones, so
+          this whole card is desktop-only. */}
+      <div>
         <div className="-mt-6 px-3.5 pb-3.5">
           <div className="flex items-end justify-between gap-2">
             <Avatar className="h-12 w-12 border-2 border-white shadow-sm">

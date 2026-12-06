@@ -65,7 +65,7 @@ export default async function DashboardProfilePage() {
               <li key={certificate.id}>
                 <Link
                   href={`/certificates/${certificate.code}`}
-                  className="flex items-center justify-between gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-slate-50"
+                  className="flex min-w-0 items-center justify-between gap-3 rounded-lg px-2 py-2 transition-colors hover:bg-slate-50"
                 >
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium text-slate-800">

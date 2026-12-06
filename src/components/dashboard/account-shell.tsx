@@ -34,13 +34,14 @@ export async function AccountShell({
     <div className="flex-1 bg-slate-50/60">
       <Container className="py-3 sm:py-5 lg:py-7">
         <div className="grid gap-3 sm:gap-4 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-7">
-          <aside className="space-y-2.5 lg:sticky lg:top-[4.5rem] lg:space-y-3.5 lg:self-start">
-            {/* Phones get the header avatar menu; only the identity strip stays. */}
-            <AccountUserCard profile={context.profile} unread={unread} />
+          {/* Phones have no rail at all: the header avatar menu is the single
+              navigation and the page content starts straight away. */}
+          <aside className="hidden space-y-3.5 lg:sticky lg:top-[4.5rem] lg:block lg:self-start">
+            <AccountUserCard profile={context.profile} />
             <DashboardNav role={context.profile.role} unread={unread} />
           </aside>
 
-          <div className="min-w-0">{children}</div>
+          <div className="min-w-0 max-w-full overflow-x-clip">{children}</div>
         </div>
       </Container>
     </div>
