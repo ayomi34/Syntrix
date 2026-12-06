@@ -219,7 +219,7 @@ export default async function HomePage() {
       <Hero activity={activity} />
 
       {/* ── Sources ────────────────────────────────────────────────────── */}
-      <SourceMarquee sources={marqueeSources} label="Data sources" />
+      <SourceMarquee label="Data sources" />
 
       {/* ── Live Nigerian indicators ───────────────────────────────────── */}
       <LiveEconomy metrics={snapshot} />

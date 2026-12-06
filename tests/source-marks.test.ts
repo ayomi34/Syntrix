@@ -1,75 +1,65 @@
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { sourceInitials, sourceWordmark, knownWordmarks } from "../src/lib/source-marks.ts";
-import { TRUSTED_SOURCES } from "../src/lib/constants.ts";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { SOURCE_LOGOS, sourceLogo, sourceLogoKey } from "../src/lib/source-marks.ts";
 
 /**
- * Tests for the source wordmarks.
+ * Tests for the source logos.
  *
- * The band is fed publisher names from the database, so every name that ships
- * in TRUSTED_SOURCES must resolve to typeset text, and unknown names must
- * still produce a readable mark rather than an empty slot.
+ * The band shows ten image marks, so the things that can silently break are a
+ * missing file on disk and a publisher that no longer maps to its mark.
  */
 
-describe("sourceWordmark", () => {
-  test("resolves every trusted publisher to typeset text", () => {
-    for (const name of TRUSTED_SOURCES) {
-      const mark = sourceWordmark(name);
-      assert.ok(mark.lines.length > 0, `${name} has no lines`);
-      for (const line of mark.lines) {
-        assert.ok(line.trim().length > 0, `${name} has an empty line`);
-      }
-      assert.ok(
-        ["bold", "track", "stack", "mono"].includes(mark.style),
-        `${name} has an unknown style: ${mark.style}`
-      );
-      assert.equal(mark.full, name);
+const SOURCES_DIR = join(process.cwd(), "public", "sources");
+
+describe("SOURCE_LOGOS", () => {
+  test("shows all ten agencies", () => {
+    assert.equal(SOURCE_LOGOS.length, 10);
+    assert.deepEqual(
+      SOURCE_LOGOS.map((logo) => logo.key),
+      ["nbs", "cbn", "npc", "nimet", "fao", "jamb", "waec", "frsc", "unicef", "worldbank"]
+    );
+  });
+
+  test("every logo file exists on disk", () => {
+    for (const logo of SOURCE_LOGOS) {
+      const file = join(SOURCES_DIR, `${logo.key}.png`);
+      assert.ok(existsSync(file), `missing logo file: ${file}`);
     }
   });
 
-  test("uses the publisher's own name, not a long official title", () => {
-    const nbs = sourceWordmark("National Bureau of Statistics (NBS)");
-    assert.deepEqual(nbs.lines, ["NBS"]);
-    assert.equal(nbs.style, "mono");
-    assert.equal(nbs.domain, "nigerianstat.gov.ng");
-    assert.equal(nbs.note, "Statistics");
-
-    assert.deepEqual(sourceWordmark("World Bank").lines, ["World Bank"]);
-  });
-
-  test("stacks the long institutional titles onto two lines", () => {
-    const mark = sourceWordmark("Federal Ministry of Agriculture and Food Security");
-    assert.equal(mark.style, "stack");
-    assert.equal(mark.lines.length, 2);
-    assert.equal(mark.note, "Federal Ministry");
-  });
-
-  test("falls back to a plain monogram for an unmapped publisher", () => {
-    const mark = sourceWordmark("Federal Ministry of Health");
-    assert.deepEqual(mark.lines, ["FMH"]);
-    assert.equal(mark.style, "mono");
-    assert.equal(mark.domain, "");
-  });
-
-  test("every hand-written mark is reachable from the trusted list", () => {
-    const trusted = new Set<string>(TRUSTED_SOURCES);
-    for (const name of knownWordmarks()) {
-      assert.ok(trusted.has(name), `${name} is not in TRUSTED_SOURCES`);
-    }
+  test("no two logos share a key", () => {
+    const keys = SOURCE_LOGOS.map((logo) => logo.key);
+    assert.equal(new Set(keys).size, keys.length);
   });
 });
 
-describe("sourceInitials", () => {
-  test("skips connective words", () => {
-    assert.equal(sourceInitials("Ministry of Finance and Budget"), "MFB");
+describe("sourceLogo", () => {
+  test("matches the official publisher names from the database", () => {
+    assert.equal(sourceLogoKey("National Bureau of Statistics (NBS)"), "nbs");
+    assert.equal(sourceLogoKey("Central Bank of Nigeria (CBN)"), "cbn");
+    assert.equal(sourceLogoKey("National Population Commission (NPC)"), "npc");
+    assert.equal(sourceLogoKey("Nigerian Meteorological Agency (NiMet)"), "nimet");
+    assert.equal(sourceLogoKey("Federal Road Safety Corps (FRSC)"), "frsc");
+    assert.equal(sourceLogoKey("World Bank"), "worldbank");
+    assert.equal(sourceLogoKey("UNICEF"), "unicef");
   });
 
-  test("caps at four letters", () => {
-    assert.equal(sourceInitials("One Two Three Four Five Six"), "OTTF");
+  test("matches bare acronyms and lower case", () => {
+    assert.equal(sourceLogoKey("nbs"), "nbs");
+    assert.equal(sourceLogoKey("JAMB"), "jamb");
+    assert.equal(sourceLogoKey("West African Examinations Council"), "waec");
   });
 
-  test("handles single words and punctuation", () => {
-    assert.equal(sourceInitials("Reuters"), "REU");
-    assert.equal(sourceInitials("  (Parenthetical)  "), "PAR");
+  test("returns null for a publisher with no mark", () => {
+    assert.equal(sourceLogo("Federal Ministry of Health"), null);
+  });
+
+  test("keeps the full name for the accessible label", () => {
+    const logo = sourceLogo("Central Bank of Nigeria (CBN)");
+    assert.ok(logo);
+    assert.equal(logo.full, "Central Bank of Nigeria (CBN)");
+    assert.equal(logo.key, "cbn");
   });
 });
