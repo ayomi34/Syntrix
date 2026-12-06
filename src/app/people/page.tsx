@@ -78,7 +78,7 @@ export default async function PeoplePage({
                 <p className="mb-4 text-sm text-slate-500">
                   {total.toLocaleString("en-NG")} member{total === 1 ? "" : "s"}
                 </p>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {profiles.map((profile) => (
                     <Link
                       key={profile.id}

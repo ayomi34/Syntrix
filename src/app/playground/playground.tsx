@@ -364,7 +364,7 @@ export function Playground({
   return (
     <div className="space-y-6">
       <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-card sm:p-5">
-        <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
           <div className="space-y-1.5">
             <label htmlFor="playground-dataset" className="block text-sm font-medium text-slate-700">
               Dataset
@@ -488,7 +488,7 @@ export function Playground({
             </TabsContent>
 
             <TabsContent value="charts" className="mt-4 space-y-4">
-              <div className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-card sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-card sm:grid-cols-3">
                 <div className="space-y-1.5">
                   <label htmlFor="chart-column" className="block text-sm font-medium text-slate-700">
                     Numeric column
@@ -558,7 +558,7 @@ export function Playground({
                 </div>
               </div>
 
-              <div className="grid gap-4 lg:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <HistogramChart
                   title={`Distribution of ${chartColumn}`}
                   subtitle={`${histogramBins.reduce((sum, bin) => sum + bin.count, 0).toLocaleString()} values in 12 bins`}

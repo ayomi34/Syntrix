@@ -250,7 +250,7 @@ export default async function PublicProfilePage({
                       title="Featured projects"
                       count={projectCount}
                     >
-                      <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {projects.slice(0, 4).map((project) => (
                           <ProfileProjectCard key={project.id} project={project} />
                         ))}
@@ -332,7 +332,7 @@ export default async function PublicProfilePage({
             {activeTab === "projects" ? (
               projects.length > 0 ? (
                 <ProfilePanel icon={FolderKanban} title="Portfolio projects" count={projectCount}>
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {projects.map((project) => (
                       <ProfileProjectCard key={project.id} project={project} />
                     ))}

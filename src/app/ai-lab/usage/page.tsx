@@ -97,7 +97,7 @@ export default async function UsagePage() {
         ) : null}
       </section>
 
-      <section className="grid gap-3 sm:grid-cols-2">
+      <section className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
           <h2 className="text-sm font-semibold text-slate-900">SYNTRIX AI Engine</h2>
           <p className="mt-1 text-xs text-slate-600">

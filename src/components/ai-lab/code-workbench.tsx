@@ -116,7 +116,7 @@ export function CodeWorkbench({
   return (
     <div className="space-y-4">
       <section className="rounded-xl border border-slate-200 bg-white p-3 shadow-card">
-        <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
           <DatasetPicker
             datasets={datasets}
             value={datasetId}
@@ -141,7 +141,7 @@ export function CodeWorkbench({
         </div>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <AiChatPanel
           tool={language}
           datasetId={datasetId}

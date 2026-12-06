@@ -129,7 +129,7 @@ export default async function CoursePage({ params }: { params: { slug: string } 
             / {course.category}
           </nav>
 
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr),320px] lg:gap-10">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr),320px] lg:gap-10">
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="muted">{course.category}</Badge>
@@ -300,7 +300,7 @@ export default async function CoursePage({ params }: { params: { slug: string } 
       </div>
 
       <Container className="py-8">
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr),320px] lg:gap-10">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr),320px] lg:gap-10">
           <div className="space-y-6">
             {course.learning_objectives.length > 0 ? (
               <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-card sm:p-6">

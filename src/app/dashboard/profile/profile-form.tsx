@@ -297,7 +297,7 @@ export function ProfileForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       {/* ── Guidance row ─────────────────────────────────────────── */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ProfileStrength values={form} skills={skills} interests={interests} />
         <ProfilePreview profile={profile} values={form} />
       </div>
@@ -329,7 +329,7 @@ export function ProfileForm({
         title="Identity"
         description="Your name, handle and headline. These are the first details other members see."
       >
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field id="fullName" label="Full name">
             <Input
               id="fullName"
@@ -360,7 +360,7 @@ export function ProfileForm({
             />
           </Field>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field
             id="professionalTitle"
             label="Professional title"
@@ -412,7 +412,7 @@ export function ProfileForm({
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.1em] text-slate-400">
             Where you are
           </p>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Field id="country" label="Country">
               <Select
                 id="country"
@@ -462,7 +462,7 @@ export function ProfileForm({
           <p className="mb-3 text-xs font-semibold uppercase tracking-[0.1em] text-slate-400">
             How people reach you
           </p>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field
               id="phone"
               label="Phone"

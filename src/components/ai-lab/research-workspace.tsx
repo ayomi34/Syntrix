@@ -137,7 +137,7 @@ export function ResearchWorkspace({ models }: { models: { id: string; label: str
   return (
     <div className="space-y-4">
       <ErrorNote message={error} />
-      <div className="grid gap-4 lg:grid-cols-[300px_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[300px_1fr]">
         <aside className="space-y-2 rounded-xl border border-slate-200 bg-white p-3">
           <div className="flex items-center justify-between">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-500">Research projects</h3>

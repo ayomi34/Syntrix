@@ -45,7 +45,7 @@ export default async function CertificatesIndexPage({
         description="Enter the code printed on a certificate, or scan its QR code, to check who earned it and whether it is active."
       />
       <Container className="py-8">
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
           <form action="/certificates" method="get" className="rounded-xl border border-slate-200 bg-white p-4 shadow-card sm:p-5">
             <label htmlFor="code" className="text-sm font-medium text-slate-800">
               Certificate code

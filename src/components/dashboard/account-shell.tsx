@@ -33,7 +33,7 @@ export async function AccountShell({
   return (
     <div className="flex-1 bg-slate-50/60">
       <Container className="py-3 sm:py-5 lg:py-7">
-        <div className="grid gap-3 sm:gap-4 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-7">
+        <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-7">
           {/* Phones have no rail at all: the header avatar menu is the single
               navigation and the page content starts straight away. */}
           <aside className="hidden space-y-3.5 lg:sticky lg:top-[4.5rem] lg:block lg:self-start">

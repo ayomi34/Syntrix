@@ -255,7 +255,7 @@ export function DatasetUploadForm() {
             required
           />
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="category">Category</Label>
             <Select
@@ -286,7 +286,7 @@ export function DatasetUploadForm() {
 
       <section className="space-y-4">
         <h2 className="text-base font-semibold text-slate-900">Source and licence</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="sourceName">Source / publisher</Label>
             <Select
@@ -322,7 +322,7 @@ export function DatasetUploadForm() {
             />
           </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="licence">Licence / terms of use</Label>
             <Select
@@ -393,7 +393,7 @@ export function DatasetUploadForm() {
             onChange={(e) => set("dataQuality", e.target.value)}
           />
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div className="space-y-1.5">
             <Label htmlFor="documentationUrl">Documentation URL</Label>
             <Input

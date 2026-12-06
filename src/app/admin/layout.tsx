@@ -26,7 +26,7 @@ export default async function AdminLayout({
           analytics. Every administrative action is written to the audit log.
         </p>
       </div>
-      <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[220px_1fr]">
         <AdminNav />
         <div className="min-w-0">{children}</div>
       </div>

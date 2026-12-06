@@ -75,7 +75,7 @@ export default async function LibraryPage() {
             Save snippets from the Python or SQL workbench to reuse them later.
           </p>
         ) : (
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {(code.data ?? []).map((snippet) => (
               <article key={snippet.id} className="rounded-xl border border-slate-200 bg-white">
                 <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2">
