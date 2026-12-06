@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import {
+  ArrowUp,
   ArrowUpRight,
   BarChart3,
   Check,
@@ -12,26 +13,24 @@ import {
   FlaskConical,
   Loader2,
   MessageSquare,
+  PanelLeft,
   Plus,
-  Send,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
+  Square,
   Trash2,
   Trophy,
+  X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { Markdown } from "@/components/shared/markdown";
 import type { ChatMessage } from "@/lib/ai/openrouter";
 import { cn } from "@/lib/utils";
 
 type TopicId = "all" | "cleaning" | "python" | "sql" | "statistics" | "competitions";
 
-const TOPICS: {
-  id: TopicId;
-  label: string;
-  icon: typeof Sparkles;
-}[] = [
+const TOPICS: { id: TopicId; label: string; icon: typeof Sparkles }[] = [
   { id: "all", label: "All topics", icon: Sparkles },
   { id: "cleaning", label: "Data cleaning", icon: Database },
   { id: "python", label: "Python & pandas", icon: Code2 },
@@ -43,51 +42,44 @@ const TOPICS: {
 const STARTER_PROMPTS: {
   topic: Exclude<TopicId, "all">;
   category: string;
-  title: string;
   prompt: string;
   icon: typeof Database;
 }[] = [
   {
     topic: "cleaning",
     category: "Data cleaning",
-    title: "Handle survey missing values",
     prompt: "How do I handle missing values in a Nigerian household survey dataset?",
     icon: Database,
   },
   {
-    topic: "competitions",
-    category: "Competitions & ML",
-    title: "RMSE vs MAE for price forecasting",
-    prompt: "Explain RMSE vs MAE for a food price prediction competition.",
-    icon: Trophy,
-  },
-  {
     topic: "python",
-    category: "Python & pandas",
-    title: "Merge state-level CSV files",
-    prompt: "Write a Python snippet to merge two CSVs on state and year cleanly.",
+    category: "Python",
+    prompt: "Write a pandas pipeline that merges state-level CSVs on state and year.",
     icon: Code2,
   },
   {
-    topic: "statistics",
-    category: "Research design",
-    title: "Multi-state sampling strategy",
-    prompt: "What sampling approach fits an empirical study across 3 Nigerian states?",
-    icon: FlaskConical,
-  },
-  {
     topic: "sql",
-    category: "SQL analytics",
-    title: "Month-on-month state trends",
-    prompt: "Write a SQL query using window functions to compute month-on-month price changes by state.",
+    category: "SQL",
+    prompt: "Write a SQL query with window functions for month-on-month price changes by state.",
     icon: BarChart3,
   },
   {
     topic: "statistics",
+    category: "Research design",
+    prompt: "What sampling approach fits an empirical study across three Nigerian states?",
+    icon: FlaskConical,
+  },
+  {
+    topic: "statistics",
     category: "Hypothesis testing",
-    title: "Choose t-test, ANOVA or Chi-square",
     prompt: "When should I use Welch's t-test, one-way ANOVA or a Chi-square test on survey data?",
     icon: FlaskConical,
+  },
+  {
+    topic: "competitions",
+    category: "Competitions",
+    prompt: "Explain RMSE vs MAE for a food price prediction competition.",
+    icon: Trophy,
   },
 ];
 
@@ -102,6 +94,16 @@ const STORAGE_KEY = "syntrix.ai.threads.v1";
 
 function createThreadId() {
   return `thread-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+function relativeTime(iso: string): string {
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return "";
+  const minutes = Math.round((Date.now() - then) / 60000);
+  if (minutes < 1) return "now";
+  if (minutes < 60) return `${minutes}m`;
+  if (minutes < 1440) return `${Math.round(minutes / 60)}h`;
+  return `${Math.round(minutes / 1440)}d`;
 }
 
 export function AiChat({
@@ -124,17 +126,16 @@ export function AiChat({
   const [error, setError] = React.useState<string | null>(null);
   const [usedQuota, setUsedQuota] = React.useState(initialUsed);
   const [copiedIndex, setCopiedIndex] = React.useState<number | null>(null);
-  const scrollContainerRef = React.useRef<HTMLDivElement>(null);
+  const [sidebarOpen, setSidebarOpen] = React.useState(false);
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const textareaRef = React.useRef<HTMLTextAreaElement>(null);
 
-  // Hydrate saved local threads on mount.
   React.useEffect(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       const parsed = JSON.parse(raw) as SavedThread[];
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        setThreads(parsed.slice(0, 15));
-      }
+      if (Array.isArray(parsed) && parsed.length > 0) setThreads(parsed.slice(0, 20));
     } catch {
       // Ignore storage read errors in restricted browsers.
     }
@@ -143,38 +144,47 @@ export function AiChat({
   const persistThreads = React.useCallback((next: SavedThread[]) => {
     setThreads(next);
     try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next.slice(0, 15)));
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next.slice(0, 20)));
     } catch {
       // Ignore quota errors.
     }
   }, []);
 
   React.useEffect(() => {
-    const el = scrollContainerRef.current;
+    const el = scrollRef.current;
     if (!el) return;
     el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [messages, loading]);
+
+  // Grow the composer with the text, up to a comfortable ceiling.
+  React.useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${Math.min(el.scrollHeight, 200)}px`;
+  }, [input]);
 
   function startNewChat() {
     setActiveId(null);
     setMessages([]);
     setError(null);
     setInput("");
+    setSidebarOpen(false);
+    textareaRef.current?.focus();
   }
 
   function selectThread(thread: SavedThread) {
     setActiveId(thread.id);
     setMessages(thread.messages);
     setError(null);
+    setSidebarOpen(false);
   }
 
   function deleteThread(id: string, event: React.MouseEvent) {
     event.stopPropagation();
     const next = threads.filter((t) => t.id !== id);
     persistThreads(next);
-    if (activeId === id) {
-      startNewChat();
-    }
+    if (activeId === id) startNewChat();
   }
 
   async function copyMessage(content: string, index: number) {
@@ -228,17 +238,12 @@ export function AiChat({
       const firstUserPrompt =
         completed.find((m) => m.role === "user")?.content ?? "Conversation";
       const title =
-        firstUserPrompt.length > 52
-          ? `${firstUserPrompt.slice(0, 52)}…`
-          : firstUserPrompt;
-      const updatedThread: SavedThread = {
-        id: threadId,
-        title,
-        updatedAt: new Date().toISOString(),
-        messages: completed,
-      };
+        firstUserPrompt.length > 60 ? `${firstUserPrompt.slice(0, 60)}…` : firstUserPrompt;
+      persistThreads([
+        { id: threadId, title, updatedAt: new Date().toISOString(), messages: completed },
+        ...threads.filter((t) => t.id !== threadId),
+      ]);
       setActiveId(threadId);
-      persistThreads([updatedThread, ...threads.filter((t) => t.id !== threadId)]);
     } catch {
       setError("Network error. Check your connection and try again.");
       setMessages(previousMessages);
@@ -253,320 +258,414 @@ export function AiChat({
       ? STARTER_PROMPTS.slice(0, 4)
       : STARTER_PROMPTS.filter((item) => item.topic === topic);
 
-  const activeTitle =
-    threads.find((t) => t.id === activeId)?.title ?? "New analytical session";
+  const remaining = Math.max(dailyLimit - usedQuota, 0);
+  const firstName = username ? username.replace(/[._-]+/g, " ") : "";
+
+  const threadList = (
+    <>
+      <button
+        type="button"
+        onClick={startNewChat}
+        className="flex w-full items-center gap-2 rounded-lg bg-emerald-500 px-3 py-2 text-[13px] font-semibold text-emerald-950 transition-colors hover:bg-emerald-400"
+      >
+        <Plus className="h-4 w-4" /> New chat
+      </button>
+
+      <p className="mt-4 px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-300/80">
+        Recent
+      </p>
+      {threads.length === 0 ? (
+        <p className="mt-1.5 px-1 text-[11px] leading-5 text-emerald-100/60">
+          Your questions in this browser will appear here.
+        </p>
+      ) : (
+        <ul className="mt-1.5 max-h-[42vh] space-y-0.5 overflow-y-auto pr-0.5">
+          {threads.map((thread) => {
+            const active = thread.id === activeId;
+            return (
+              <li key={thread.id}>
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => selectThread(thread)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      selectThread(thread);
+                    }
+                  }}
+                  className={cn(
+                    "group flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-[12.5px] transition-colors",
+                    active
+                      ? "bg-white/15 font-medium text-white"
+                      : "text-emerald-50/80 hover:bg-white/10 hover:text-white"
+                  )}
+                >
+                  <MessageSquare className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                  <span className="min-w-0 flex-1 truncate">{thread.title}</span>
+                  <span className="shrink-0 text-[10px] text-emerald-200/50 group-hover:hidden">
+                    {relativeTime(thread.updatedAt)}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={(event) => deleteThread(thread.id, event)}
+                    aria-label="Delete conversation"
+                    className="hidden shrink-0 rounded p-0.5 text-emerald-200/70 hover:bg-white/15 hover:text-white group-hover:block"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                  </button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      <p className="mt-4 px-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-emerald-300/80">
+        Focus
+      </p>
+      <ul className="mt-1.5 flex flex-wrap gap-1">
+        {TOPICS.map((item) => {
+          const active = topic === item.id;
+          return (
+            <li key={item.id}>
+              <button
+                type="button"
+                onClick={() => setTopic(item.id)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                  active
+                    ? "border-emerald-400 bg-emerald-500/25 text-white"
+                    : "border-white/15 text-emerald-100/80 hover:border-white/30 hover:text-white"
+                )}
+              >
+                <item.icon className="h-3 w-3" />
+                {item.label}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
 
   return (
-    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[268px_minmax(0,1fr)] lg:gap-6">
-      {/* Left Workspace Rail */}
-      <aside className="flex flex-col gap-4 lg:sticky lg:top-[4.5rem] lg:self-start">
-        <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-card">
-          <Button onClick={startNewChat} className="w-full justify-center gap-2">
-            <Plus className="h-4 w-4" />
-            New conversation
-          </Button>
-
-          {/* Saved Conversations */}
-          <div className="mt-4">
-            <div className="flex items-center justify-between px-1">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-                Recent chats
-              </p>
-              <span className="text-[11px] text-slate-400">{threads.length}</span>
-            </div>
-
-            {threads.length === 0 ? (
-              <p className="mt-2 rounded-lg bg-slate-50 px-3 py-3 text-xs leading-5 text-slate-500">
-                Your recent questions in this browser appear here for quick access.
-              </p>
-            ) : (
-              <ul className="mt-2 max-h-52 space-y-1 overflow-y-auto pr-0.5">
-                {threads.map((thread) => {
-                  const active = thread.id === activeId;
-                  return (
-                    <li key={thread.id}>
-                      <div
-                        role="button"
-                        tabIndex={0}
-                        onClick={() => selectThread(thread)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" || e.key === " ") {
-                            e.preventDefault();
-                            selectThread(thread);
-                          }
-                        }}
-                        className={cn(
-                          "group flex cursor-pointer items-center justify-between gap-1.5 rounded-lg px-2.5 py-2 text-xs transition-colors",
-                          active
-                            ? "bg-emerald-50 font-medium text-emerald-800"
-                            : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                        )}
-                      >
-                        <span className="flex min-w-0 items-center gap-2">
-                          <MessageSquare className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                          <span className="truncate">{thread.title}</span>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={(e) => deleteThread(thread.id, e)}
-                          aria-label="Delete conversation"
-                          className="shrink-0 rounded p-1 text-slate-400 opacity-0 transition-opacity hover:bg-white hover:text-slate-700 group-hover:opacity-100"
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </button>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-
-          {/* Domain Focus */}
-          <div className="mt-4 border-t border-slate-100 pt-3.5">
-            <p className="px-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">
-              Focus area
-            </p>
-            <ul className="mt-2 space-y-0.5">
-              {TOPICS.map((item) => {
-                const active = topic === item.id;
-                return (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => setTopic(item.id)}
-                      className={cn(
-                        "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium transition-colors",
-                        active
-                          ? "bg-emerald-50 text-emerald-800"
-                          : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                      )}
-                    >
-                      <item.icon className="h-3.5 w-3.5 shrink-0 text-emerald-600" />
-                      {item.label}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
+    <div className="flex h-[calc(100svh-3.5rem)] overflow-hidden bg-white">
+      {/* ── Chats rail (desktop) ─────────────────────────────────────── */}
+      <aside className="hidden w-[252px] shrink-0 flex-col bg-emerald-950 bg-green-dots p-2.5 text-white md:flex">
+        <div className="flex items-center gap-2 px-1.5 py-1.5">
+          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500 text-emerald-950">
+            <Sparkles className="h-4 w-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-[13px] font-semibold leading-tight">SYNTRIX AI</p>
+            <p className="truncate text-[10px] text-emerald-300">Data & research co-pilot</p>
           </div>
         </div>
 
-        {/* Connected SYNTRIX Tools */}
-        <div className="hidden rounded-xl border border-emerald-200 bg-emerald-50 p-4 lg:block">
-          <p className="text-xs font-semibold text-emerald-900">Need live computation?</p>
-          <p className="mt-1 text-xs leading-5 text-emerald-800">
-            Upload CSV or Excel files in the AI Lab to run verified t-tests, ANOVA,
-            regressions and charts.
-          </p>
-          <div className="mt-3 space-y-1.5 text-xs font-medium">
-            <Link
-              href="/ai-lab"
-              className="flex items-center justify-between rounded-lg bg-white px-3 py-2 text-emerald-800 shadow-sm transition-colors hover:text-emerald-950"
-            >
-              <span>Open AI Lab</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
-            <Link
-              href="/datasets"
-              className="flex items-center justify-between rounded-lg bg-white/80 px-3 py-2 text-slate-700 transition-colors hover:bg-white hover:text-emerald-800"
-            >
-              <span>Browse Datasets</span>
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
+        <div className="mt-3 flex-1 overflow-hidden">{threadList}</div>
+
+        <div className="mt-2 rounded-lg border border-white/10 bg-white/5 p-2.5">
+          <div className="flex items-center justify-between text-[11px] font-medium">
+            <span>Daily quota</span>
+            <span className="text-emerald-300">
+              {usedQuota}/{dailyLimit}
+            </span>
           </div>
+          <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-white/15">
+            <div
+              className="h-full rounded-full bg-emerald-400 transition-all"
+              style={{ width: `${Math.min((usedQuota / Math.max(dailyLimit, 1)) * 100, 100)}%` }}
+            />
+          </div>
+          <Link
+            href="/ai-lab"
+            className="mt-2 flex items-center justify-between rounded-md bg-white/10 px-2 py-1.5 text-[11px] font-medium text-white transition-colors hover:bg-white/20"
+          >
+            Open AI Lab <ArrowUpRight className="h-3 w-3" />
+          </Link>
         </div>
       </aside>
 
-      {/* Main Chat Studio */}
-      <section className="flex min-h-[600px] flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card">
-        {/* Studio Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3 sm:px-5">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-900 bg-green-dots text-white">
-              <Sparkles className="h-4 w-4 text-emerald-300" />
-            </span>
-            <div className="min-w-0">
-              <h2 className="truncate text-sm font-semibold text-slate-900">
-                {messages.length > 0 ? activeTitle : "SYNTRIX Research & Data Co-Pilot"}
-              </h2>
-              <p className="truncate text-xs text-slate-500">
-                {signedIn && username
-                  ? `Signed in as @${username} · ${usedQuota}/${dailyLimit} used today`
-                  : "Python · SQL · Statistics · Nigerian data context"}
-              </p>
+      {/* ── chats drawer (phones) ────────────────────────────────────── */}
+      {sidebarOpen ? (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <button
+            type="button"
+            aria-label="Close chats"
+            className="absolute inset-0 bg-emerald-950/40"
+            onClick={() => setSidebarOpen(false)}
+          />
+          <aside className="relative flex h-full w-[78%] max-w-[300px] flex-col bg-emerald-950 bg-green-dots p-3 text-white shadow-xl">
+            <div className="mb-3 flex items-center justify-between">
+              <p className="text-[13px] font-semibold">Chats</p>
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(false)}
+                aria-label="Close"
+                className="rounded-md p-1 hover:bg-white/15"
+              >
+                <X className="h-4 w-4" />
+              </button>
             </div>
-          </div>
-
-          {messages.length > 0 ? (
-            <Button variant="outline" size="sm" onClick={startNewChat}>
-              Clear chat
-            </Button>
-          ) : null}
+            <div className="flex-1 overflow-hidden">{threadList}</div>
+          </aside>
         </div>
+      ) : null}
 
-        {/* Message Stream */}
-        <div
-          ref={scrollContainerRef}
-          className="flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6"
-        >
+      {/* ── Conversation ─────────────────────────────────────────────── */}
+      <section className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center gap-2 border-b border-slate-200 px-3 py-2 md:px-5">
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Open chats"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 md:hidden"
+          >
+            <PanelLeft className="h-4 w-4" />
+          </button>
+          <div className="min-w-0">
+            <h1 className="truncate text-[13px] font-semibold text-slate-900">SYNTRIX AI</h1>
+            <p className="truncate text-[11px] text-slate-500">
+              {signedIn && username
+                ? `@${username} · ${remaining} of ${dailyLimit} left today`
+                : "Python · SQL · statistics · Nigerian data"}
+            </p>
+          </div>
+          {messages.length > 0 ? (
+            <button
+              type="button"
+              onClick={startNewChat}
+              className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 text-[12px] font-medium text-slate-600 transition-colors hover:border-emerald-300 hover:text-emerald-700"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> New chat
+            </button>
+          ) : null}
+        </header>
+
+        <div ref={scrollRef} className="flex-1 overflow-y-auto">
           {messages.length === 0 ? (
-            <div className="mx-auto max-w-2xl py-4 sm:py-6">
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 sm:p-5">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">
-                  Ready to assist
-                </p>
-                <h3 className="mt-1 text-lg font-semibold text-slate-900 sm:text-xl">
-                  What are you analysing or building today?
-                </h3>
-                <p className="mt-1.5 text-sm leading-6 text-slate-600">
-                  Ask for runnable Python or SQL snippets, statistical test selection,
-                  survey sampling design, or competition feature-engineering ideas.
-                </p>
+            /* ── Empty state: greeting + composer + prompts, centred ── */
+            <div className="mx-auto flex w-full max-w-3xl flex-col px-4 pb-6 pt-8 sm:pt-14">
+              <h2 className="text-center text-2xl font-semibold tracking-tight text-slate-900 sm:text-[28px]">
+                {firstName ? `Hi ${firstName.split(" ")[0]}, ` : ""}what are we working on?
+              </h2>
+              <p className="mx-auto mt-2 max-w-xl text-center text-sm leading-6 text-slate-500">
+                Runnable Python and SQL, statistical test selection, survey sampling or
+                competition feature engineering — grounded in Nigerian data practice.
+              </p>
+
+              <div className="mt-6">
+                <Composer
+                  input={input}
+                  setInput={setInput}
+                  loading={loading}
+                  textareaRef={textareaRef}
+                  onSubmit={() => void send(input)}
+                  placeholder="Ask anything about your data…"
+                />
               </div>
 
               <div className="mt-5">
-                <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
-                  Suggested prompts
-                </p>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="mb-2 flex flex-wrap items-center gap-1.5">
+                  {TOPICS.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setTopic(item.id)}
+                      className={cn(
+                        "rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                        topic === item.id
+                          ? "border-emerald-500 bg-emerald-50 text-emerald-800"
+                          : "border-slate-200 text-slate-500 hover:border-emerald-300 hover:text-emerald-700"
+                      )}
+                    >
+                      {item.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {visibleStarters.map((starter) => (
                     <button
                       key={starter.prompt}
                       type="button"
                       onClick={() => void send(starter.prompt)}
-                      className="group flex flex-col items-start rounded-xl border border-slate-200 bg-white p-4 text-left transition-all duration-150 hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-card-hover"
+                      className="group flex items-start gap-2.5 rounded-xl border border-slate-200 bg-white p-3 text-left transition-colors hover:border-emerald-300 hover:bg-emerald-50/40"
                     >
-                      <div className="flex w-full items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
-                          <starter.icon className="h-3 w-3" />
+                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                        <starter.icon className="h-3.5 w-3.5" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[11px] font-medium uppercase tracking-wide text-slate-400">
                           {starter.category}
                         </span>
-                        <ArrowUpRight className="h-3.5 w-3.5 text-slate-300 transition-colors group-hover:text-emerald-600" />
-                      </div>
-                      <span className="mt-2.5 text-sm font-semibold text-slate-900 group-hover:text-emerald-700">
-                        {starter.title}
-                      </span>
-                      <span className="mt-1 line-clamp-2 text-xs leading-5 text-slate-500">
-                        {starter.prompt}
+                        <span className="mt-0.5 block text-[13px] leading-5 text-slate-700 group-hover:text-emerald-800">
+                          {starter.prompt}
+                        </span>
                       </span>
                     </button>
                   ))}
                 </div>
               </div>
+
+              {!signedIn ? (
+                <p className="mt-4 text-center text-xs text-slate-500">
+                  <Link href="/login?next=/ai" className="font-semibold text-emerald-700 hover:underline">
+                    Sign in
+                  </Link>{" "}
+                  to sync your quota across devices.
+                </p>
+              ) : null}
             </div>
           ) : (
-            messages.map((message, index) =>
-              message.role === "user" ? (
-                <div key={index} className="flex justify-end">
-                  <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-emerald-800 bg-green-dots px-4 py-3 text-sm leading-6 text-white shadow-sm sm:max-w-[75%]">
-                    <p className="whitespace-pre-wrap break-words">{message.content}</p>
-                  </div>
-                </div>
-              ) : (
-                <div key={index} className="flex items-start gap-3">
-                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-900 bg-green-dots text-white">
-                    <Sparkles className="h-4 w-4 text-emerald-300" />
-                  </span>
-                  <div className="min-w-0 flex-1 rounded-2xl rounded-tl-sm border border-slate-200 bg-slate-50/70 px-4 py-3.5 sm:px-5">
-                    <Markdown
-                      content={message.content}
-                      className="md-body text-sm leading-6 [&>p:last-child]:mb-0 [&>pre:last-child]:mb-0 [&>ul:last-child]:mb-0 [&>ol:last-child]:mb-0"
-                    />
-                    <div className="mt-3 flex items-center justify-between border-t border-slate-200/80 pt-2">
-                      <span className="text-[11px] font-medium text-slate-400">
-                        SYNTRIX AI
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => void copyMessage(message.content, index)}
-                        className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-500 transition-colors hover:bg-white hover:text-emerald-700"
-                      >
-                        {copiedIndex === index ? (
-                          <>
-                            <Check className="h-3.5 w-3.5 text-emerald-600" />
-                            Copied
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3.5 w-3.5" />
-                            Copy
-                          </>
-                        )}
-                      </button>
+            /* ── Message stream ──────────────────────────────────────── */
+            <div className="mx-auto w-full max-w-3xl px-4 py-5">
+              <div className="space-y-6">
+                {messages.map((message, index) =>
+                  message.role === "user" ? (
+                    <div key={index} className="flex justify-end">
+                      <div className="max-w-[88%] whitespace-pre-wrap break-words rounded-2xl rounded-br-md bg-emerald-50 px-4 py-2.5 text-[14px] leading-6 text-slate-900">
+                        {message.content}
+                      </div>
                     </div>
-                  </div>
-                </div>
-              )
-            )
-          )}
+                  ) : (
+                    <div key={index} className="flex items-start gap-3">
+                      <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
+                        <Sparkles className="h-3.5 w-3.5" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <Markdown
+                          content={message.content}
+                          className="md-body text-[14px] leading-7 [&>p:last-child]:mb-0 [&>pre:last-child]:mb-0 [&>ul:last-child]:mb-0 [&>ol:last-child]:mb-0"
+                        />
+                        <div className="mt-1.5 flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => void copyMessage(message.content, index)}
+                            className="inline-flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
+                          >
+                            {copiedIndex === index ? (
+                              <>
+                                <Check className="h-3.5 w-3.5 text-emerald-600" /> Copied
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="h-3.5 w-3.5" /> Copy
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                )}
 
-          {loading ? (
-            <div className="flex items-center gap-3">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-900 bg-green-dots text-white">
-                <Loader2 className="h-4 w-4 animate-spin text-emerald-300" />
-              </span>
-              <div className="rounded-2xl rounded-tl-sm border border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-medium text-slate-600">
-                Synthesising response…
+                {loading ? (
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    </span>
+                    <span className="text-[13px] text-slate-500">Thinking…</span>
+                  </div>
+                ) : null}
               </div>
             </div>
-          ) : null}
+          )}
         </div>
 
-        {/* Error banner */}
         {error ? (
-          <div className="border-t border-emerald-200 bg-emerald-50 px-5 py-2.5 text-xs font-medium text-emerald-900">
+          <div className="border-t border-emerald-200 bg-emerald-50 px-4 py-2 text-[12px] font-medium text-emerald-900">
             {error}
           </div>
         ) : null}
 
-        {/* Composer */}
-        <form
-          className="border-t border-slate-200 bg-slate-50/60 p-3.5 sm:p-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void send(input);
-          }}
-        >
-          <div className="flex items-end gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-500/20">
-            <Textarea
-              aria-label="Message the SYNTRIX AI assistant"
-              rows={2}
-              placeholder="Ask about Python, SQL, statistical tests, missing data or research design…"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                  e.preventDefault();
-                  void send(input);
-                }
-              }}
-              className="min-h-[44px] flex-1 resize-none border-0 bg-transparent px-2 py-1.5 shadow-none focus-visible:ring-0"
-            />
-            <Button
-              type="submit"
-              disabled={loading || !input.trim()}
-              className="h-10 shrink-0 px-4"
-            >
-              {loading ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <>
-                  <Send className="h-4 w-4" />
-                  <span className="hidden sm:inline">Send</span>
-                </>
-              )}
-            </Button>
+        {/* Composer sticks to the bottom once a conversation is under way */}
+        {messages.length > 0 ? (
+          <div className="border-t border-slate-200 bg-white px-3 pb-2 pt-2.5 sm:px-4">
+            <div className="mx-auto w-full max-w-3xl">
+              <Composer
+                input={input}
+                setInput={setInput}
+                loading={loading}
+                textareaRef={textareaRef}
+                onSubmit={() => void send(input)}
+                placeholder="Message SYNTRIX AI…"
+              />
+              <div className="mt-1.5 flex items-center justify-between gap-2 px-1 text-[10.5px] text-slate-400">
+                <span className="inline-flex min-w-0 items-center gap-1 truncate">
+                  <ShieldCheck className="h-3 w-3 shrink-0 text-emerald-600" />
+                  <span className="truncate">
+                    Never share personal data · verify figures against source datasets
+                  </span>
+                </span>
+                <span className="hidden shrink-0 sm:inline">{remaining} left today</span>
+              </div>
+            </div>
           </div>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-slate-400">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-              Never share personal data or credentials · Verify critical figures against source datasets
-            </span>
-            <span className="hidden sm:inline">Enter to send · Shift + Enter for new line</span>
-          </div>
-        </form>
+        ) : null}
       </section>
     </div>
+  );
+}
+
+/** Gemini-style composer: one rounded field with an inline send button. */
+function Composer({
+  input,
+  setInput,
+  loading,
+  textareaRef,
+  onSubmit,
+  placeholder,
+}: {
+  input: string;
+  setInput: (value: string) => void;
+  loading: boolean;
+  textareaRef: React.RefObject<HTMLTextAreaElement>;
+  onSubmit: () => void;
+  placeholder: string;
+}) {
+  const canSend = Boolean(input.trim()) && !loading;
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSubmit();
+      }}
+      className="rounded-2xl border border-slate-300 bg-white p-2 shadow-sm transition-colors focus-within:border-emerald-400 focus-within:ring-2 focus-within:ring-emerald-500/15"
+    >
+      <textarea
+        ref={textareaRef}
+        rows={1}
+        value={input}
+        onChange={(event) => setInput(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            onSubmit();
+          }
+        }}
+        aria-label="Message the SYNTRIX AI assistant"
+        placeholder={placeholder}
+        className="max-h-[200px] w-full resize-none bg-transparent px-2 py-1.5 text-[15px] leading-6 text-slate-900 placeholder:text-slate-400 focus:outline-none"
+      />
+      <div className="flex items-center justify-between gap-2 px-1">
+        <span className="hidden text-[11px] text-slate-400 sm:inline">
+          Enter to send · Shift + Enter for a new line
+        </span>
+        <button
+          type="submit"
+          disabled={!canSend}
+          aria-label="Send message"
+          className={cn(
+            "ml-auto inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors",
+            canSend
+              ? "bg-emerald-600 text-white hover:bg-emerald-700"
+              : "bg-slate-200 text-slate-400"
+          )}
+        >
+          {loading ? <Square className="h-3 w-3" /> : <ArrowUp className="h-4 w-4" />}
+        </button>
+      </div>
+    </form>
   );
 }
