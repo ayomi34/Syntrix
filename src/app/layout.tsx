@@ -6,7 +6,6 @@ import "@fontsource/inter/700.css";
 import "./globals.css";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
-import { MobileTabBar } from "@/components/layout/mobile-tab-bar";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
@@ -58,12 +57,10 @@ export default async function RootLayout({
 
   return (
     <html lang="en">
-      {/* The bottom padding clears the fixed mobile tab bar on phones only. */}
-      <body className="flex min-h-screen flex-col pb-[calc(68px+env(safe-area-inset-bottom))] lg:pb-0">
+      <body className="flex min-h-screen flex-col">
         <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter signedIn={signedIn} />
-        <MobileTabBar signedIn={signedIn} />
       </body>
     </html>
   );
