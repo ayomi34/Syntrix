@@ -110,7 +110,7 @@ export function ChartView({ spec, compact = false }: { spec: AiChartSpec; compac
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           role="img"
           aria-label={`${spec.title}. ${spec.chartType} chart.`}
-          className="h-auto w-full min-w-[420px]"
+          className="h-auto w-full sm:min-w-[420px]"
           style={{ fontFamily: "Inter, system-ui, sans-serif" }}
         >
           <rect width={WIDTH} height={HEIGHT} fill="#ffffff" />

@@ -40,6 +40,9 @@
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     text-rendering: optimizeLegibility;
+    /* Long URLs, hashes and dataset slugs must wrap instead of widening the
+       page — a wider-than-viewport page is what makes phones zoom out. */
+    overflow-wrap: break-word;
   }
 
   h1,
@@ -257,4 +260,52 @@
 }
 .code-syntax .token.decorator {
   color: #fcd34d;
+}
+
+/* ── Content that must never widen the page ───────────────────────────
+ * Media and long unbroken strings (URLs, tokens, slugs, base64 previews)
+ * shrink or wrap inside their card instead of pushing the layout wider
+ * than the phone screen, which is what triggers browser zoom-out.
+ */
+img,
+video,
+canvas,
+iframe {
+  max-width: 100%;
+  height: auto;
+}
+
+.md-body code,
+.md-body a {
+  overflow-wrap: anywhere;
+}
+
+/* ── Phone readability ────────────────────────────────────────────────
+ * The desktop scale is intentionally compact: 10–13px labels, timestamps
+ * and metadata. On a phone that forces people to pinch-zoom, so every
+ * arbitrary small size is lifted to a comfortable minimum below 640px.
+ * These rules are unlayered, so they win over the Tailwind utility they
+ * mirror; from 640px up the original desktop sizes apply unchanged.
+ */
+@media (max-width: 639px) {
+  .text-\[9px\] {
+    font-size: 10.5px;
+    line-height: 1.35;
+  }
+  .text-\[10px\] {
+    font-size: 11.5px;
+    line-height: 1.35;
+  }
+  .text-\[11px\] {
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .text-\[12px\] {
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .text-\[13px\] {
+    font-size: 14px;
+    line-height: 1.5;
+  }
 }

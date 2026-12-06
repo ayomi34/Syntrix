@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Github, Linkedin, Twitter, Youtube } from "lucide-react";
 import { Container } from "./container";
 import { AccountFooter } from "./account-footer";
+import { SlimFooter } from "./slim-footer";
 import { Logo } from "./logo";
 import { isAccountPath } from "@/lib/routes";
 
@@ -59,7 +60,13 @@ const SOCIALS = [
 export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
   const pathname = usePathname();
 
+  // The signed-in area has its own compact footer …
   if (isAccountPath(pathname)) return <AccountFooter />;
+
+  // … and the full marketing directory belongs to the landing page only. Every
+  // other public page closes with one slim line of legal links, so the footer
+  // no longer repeats on every screen.
+  if (pathname !== "/") return <SlimFooter />;
 
   const homeHref = signedIn ? "/dashboard" : "/";
 

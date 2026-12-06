@@ -57,7 +57,7 @@ export default async function MyProjectsPage() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-2 sm:gap-3">
             <AccountStat
               label="Projects"
               value={formatNumber(projects.length)}

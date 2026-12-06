@@ -108,8 +108,8 @@ export default async function LibraryPage() {
             No executions recorded yet. Run code in the Python or SQL workbench.
           </p>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-            <table className="w-full text-left text-xs">
+          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table className="w-full min-w-[560px] text-left text-xs">
               <thead className="bg-slate-50 text-slate-500">
                 <tr>
                   <th className="px-3 py-2 font-medium">When</th>
