@@ -63,7 +63,7 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: ["Inter", "Poppins", "ui-sans-serif", "system-ui", "sans-serif"],
-        display: ["Inter", "Poppins", "ui-sans-serif", "system-ui", "sans-serif"],
+        display: ["Poppins", "Inter", "ui-sans-serif", "system-ui", "sans-serif"],
       },
       colors: {
         border: "hsl(var(--border))",
