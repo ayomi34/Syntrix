@@ -104,7 +104,7 @@ export default function ApiDocsPage() {
       />
 
       <Container className="py-8">
-        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
           <div className="space-y-6">
             <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
               <h2 className="text-base font-semibold text-slate-900">Authentication</h2>

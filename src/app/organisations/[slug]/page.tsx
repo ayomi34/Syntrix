@@ -131,7 +131,7 @@ export default async function OrganisationDetailPage({
       </div>
 
       <Container className="py-8">
-        <div className="grid gap-10 lg:grid-cols-[1.5fr_1fr]">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.5fr_1fr]">
           <section>
             <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
               <Trophy className="h-5 w-5 text-emerald-600" />

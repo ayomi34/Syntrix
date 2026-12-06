@@ -73,7 +73,7 @@ export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
   return (
     <footer className="mt-auto border-t border-emerald-900 bg-emerald-950 bg-green-dots text-white">
       <Container className="py-12 md:py-14">
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,2.65fr)] lg:gap-12">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,2.65fr)] lg:gap-12">
           {/* Website identity */}
           <div className="max-w-sm">
             <Logo onDark alwaysShowTagline href={homeHref} />

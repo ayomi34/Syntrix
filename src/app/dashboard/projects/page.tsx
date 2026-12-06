@@ -75,7 +75,7 @@ export default async function MyProjectsPage() {
             description={`${projects.length} project${projects.length === 1 ? "" : "s"} on your account.`}
             icon={<FolderKanban className="h-4 w-4 text-emerald-600" />}
           >
-            <ul className="grid gap-4 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {projects.map((project) => (
                 <li key={project.id}>
                   <article className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-4 transition-all duration-150 hover:border-emerald-300 hover:shadow-card-hover">

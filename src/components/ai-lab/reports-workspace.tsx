@@ -206,7 +206,7 @@ export function ReportsWorkspace({ models }: { models: { id: string; label: stri
       <ErrorNote message={error} />
       {notice ? <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</p> : null}
 
-      <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_1fr]">
         <aside className="space-y-3">
           <form onSubmit={generate} className="space-y-2 rounded-xl border border-slate-200 bg-white p-4 shadow-card">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-900">

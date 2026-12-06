@@ -195,7 +195,7 @@ export function CompetitionForm({
 
       <section className="space-y-4">
         <h2 className="text-base font-semibold text-slate-900">Evaluation and data</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="evaluationMetric">Evaluation metric</Label>
             <Select
@@ -255,7 +255,7 @@ export function CompetitionForm({
 
       <section className="space-y-4">
         <h2 className="text-base font-semibold text-slate-900">Schedule, prizes and participation</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="startsAt">Starts at (optional)</Label>
             <Input
@@ -276,7 +276,7 @@ export function CompetitionForm({
             />
           </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="prizeAmountNgn">Prize amount (NGN, optional)</Label>
             <div className="flex">
@@ -310,7 +310,7 @@ export function CompetitionForm({
             />
           </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="participationType">Participation</Label>
             <Select

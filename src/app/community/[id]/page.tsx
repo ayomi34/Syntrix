@@ -92,7 +92,7 @@ export default async function PostDetailPage({
         / {communityCategoryLabel(post.category)}
       </nav>
 
-      <div className="grid gap-8 lg:grid-cols-[1fr_260px]">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_260px]">
         <div>
           <article>
             <div className="flex items-start gap-4">

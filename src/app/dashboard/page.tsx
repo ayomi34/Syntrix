@@ -306,7 +306,7 @@ export default async function DashboardPage() {
       </div>
 
       {/* Tier 3: Clean two-column workspace */}
-      <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
+      <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
         {/* Primary Column: Active Work */}
         <div className="space-y-3 sm:space-y-4">
           <AccountPanel
@@ -355,15 +355,15 @@ export default async function DashboardPage() {
             bodyClassName="p-3 sm:p-4"
           >
             {activity.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/70 px-4 py-6 text-center">
+              <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50/70 px-3 py-4 text-center sm:px-4 sm:py-6">
                 <p className="text-sm font-medium text-slate-900">
                   Your workspace timeline is ready
                 </p>
                 <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-slate-500">
-                  Upload an attributed dataset, submit to an open competition or
-                  publish a portfolio project to see activity here.
+                  Upload a dataset, join a competition or publish a project to see
+                  activity here.
                 </p>
-                <div className="mt-3.5 flex flex-wrap justify-center gap-2">
+                <div className="mt-3 flex flex-wrap justify-center gap-2">
                   <Button asChild size="sm">
                     <Link href="/datasets/new">Upload dataset</Link>
                   </Button>
@@ -438,7 +438,7 @@ export default async function DashboardPage() {
                 {reputationEntries.slice(0, 4).map((entry, index) => (
                   <li
                     key={`${entry.rule_key}-${entry.created_at}-${index}`}
-                    className="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0"
+                    className="flex min-w-0 items-center justify-between gap-3 py-2 first:pt-0 last:pb-0"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-xs font-medium text-slate-900">

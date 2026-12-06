@@ -315,7 +315,7 @@ export default async function DatasetDetailPage({
         </Container>
       </div>
 
-      <Container className="grid gap-10 py-8 lg:grid-cols-[1.6fr_1fr]">
+      <Container className="grid grid-cols-1 gap-10 py-8 lg:grid-cols-[1.6fr_1fr]">
         <div>
           <h2 className="text-lg font-semibold text-slate-900">About this dataset</h2>
           <div className="mt-4 space-y-5">

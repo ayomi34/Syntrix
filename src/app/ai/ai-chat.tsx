@@ -257,7 +257,7 @@ export function AiChat({
     threads.find((t) => t.id === activeId)?.title ?? "New analytical session";
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[268px_minmax(0,1fr)] lg:gap-6">
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-[268px_minmax(0,1fr)] lg:gap-6">
       {/* Left Workspace Rail */}
       <aside className="flex flex-col gap-4 lg:sticky lg:top-[4.5rem] lg:self-start">
         <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-card">
@@ -429,7 +429,7 @@ export function AiChat({
                 <p className="mb-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-slate-400">
                   Suggested prompts
                 </p>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   {visibleStarters.map((starter) => (
                     <button
                       key={starter.prompt}

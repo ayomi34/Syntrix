@@ -225,7 +225,7 @@ export default async function MyCompetitionsPage() {
           description="Competitions you are taking part in as part of a team."
           icon={<Users className="h-4 w-4 text-emerald-600" />}
         >
-          <ul className="grid gap-3 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {teamCompetitions.map((comp, index) => (
               <li key={`${comp.slug}-${index}`}>
                 <Link

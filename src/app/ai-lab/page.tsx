@@ -159,7 +159,7 @@ export default async function AiLabOverviewPage() {
         </div>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <section className="rounded-xl border border-slate-200 bg-white p-4">
           <h2 className="text-sm font-semibold text-slate-900">Recent analyses</h2>
           {(recentAnalyses.data ?? []).length === 0 ? (

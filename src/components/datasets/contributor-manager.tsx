@@ -160,7 +160,7 @@ export function ContributorManager({
 
       {canEdit ? (
         <form onSubmit={add} className="space-y-2.5 border-t border-slate-100 pt-4">
-          <div className="grid gap-2.5 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <div className="space-y-1">
               <label
                 htmlFor="contributor-member"

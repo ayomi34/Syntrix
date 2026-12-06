@@ -110,7 +110,7 @@ export function ChartStudio({ models }: { models: { id: string; label: string; i
   return (
     <div className="space-y-5">
       <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-card">
-        <div className="grid gap-3 sm:grid-cols-[1fr_180px]">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px]">
           <DatasetPicker datasets={datasets} value={datasetId} onChange={setDatasetId} />
           <label className="block text-xs font-medium text-slate-600">
             Model
@@ -181,7 +181,7 @@ export function ChartStudio({ models }: { models: { id: string; label: string; i
             <PieChart className="h-4 w-4" /> Charts you generate are saved here with their underlying data.
           </p>
         ) : (
-          <div className="grid gap-3 lg:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
             {charts.map((chart) => {
               const chartSpec: AiChartSpec = {
                 ...chart.spec,

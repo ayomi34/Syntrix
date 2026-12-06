@@ -146,7 +146,7 @@ export default async function DatasetsPage({
         {!supabase ? (
           <ConfigNotice service="Supabase database" />
         ) : (
-          <div className="grid gap-6 lg:grid-cols-[250px_1fr] lg:gap-10">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[250px_1fr] lg:gap-10">
             <DatasetFilters sources={sources} tags={popularTags} />
 
             <div className="min-w-0">
@@ -180,7 +180,7 @@ export default async function DatasetsPage({
                     ) : null}
                   </div>
 
-                  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                     {datasets.map((dataset) => (
                       <DatasetCard key={dataset.id} dataset={dataset} />
                     ))}

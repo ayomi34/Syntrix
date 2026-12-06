@@ -57,7 +57,7 @@ export default function PricingPage() {
         description="Core access is free for individuals. Prices are in Nigerian Naira (NGN)."
       />
       <Container className="py-8">
-        <div className="grid gap-8 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
           <div className="rounded-xl border border-emerald-300 bg-white p-6">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-slate-900">Individual membership</h2>

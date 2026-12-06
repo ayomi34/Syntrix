@@ -197,7 +197,7 @@ export default async function CompetitionDetailPage({
         </Container>
       </div>
 
-      <Container className="grid gap-10 py-8 lg:grid-cols-[1.7fr_1fr]">
+      <Container className="grid grid-cols-1 gap-10 py-8 lg:grid-cols-[1.7fr_1fr]">
         <div className="space-y-8">
           <section>
             <h2 className="flex items-center gap-2 text-lg font-semibold text-slate-900">
@@ -273,7 +273,7 @@ export default async function CompetitionDetailPage({
               Evaluation
             </h2>
             <div className="mt-3 rounded-xl border border-slate-200 bg-white shadow-card p-5">
-              <dl className="grid gap-4 sm:grid-cols-2">
+              <dl className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <dt className="text-xs font-medium uppercase tracking-wide text-slate-400">
                     Metric
