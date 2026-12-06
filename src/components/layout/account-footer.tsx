@@ -26,24 +26,23 @@ const SOCIALS = [
 export function AccountFooter() {
   return (
     <footer className="mt-auto border-t border-emerald-900 bg-emerald-950 bg-green-dots text-white">
-      <Container className="py-8 sm:py-9">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-col gap-2.5">
+      <Container className="py-6 sm:py-9">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col items-start gap-2">
             <Logo onDark alwaysShowTagline href="/dashboard" />
-            <p className="max-w-md text-xs leading-5 text-white/75">
-              Nigeria&apos;s data science, AI and research ecosystem · &copy;{" "}
-              {new Date().getFullYear()} SYNTRIX
+            <p className="text-[11px] leading-5 text-white/70 sm:text-xs">
+              &copy; {new Date().getFullYear()} SYNTRIX · Where Data Meets Discovery
             </p>
           </div>
 
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between lg:gap-8">
+          <div className="flex flex-col gap-4 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between sm:border-0 sm:pt-0 lg:gap-8">
             <nav aria-label="Account footer">
-              <ul className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              <ul className="grid grid-cols-3 gap-x-4 gap-y-2 sm:flex sm:flex-wrap sm:items-center sm:gap-x-5">
                 {LEGAL_LINKS.map((link) => (
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-xs font-medium text-white/80 transition-colors hover:text-white"
+                      className="text-[12px] font-medium text-white/80 transition-colors hover:text-white sm:text-xs"
                     >
                       {link.label}
                     </Link>
@@ -52,8 +51,8 @@ export function AccountFooter() {
               </ul>
             </nav>
 
-            <div className="flex items-center gap-4">
-              <span className="text-xs text-white/70">Nigeria · English</span>
+            <div className="flex items-center justify-between gap-4 sm:justify-start">
+              <span className="hidden text-xs text-white/70 sm:inline">Nigeria · English</span>
               <ul className="flex items-center gap-2">
                 {SOCIALS.map(({ href, label, Icon }) => (
                   <li key={label}>

@@ -72,17 +72,17 @@ export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
 
   return (
     <footer className="mt-auto border-t border-emerald-900 bg-emerald-950 bg-green-dots text-white">
-      <Container className="py-12 md:py-14">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,2.65fr)] lg:gap-12">
+      <Container className="py-8 sm:py-12 md:py-14">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,2.65fr)] lg:gap-12">
           {/* Website identity */}
           <div className="max-w-sm">
             <Logo onDark alwaysShowTagline href={homeHref} />
-            <p className="mt-4 text-sm leading-6 text-white/80">
+            <p className="mt-3 hidden text-sm leading-6 text-white/80 sm:mt-4 sm:block">
               Nigeria&apos;s data science, AI and research ecosystem — curated open
               datasets, automated competitions, structured courses and a collaborative
               professional community.
             </p>
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/90">
+            <div className="mt-5 hidden items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs font-medium text-white/90 sm:inline-flex">
               <span className="h-2 w-2 rounded-full bg-emerald-400" />
               Built for Nigeria · Open to the world
             </div>
@@ -91,19 +91,19 @@ export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
           {/* Directory */}
           <nav
             aria-label="Footer"
-            className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4"
+            className="grid grid-cols-2 gap-x-4 gap-y-6 border-t border-white/10 pt-6 sm:border-0 sm:pt-0 sm:gap-y-8 sm:grid-cols-4"
           >
             {FOOTER_COLUMNS.map((column) => (
               <div key={column.title}>
-                <h4 className="text-xs font-semibold uppercase tracking-[0.14em] text-white">
+                <h4 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-300 sm:text-xs sm:tracking-[0.14em] sm:text-white">
                   {column.title}
                 </h4>
-                <ul className="mt-4 space-y-2.5">
+                <ul className="mt-2.5 space-y-1.5 sm:mt-4 sm:space-y-2.5">
                   {column.links.map((link) => (
                     <li key={`${column.title}-${link.href}-${link.label}`}>
                       <Link
                         href={link.href}
-                        className="text-sm text-white/80 transition-colors hover:text-white"
+                        className="text-[13px] leading-5 text-white/80 transition-colors hover:text-white sm:text-sm"
                       >
                         {link.label}
                       </Link>
@@ -118,12 +118,13 @@ export function SiteFooter({ signedIn = false }: { signedIn?: boolean }) {
 
       {/* Bottom bar */}
       <div className="border-t border-white/10 bg-emerald-950/60">
-        <Container className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs leading-5 text-white/75">
-            &copy; {new Date().getFullYear()} SYNTRIX · Where Data Meets Discovery. All rights reserved.
+        <Container className="flex flex-col items-center gap-3 py-4 text-center sm:flex-row sm:justify-between sm:py-5 sm:text-left">
+          <p className="text-[11px] leading-5 text-white/75 sm:text-xs">
+            &copy; {new Date().getFullYear()} SYNTRIX
+            <span className="hidden sm:inline"> · Where Data Meets Discovery. All rights reserved.</span>
           </p>
-          <div className="flex items-center gap-5">
-            <span className="text-xs text-white/75">Nigeria · English</span>
+          <div className="flex items-center gap-4">
+            <span className="hidden text-xs text-white/75 sm:inline">Nigeria · English</span>
             <ul className="flex items-center gap-2.5">
               {SOCIALS.map(({ href, label, Icon }) => (
                 <li key={label}>
