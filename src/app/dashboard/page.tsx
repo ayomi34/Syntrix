@@ -226,14 +226,36 @@ export default async function DashboardPage() {
     " "
   )[0];
 
+  const profilePanel = profileStatus && !profileStatus.complete ? (
+    <AccountPanel
+      title="Complete your profile"
+      description={`${profileStatus.percentage}% ready`}
+      icon={<UserCheck className="h-4 w-4 text-emerald-600" />}
+      action={{ href: "/dashboard/profile", label: "Edit" }}
+      bodyClassName="p-3.5 sm:p-4"
+    >
+      <Progress value={profileStatus.percentage} />
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {profileStatus.missing.map((item) => (
+          <span
+            key={item}
+            className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800"
+          >
+            + {item}
+          </span>
+        ))}
+      </div>
+    </AccountPanel>
+  ) : null;
+
   return (
-    <div className="space-y-4 sm:space-y-5">
+    <div className="space-y-3 sm:space-y-5">
       {/* Tier 1: Dark-green dotted welcome & quick actions bar */}
-      <section className="overflow-hidden rounded-xl border border-emerald-900 bg-emerald-950 bg-green-dots p-5 text-white shadow-card sm:p-6">
+      <section className="overflow-hidden rounded-xl border border-emerald-900 bg-emerald-950 bg-green-dots px-4 py-4 text-white shadow-card sm:p-6">
         <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.15em] text-emerald-300">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.15em] text-emerald-300 sm:text-[11px]">
                 Workspace overview
               </span>
               {profileStatus && !profileStatus.complete ? (
@@ -252,10 +274,10 @@ export default async function DashboardPage() {
               )}
             </div>
 
-            <h1 className="mt-1.5 text-xl font-semibold tracking-tight text-white sm:text-2xl">
+            <h1 className="mt-1.5 text-lg font-semibold tracking-tight text-white sm:text-2xl">
               Welcome back, {firstName}
             </h1>
-            <p className="mt-1 max-w-xl text-xs leading-5 text-white/80 sm:text-sm">
+            <p className="mt-1 max-w-xl text-[13px] leading-5 text-white/80 sm:text-sm">
               {session.profile.professional_title
                 ? `${session.profile.professional_title} · ${session.profile.country}${
                     session.profile.state ? `, ${session.profile.state}` : ""
@@ -264,45 +286,54 @@ export default async function DashboardPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center">
             <Button
               asChild
               size="sm"
-              className="bg-white text-emerald-950 hover:bg-emerald-50"
+              className="w-full bg-white px-2 text-emerald-950 hover:bg-emerald-50 sm:w-auto sm:px-3"
             >
               <Link href="/datasets/new">
-                <Upload className="h-4 w-4" />
-                Upload dataset
+                <Upload className="h-4 w-4 shrink-0" />
+                <span className="truncate">
+                  <span className="sm:hidden">Upload</span>
+                  <span className="hidden sm:inline">Upload dataset</span>
+                </span>
               </Link>
             </Button>
             <Button
               asChild
               size="sm"
               variant="outline"
-              className="border-white/25 bg-white/5 text-white hover:border-white/40 hover:bg-white/15 hover:text-white"
+              className="w-full border-white/25 bg-white/5 px-2 text-white hover:border-white/40 hover:bg-white/15 hover:text-white sm:w-auto sm:px-3"
             >
               <Link href="/competitions">
-                <Trophy className="h-4 w-4" />
-                Compete
+                <Trophy className="h-4 w-4 shrink-0" />
+                <span className="truncate">Compete</span>
               </Link>
             </Button>
             <Button
               asChild
               size="sm"
               variant="outline"
-              className="border-white/25 bg-white/5 text-white hover:border-white/40 hover:bg-white/15 hover:text-white"
+              className="w-full border-white/25 bg-white/5 px-2 text-white hover:border-white/40 hover:bg-white/15 hover:text-white sm:w-auto sm:px-3"
             >
               <Link href="/ai">
-                <Bot className="h-4 w-4" />
-                AI Assistant
+                <Bot className="h-4 w-4 shrink-0" />
+                <span className="truncate">
+                  <span className="sm:hidden">AI</span>
+                  <span className="hidden sm:inline">AI Assistant</span>
+                </span>
               </Link>
             </Button>
           </div>
         </div>
       </section>
 
-      {/* Tier 2: Balanced 4-column KPI strip */}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {/* Tier 2: Profile readiness — first thing under the hero on phones */}
+      <div className="sm:hidden">{profilePanel}</div>
+
+      {/* Tier 3: Balanced 4-column KPI strip */}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         {stats.map((stat) => (
           <AccountStat
             key={stat.label}
@@ -315,10 +346,10 @@ export default async function DashboardPage() {
         ))}
       </div>
 
-      {/* Tier 3: Clean two-column workspace */}
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
+      {/* Tier 4: Clean two-column workspace */}
+      <div className="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start">
         {/* Primary Column: Active Work */}
-        <div className="space-y-4">
+        <div className="space-y-3 sm:space-y-4">
           <AccountPanel
             title="Active learning"
             description="Courses currently in progress"
@@ -399,15 +430,19 @@ export default async function DashboardPage() {
                       href={item.href}
                       className="flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-slate-50"
                     >
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <Badge variant="outline" className="shrink-0">
+                      <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
+                        <Badge
+                          variant="outline"
+                          className="hidden shrink-0 sm:inline-flex"
+                        >
                           {item.kind}
                         </Badge>
                         <span className="min-w-0">
-                          <span className="block truncate text-sm font-medium text-slate-900">
+                          <span className="block truncate text-[13px] font-medium text-slate-900 sm:text-sm">
                             {item.title}
                           </span>
                           <span className="block text-[11px] text-slate-400">
+                            <span className="sm:hidden">{item.kind} · </span>
                             {formatRelative(item.date)}
                           </span>
                         </span>
@@ -431,29 +466,9 @@ export default async function DashboardPage() {
           </AccountPanel>
         </div>
 
-        {/* Secondary Column: Profile Checklist, Inbox & Reputation */}
-        <div className="space-y-4">
-          {profileStatus && !profileStatus.complete ? (
-            <AccountPanel
-              title="Complete your profile"
-              description={`${profileStatus.percentage}% ready`}
-              icon={<UserCheck className="h-4 w-4 text-emerald-600" />}
-              action={{ href: "/dashboard/profile", label: "Edit" }}
-              bodyClassName="p-4"
-            >
-              <Progress value={profileStatus.percentage} />
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {profileStatus.missing.map((item) => (
-                  <span
-                    key={item}
-                    className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-800"
-                  >
-                    + {item}
-                  </span>
-                ))}
-              </div>
-            </AccountPanel>
-          ) : null}
+        {/* Secondary Column: Inbox & Reputation */}
+        <div className="space-y-3 sm:space-y-4">
+          <div className="hidden sm:block">{profilePanel}</div>
 
           <AccountPanel
             title="Notifications"

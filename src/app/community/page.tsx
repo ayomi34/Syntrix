@@ -1,20 +1,17 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { MessageSquare, Plus } from "lucide-react";
-import { Container } from "@/components/layout/container";
-import { PageHeader } from "@/components/shared/page-header";
-import { EmptyState } from "@/components/shared/empty-state";
-import { ConfigNotice } from "@/components/shared/config-notice";
-import { TabNav } from "@/components/shared/tab-nav";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { createClient } from "@/lib/supabase/server";
 import { getSessionContext } from "@/lib/auth";
 import { COMMUNITY_CATEGORIES, communityCategoryLabel } from "@/lib/constants";
-import { getInitials, truncate } from "@/lib/utils";
+import { truncate } from "@/lib/utils";
 import { formatRelative } from "@/lib/format";
-import { cn } from "@/lib/utils";
+import { ConfigNotice } from "@/components/shared/config-notice";
+import { Container } from "@/components/layout/container";
+import {
+  CommunityShell,
+  type CommunityChannel,
+  type CommunityMember,
+  type CommunityMessage,
+} from "@/components/community/community-shell";
 import type { Post, Profile } from "@/lib/types";
 
 export const metadata: Metadata = {
@@ -29,6 +26,8 @@ type PostWithAuthor = Post & {
   profiles: Pick<Profile, "username" | "full_name" | "avatar_url"> | null;
 };
 
+type MemberRow = Pick<Profile, "username" | "full_name" | "avatar_url" | "points">;
+
 export default async function CommunityPage({
   searchParams,
 }: {
@@ -37,180 +36,120 @@ export default async function CommunityPage({
   const supabase = createClient();
   const session = await getSessionContext();
   const category = searchParams.category ?? "";
-  const sort = searchParams.sort ?? "latest";
 
   let posts: PostWithAuthor[] = [];
+  let members: MemberRow[] = [];
+
   if (supabase) {
     let query = supabase
       .from("posts")
-      .select("*, profiles(username, full_name, avatar_url)", { count: "exact" })
+      .select("*, profiles(username, full_name, avatar_url)")
       .eq("status", "published")
-      .limit(30);
+      .limit(40);
     if (category) query = query.eq("category", category);
-    query =
-      sort === "top"
-        ? query.order("vote_count", { ascending: false })
-        : query.order("created_at", { ascending: false });
-    const { data } = await query;
+    query = query.order("created_at", { ascending: false });
+
+    const [{ data }, { data: memberData }] = await Promise.all([
+      query,
+      supabase
+        .from("profiles")
+        .select("username, full_name, avatar_url, points")
+        .order("points", { ascending: false })
+        .limit(10),
+    ]);
+
     posts = (data ?? []) as PostWithAuthor[];
+    members = (memberData ?? []) as MemberRow[];
   }
+
+  /* Counts per channel come from one full fetch so the rail is accurate
+     even though the feed itself is filtered. */
+  let counts: Record<string, number> = {};
+  if (supabase) {
+    const { data: allRows } = await supabase
+      .from("posts")
+      .select("category")
+      .eq("status", "published");
+    counts = (allRows ?? []).reduce<Record<string, number>>((acc, row) => {
+      acc[row.category as string] = (acc[row.category as string] ?? 0) + 1;
+      return acc;
+    }, {});
+  }
+
+  const total = Object.values(counts).reduce((sum, value) => sum + value, 0);
+
+  const channels: CommunityChannel[] = [
+    { key: "all", label: "All posts", count: total },
+    ...COMMUNITY_CATEGORIES.map((item) => ({
+      key: item.key,
+      label: item.label,
+      count: counts[item.key] ?? 0,
+    })),
+  ];
+
+  const activeChannel =
+    channels.find((channel) => channel.key === category) ?? channels[0];
+
+  const messages: CommunityMessage[] = posts.map((post) => ({
+    id: post.id,
+    title: post.title,
+    excerpt: truncate(post.body, 200),
+    category: post.category,
+    categoryLabel: communityCategoryLabel(post.category),
+    votes: post.vote_count,
+    comments: post.comment_count,
+    time: formatRelative(post.created_at),
+    tags: post.tags ?? [],
+    author: {
+      name: post.profiles?.full_name || post.profiles?.username || "SYNTRIX member",
+      username: post.profiles?.username ?? "",
+      avatarUrl: post.profiles?.avatar_url ?? null,
+    },
+  }));
+
+  const activeMembers: CommunityMember[] = members.map((member) => ({
+    username: member.username,
+    name: member.full_name || member.username,
+    avatarUrl: member.avatar_url ?? null,
+  }));
+
+  const newPostHref = session ? "/community/new" : "/login?next=/community/new";
 
   return (
     <>
-      <PageHeader
-        title="Community"
-        description="Questions, project showcases and research discussions."
-        actions={
-          <Button asChild>
-            <Link href={session ? "/community/new" : "/login?next=/community/new"}>
-              <Plus className="h-4 w-4" />
-              New post
-            </Link>
-          </Button>
-        }
-      />
-      <Container className="py-8">
-        {!supabase ? (
-          <ConfigNotice service="Supabase database" />
-        ) : (
-          <div className="grid gap-8 lg:grid-cols-[1fr_260px]">
-            <div>
-              <TabNav
-                label="Filter by category"
-                className="mb-5"
-                items={[
-                  { href: "/community", label: "All", active: !category },
-                  ...COMMUNITY_CATEGORIES.map((item) => ({
-                    href: `/community?category=${item.key}`,
-                    label: item.label,
-                    active: category === item.key,
-                  })),
-                ]}
-              />
-
-              {posts.length === 0 ? (
-                <EmptyState
-                  icon={MessageSquare}
-                  title="No posts in this category yet"
-                  description="Start the conversation: ask a question, share a project or propose a collaboration."
-                  action={
-                    <Button asChild>
-                      <Link href="/community/new">Create the first post</Link>
-                    </Button>
-                  }
-                />
-              ) : (
-                <ul className="divide-y divide-slate-100 overflow-hidden rounded-xl border border-slate-200 bg-white">
-                  {posts.map((post) => (
-                    <li key={post.id} className="p-4 transition-colors hover:bg-slate-50 sm:p-5">
-                      <div className="flex items-start gap-3">
-                        <div className="flex w-10 shrink-0 flex-col items-center rounded-md bg-slate-50 py-2">
-                          <span className="text-sm font-semibold text-slate-900">
-                            {post.vote_count}
-                          </span>
-                          <span className="text-[10px] uppercase text-slate-400">votes</span>
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <Badge variant="muted">
-                              {communityCategoryLabel(post.category)}
-                            </Badge>
-                            <span className="text-xs text-slate-400">
-                              {formatRelative(post.created_at)}
-                            </span>
-                          </div>
-                          <h2 className="mt-1.5 text-[15px] font-semibold leading-snug text-slate-900">
-                            <Link href={`/community/${post.id}`} className="hover:text-emerald-700">
-                              {post.title}
-                            </Link>
-                          </h2>
-                          <p className="mt-1 text-sm leading-6 text-slate-600">
-                            {truncate(post.body, 180)}
-                          </p>
-                          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
-                            <span className="inline-flex items-center gap-1.5">
-                              <Avatar className="h-5 w-5">
-                                <AvatarImage src={post.profiles?.avatar_url ?? undefined} alt="" />
-                                <AvatarFallback className="text-[9px]">
-                                  {getInitials(post.profiles?.full_name ?? post.profiles?.username ?? "SY")}
-                                </AvatarFallback>
-                              </Avatar>
-                              {post.profiles?.full_name || post.profiles?.username}
-                            </span>
-                            <span className="inline-flex items-center gap-1">
-                              <MessageSquare className="h-3.5 w-3.5" />
-                              {post.comment_count} comments
-                            </span>
-                            {post.tags.slice(0, 3).map((tag) => (
-                              <span key={tag} className="text-slate-400">
-                                #{tag}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            <aside className="space-y-6">
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
-                <h2 className="text-sm font-semibold text-slate-900">Sort</h2>
-                <div className="mt-3 flex flex-col gap-1.5">
-                  <Link
-                    href={category ? `/community?category=${category}&sort=latest` : "/community?sort=latest"}
-                    className={cn(
-                      "rounded-md px-3 py-1.5 text-sm",
-                      sort === "latest"
-                        ? "bg-emerald-50 font-medium text-emerald-800"
-                        : "text-slate-600 hover:bg-slate-50"
-                    )}
-                  >
-                    Latest
-                  </Link>
-                  <Link
-                    href={category ? `/community?category=${category}&sort=top` : "/community?sort=top"}
-                    className={cn(
-                      "rounded-md px-3 py-1.5 text-sm",
-                      sort === "top"
-                        ? "bg-emerald-50 font-medium text-emerald-800"
-                        : "text-slate-600 hover:bg-slate-50"
-                    )}
-                  >
-                    Most upvoted
-                  </Link>
-                </div>
-              </div>
-
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5">
-                <h2 className="text-sm font-semibold text-emerald-900">
-                  Community guidelines
-                </h2>
-                <ul className="mt-2 space-y-1.5 text-xs leading-5 text-emerald-800">
-                  <li>Ask specific questions with context.</li>
-                  <li>Cite data sources and code you share.</li>
-                  <li>Never post personal or confidential data.</li>
-                  <li>Give constructive feedback, not just answers.</li>
-                  <li>Report content that breaks the rules.</li>
-                </ul>
-              </div>
-
-              <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-card">
-                <h2 className="text-sm font-semibold text-slate-900">Looking for collaborators?</h2>
-                <p className="mt-2 text-xs leading-5 text-slate-600">
-                  Use the Collaboration category to find project partners by skill,
-                  location or research interest.
-                </p>
-                <Button asChild size="sm" className="mt-3">
-                  <Link href="/community/new">Post a collaboration request</Link>
-                </Button>
-              </div>
-            </aside>
+      <div className="page-header">
+        <Container className="flex flex-wrap items-end justify-between gap-2 py-4 sm:py-6">
+          <div>
+            <p className="eyebrow">Community</p>
+            <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-900">
+              Community discussions
+            </h1>
+            <p className="mt-1 hidden text-sm leading-6 text-slate-600 sm:block">
+              Questions, project showcases and research conversations — organised by
+              channel.
+            </p>
           </div>
-        )}
-      </Container>
+          <p className="text-xs text-slate-500">
+            {total} post{total === 1 ? "" : "s"} · {activeMembers.length} active members
+          </p>
+        </Container>
+      </div>
+
+      {!supabase ? (
+        <Container className="py-8">
+          <ConfigNotice service="Supabase database" />
+        </Container>
+      ) : (
+        <CommunityShell
+          channels={channels}
+          messages={messages}
+          activeChannel={activeChannel}
+          activeChannelKey={activeChannel.key}
+          members={activeMembers}
+          signedIn={Boolean(session)}
+          newPostHref={newPostHref}
+        />
+      )}
     </>
   );
 }

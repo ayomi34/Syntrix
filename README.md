@@ -173,8 +173,10 @@ green-grey neutral ramp for text, borders and surfaces.
 * **Surfaces.** White cards, hairline borders, a soft shadow on rest and a
   lift + green border on hover.
 * **Navigation.** A slim white header with a green active underline, an inline
-  search field on wide screens and a slide-down panel on phones. Phones also
-  get a fixed bottom tab bar (`src/components/layout/mobile-tab-bar.tsx`).
+  search field on wide screens and a slide-down panel on phones. There is no
+  fixed bottom tab bar: pages own their little navigation. In the account area
+  the sidebar folds into an expandable "Workspace" menu on phones
+  (`src/components/dashboard/mobile-workspace-nav.tsx`).
 * **Discovery pages.** A sticky filter rail on desktop
   (`src/components/datasets/dataset-filters.tsx`) that becomes a bottom sheet
   on phones, plus Kaggle-style underline tabs for status and level filters.
