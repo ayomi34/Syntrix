@@ -51,7 +51,7 @@ dependency as "not configured" — it never fakes data.
 | Projects | `/projects`, `/projects/[slug]`, `/projects/new` | Portfolio projects with tags, repo/demo links, public/private |
 | People | `/people`, `/people/[username]` | Directory filters (country/state/skill), public profiles, follow system, achievements |
 | Organisations | `/organisations`, `/organisations/[slug]`, `/organisations/new` | 9 categories, verification workflow (pending → verified), verified badge semantics |
-| Dashboard | `/dashboard/*` | Overview stats, profile editor, my datasets/competitions/projects/learning, settings |
+| Dashboard | `/dashboard/*` | Overview (welcome, profile readiness, KPI strip, active learning, activity, reputation — no inbox panel), profile editor, my datasets/competitions/projects/learning, settings |
 | Admin | `/admin/*` | Analytics, user role management, organisation verification, dataset moderation, competition oversight, report queue, announcements — all audit-logged |
 | AI assistant | `/ai` | OpenRouter integration via server proxy, per-user daily quota, honest unconfigured state |
 | Certificates | `/certificates/[code]` | Public verification pages, print-to-PDF |

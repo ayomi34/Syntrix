@@ -26,12 +26,6 @@ export default async function AiLabDatasetsPage({
 
   return (
     <div className="space-y-4">
-      <div>
-        <h2 className="text-lg font-semibold text-slate-900">Datasets</h2>
-        <p className="text-sm text-slate-600">
-          Everything in the AI Lab runs on these files. They are stored privately and only your account can read them.
-        </p>
-      </div>
       <DatasetManager repository={repository ?? []} initialRepositoryId={searchParams.import ?? ""} />
     </div>
   );

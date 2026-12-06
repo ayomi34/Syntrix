@@ -35,31 +35,20 @@ export function AccountUserCard({
       {/* Dark-green dotted identity band — desktop */}
       <div className="relative hidden h-12 bg-emerald-950 bg-green-dots lg:block" />
 
-      {/* Mobile: slim single-row identity strip */}
-      <div className="flex items-center gap-3 p-3 lg:hidden">
-        <Avatar className="h-10 w-10 shrink-0">
-          <AvatarImage src={profile.avatar_url ?? undefined} alt="" />
-          <AvatarFallback className="text-xs">
-            {getInitials(profile.full_name || profile.username)}
-          </AvatarFallback>
-        </Avatar>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-slate-900">
-            {profile.full_name || profile.username}
-          </p>
-          <p className="truncate text-xs text-slate-500">
-            @{profile.username}
-            {location ? ` · ${location}` : ""}
-          </p>
-        </div>
+      {/* Mobile: one quiet meta line. The page heading already greets the
+          member by name, so this strip only carries points and unread mail. */}
+      <div className="flex items-center justify-between gap-3 px-3.5 py-2 lg:hidden">
+        <p className="truncate text-xs text-slate-500">
+          {location ? `${location} · ` : ""}@{profile.username}
+        </p>
         <div className="flex shrink-0 items-center gap-2">
           <Badge variant="default">{formatNumber(profile.points)} pts</Badge>
           {unread && unread > 0 ? (
             <Link
               href="/notifications"
-              className="rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold text-white"
+              className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-semibold text-white"
             >
-              {unread}
+              {unread} new
             </Link>
           ) : null}
         </div>
