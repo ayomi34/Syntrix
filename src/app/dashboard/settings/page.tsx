@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { KeyRound, ShieldCheck, UserRound } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { AccountHeader } from "@/components/dashboard/account-header";
-import { AccountPanel } from "@/components/dashboard/account-panel";
+import {
+  ArrowUpRight,
+  CheckCircle2,
+  ChevronRight,
+  KeyRound,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { requireSession } from "@/lib/auth";
 import { formatDate, formatNumber } from "@/lib/format";
+import { getInitials } from "@/lib/utils";
 import { ChangePasswordForm } from "./change-password-form";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -15,31 +21,42 @@ export const dynamic = "force-dynamic";
 const ROLE_LABELS: Record<string, string> = {
   user: "Member",
   instructor: "Instructor",
-  competition_organiser: "Competition organiser",
-  dataset_moderator: "Dataset moderator",
-  community_moderator: "Community moderator",
-  admin: "Administrator",
-  super_admin: "Super administrator",
+  competition_organiser: "Organiser",
+  dataset_moderator: "Moderator",
+  community_moderator: "Moderator",
+  admin: "Admin",
+  super_admin: "Super admin",
 };
 
-function SettingRow({
-  label,
-  hint,
+function Section({
+  title,
+  icon,
   children,
 }: {
-  label: string;
-  hint?: string;
+  title: string;
+  icon: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-1 border-b border-slate-100 py-3.5 last:border-b-0 last:pb-0 first:pt-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
-      <div className="min-w-0">
-        <p className="text-sm font-medium text-slate-900">{label}</p>
-        {hint ? (
-          <p className="mt-0.5 text-xs leading-5 text-slate-500">{hint}</p>
-        ) : null}
+    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-card">
+      <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3 sm:px-5">
+        <span className="text-emerald-600">{icon}</span>
+        <h2 className="text-[13px] font-semibold uppercase tracking-[0.1em] text-slate-500">
+          {title}
+        </h2>
       </div>
-      <div className="shrink-0 text-sm text-slate-700 sm:text-right">{children}</div>
+      {children}
+    </section>
+  );
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center justify-between gap-4 px-4 py-3 sm:px-5">
+      <dt className="shrink-0 text-[13px] text-slate-500">{label}</dt>
+      <dd className="min-w-0 truncate text-right text-[13px] font-medium text-slate-900">
+        {children}
+      </dd>
     </div>
   );
 }
@@ -47,84 +64,83 @@ function SettingRow({
 export default async function SettingsPage() {
   const session = await requireSession();
   const profile = session.profile;
+  const roleLabel = ROLE_LABELS[profile.role] ?? profile.role.replace(/_/g, " ");
 
   return (
-    <div className="space-y-5 sm:space-y-6">
-      <AccountHeader
-        eyebrow="Account"
-        title="Settings"
-        description="Your account details, password and data controls."
-      />
-
-      <AccountPanel
-        title="Account details"
-        description="Read only details that identify your account on SYNTRIX."
-        icon={<UserRound className="h-4 w-4 text-emerald-600" />}
-      >
-        <SettingRow label="Email" hint="Used to sign in and to receive platform notices.">
-          {session.user.email ?? "None"}
-        </SettingRow>
-        <SettingRow label="Username" hint="Your public handle and profile address.">
-          <span className="font-medium text-slate-900">@{profile.username}</span>
-        </SettingRow>
-        <SettingRow label="Account role" hint="What you are permitted to do on the platform.">
-          <Badge variant="default">
-            {ROLE_LABELS[profile.role] ?? profile.role.replace(/_/g, " ")}
-          </Badge>
-        </SettingRow>
-        <SettingRow label="Verification" hint="Verified members carry a badge across the platform.">
-          {profile.is_verified ? (
-            <Badge variant="info">Verified</Badge>
-          ) : (
-            <span className="text-slate-500">Not verified</span>
-          )}
-        </SettingRow>
-        <SettingRow label="Points" hint="Earned through activity across competitions and the community.">
-          <span className="font-semibold text-emerald-700">
-            {formatNumber(profile.points)}
-          </span>
-        </SettingRow>
-        <SettingRow label="Member since">
-          {formatDate(profile.created_at)}
-        </SettingRow>
-        <SettingRow
-          label="Localisation"
-          hint="SYNTRIX defaults to Nigerian conventions for every member."
-        >
-          {profile.country} · NGN (&#8358;) · DD/MM/YYYY · Africa/Lagos
-        </SettingRow>
-      </AccountPanel>
-
-      <AccountPanel
-        title="Password"
-        description="Use at least 8 characters with a mix of letters and numbers."
-        icon={<KeyRound className="h-4 w-4 text-emerald-600" />}
-      >
-        <ChangePasswordForm />
-      </AccountPanel>
-
-      <AccountPanel
-        title="Data and privacy"
-        description="How SYNTRIX handles your personal information under the Nigeria Data Protection Act 2023."
-        icon={<ShieldCheck className="h-4 w-4 text-emerald-600" />}
-      >
-        <div className="space-y-3 text-sm leading-6 text-slate-600">
-          <p>
-            Your public profile shows only the fields you set on your profile
-            page. Phone numbers and email addresses are stored separately and are
-            never published or returned by public endpoints.
-          </p>
-          <p>
-            To request a data export or account deletion, use the contact route in
-            the{" "}
-            <Link href="/privacy" className="font-medium text-emerald-700 hover:underline">
-              privacy policy
-            </Link>
-            . Deletion is irreversible and removes your submissions from public
-            view.
-          </p>
+    <div className="mx-auto max-w-3xl space-y-4 sm:space-y-5">
+      {/* Identity */}
+      <div className="flex items-center gap-3.5 rounded-2xl border border-slate-200 bg-white p-4 shadow-card sm:p-5">
+        <Avatar className="h-12 w-12 shrink-0">
+          <AvatarImage src={profile.avatar_url ?? undefined} alt="" />
+          <AvatarFallback className="text-sm">
+            {getInitials(profile.full_name || profile.username)}
+          </AvatarFallback>
+        </Avatar>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center gap-1.5">
+            <p className="truncate text-[15px] font-semibold text-slate-900">
+              {profile.full_name || profile.username}
+            </p>
+            {profile.is_verified ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" aria-label="Verified" />
+            ) : null}
+          </div>
+          <p className="truncate text-xs text-slate-500">@{profile.username}</p>
         </div>
-      </AccountPanel>
+        <span className="hidden shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800 sm:inline-flex">
+          <Sparkles className="h-3 w-3" />
+          {formatNumber(profile.points)} pts
+        </span>
+      </div>
+
+      {/* Account */}
+      <Section title="Account" icon={<ShieldCheck className="h-4 w-4" />}>
+        <dl className="divide-y divide-slate-100">
+          <Row label="Email">{session.user.email ?? "—"}</Row>
+          <Row label="Username">@{profile.username}</Row>
+          <Row label="Role">
+            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+              {roleLabel}
+            </span>
+          </Row>
+          <Row label="Member since">{formatDate(profile.created_at)}</Row>
+          <Row label="Region">
+            {profile.country} · NGN (&#8358;) · Africa/Lagos
+          </Row>
+        </dl>
+        <Link
+          href="/dashboard/profile"
+          className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-[13px] font-medium text-emerald-700 transition-colors hover:bg-emerald-50/50 sm:px-5"
+        >
+          Edit public profile
+          <ChevronRight className="h-4 w-4" />
+        </Link>
+      </Section>
+
+      {/* Password */}
+      <Section title="Password" icon={<KeyRound className="h-4 w-4" />}>
+        <div className="p-4 sm:p-5">
+          <ChangePasswordForm />
+        </div>
+      </Section>
+
+      {/* Privacy */}
+      <Section title="Privacy" icon={<ShieldCheck className="h-4 w-4" />}>
+        <Link
+          href="/privacy"
+          className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5 text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-50 sm:px-5"
+        >
+          Privacy policy · NDPA 2023
+          <ArrowUpRight className="h-4 w-4 text-slate-400" />
+        </Link>
+        <Link
+          href="/privacy"
+          className="flex items-center justify-between px-4 py-3.5 text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-50 sm:px-5"
+        >
+          Request data export or deletion
+          <ArrowUpRight className="h-4 w-4 text-slate-400" />
+        </Link>
+      </Section>
     </div>
   );
 }
