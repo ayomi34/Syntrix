@@ -31,7 +31,6 @@ export default async function MyProjectsPage() {
   return (
     <div className="space-y-5 sm:space-y-6">
       <AccountHeader
-        eyebrow="Your work"
         title="My projects"
         description="Portfolio projects demonstrate your skills to recruiters, collaborators and the wider community."
         actions={
