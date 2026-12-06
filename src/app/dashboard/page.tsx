@@ -378,7 +378,7 @@ export default async function DashboardPage() {
                   <li key={item.id}>
                     <Link
                       href={item.href}
-                      className="flex items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-slate-50"
+                      className="flex min-w-0 items-center justify-between gap-3 rounded-lg px-2 py-2.5 transition-colors hover:bg-slate-50"
                     >
                       <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
                         <Badge

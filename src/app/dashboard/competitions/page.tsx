@@ -230,7 +230,7 @@ export default async function MyCompetitionsPage() {
               <li key={`${comp.slug}-${index}`}>
                 <Link
                   href={`/competitions/${comp.slug}`}
-                  className="group flex items-center justify-between gap-3 rounded-lg border border-slate-200 px-4 py-3 transition-colors hover:border-emerald-300 hover:bg-emerald-50"
+                  className="group flex min-w-0 items-center justify-between gap-3 rounded-lg border border-slate-200 px-3 py-3 transition-colors hover:border-emerald-300 hover:bg-emerald-50 sm:px-4"
                 >
                   <span className="truncate text-sm font-medium text-slate-900 group-hover:text-emerald-800">
                     {comp.title}
