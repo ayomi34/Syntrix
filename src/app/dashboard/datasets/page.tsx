@@ -55,7 +55,6 @@ export default async function MyDatasetsPage() {
   return (
     <div className="space-y-5 sm:space-y-6">
       <AccountHeader
-        eyebrow="Your work"
         title="My datasets"
         description="Everything you have uploaded, with moderation status, file size and real download counts."
         actions={

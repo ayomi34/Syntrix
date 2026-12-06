@@ -160,7 +160,6 @@ export default async function MyLearningPage() {
   return (
     <div className="space-y-5 sm:space-y-6">
       <AccountHeader
-        eyebrow="Your work"
         title="My learning"
         description="Every number here is calculated from your own enrolment, lesson and assessment records."
         actions={

@@ -82,7 +82,6 @@ export default async function MyCompetitionsPage() {
   return (
     <div className="space-y-5 sm:space-y-6">
       <AccountHeader
-        eyebrow="Your work"
         title="My competitions"
         description="Your submissions, scores and team participations. Every result is scored by the platform's own evaluation engine."
         actions={

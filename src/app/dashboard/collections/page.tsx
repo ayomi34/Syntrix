@@ -38,7 +38,6 @@ export default async function CollectionsPage() {
     return (
       <div className="space-y-5 sm:space-y-6">
         <AccountHeader
-          eyebrow="Your work"
           title="Collections"
           description="Group datasets by thesis, competition or research question and keep them together on your account."
         />
@@ -101,7 +100,6 @@ export default async function CollectionsPage() {
   return (
     <div className="space-y-5 sm:space-y-6">
       <AccountHeader
-        eyebrow="Your work"
         title="Collections"
         description="Group datasets by thesis, competition or research question and keep them together on your account."
         actions={
