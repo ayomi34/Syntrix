@@ -1,173 +1,74 @@
 /**
- * Wordmarks for the data sources on the landing page.
+ * Logos for the data sources shown on the landing page.
  *
- * Rather than borrowing agency crests, each publisher is set as a typographic
- * wordmark — the way a masthead or a logo band works. The mark is the
- * publisher's own name, arranged with the weight, casing, tracking and
- * lettering treatment that suits it, plus a rule or accent drawn from the
- * brand palette.
- *
- * Styles:
- *  - `bold`   tight, heavy sentence case (World Bank, UNICEF)
- *  - `track`  small caps with wide tracking (WHO, DHS)
- *  - `stack`  two-line stacked lockup for long institutional names
- *  - `mono`   condensed uppercase for abbreviations (NBS, CBN, NERC)
+ * The marks live as image files in `public/sources` so the band can show the
+ * agencies' real crests. Publisher names arrive from the database as free
+ * text, so each one is matched to a logo by keyword and anything unmatched
+ * simply drops out of the band rather than rendering a blank slot.
  */
 
-export type WordmarkStyle = "bold" | "track" | "stack" | "mono";
-
-export type SourceWordmark = {
-  /** Name as it should be set, line by line. */
-  lines: string[];
-  style: WordmarkStyle;
-  /** Full publisher name for the accessible label. */
+export type SourceLogo = {
+  /** Logo file name in `public/sources` (without extension). */
+  key: string;
+  /** Full publisher name, for the accessible label. */
   full: string;
-  /** Official site, used for the link target. */
-  domain: string;
-  /** Optional short qualifier printed under the mark. */
-  note?: string;
+  /** Text baked into the logo, used for the image width calculation. */
+  alt: string;
 };
 
-const MARKS: Record<string, Omit<SourceWordmark, "full">> = {
-  "National Bureau of Statistics (NBS)": {
-    lines: ["NBS"],
-    style: "mono",
-    domain: "nigerianstat.gov.ng",
-    note: "Statistics",
+const LOGOS: { key: string; match: string[]; alt: string }[] = [
+  {
+    key: "nbs",
+    match: ["national bureau of statistics", "nbs"],
+    alt: "National Bureau of Statistics",
   },
-  "Central Bank of Nigeria (CBN)": {
-    lines: ["CBN"],
-    style: "mono",
-    domain: "cbn.gov.ng",
-    note: "Central Bank",
+  {
+    key: "cbn",
+    match: ["central bank of nigeria", "cbn"],
+    alt: "Central Bank of Nigeria",
   },
-  "National Population Commission (NPC)": {
-    lines: ["NPC"],
-    style: "mono",
-    domain: "nationalpopulation.gov.ng",
-    note: "Population",
+  {
+    key: "npc",
+    match: ["national population commission", "npc"],
+    alt: "National Population Commission",
   },
-  "Nigerian Meteorological Agency (NiMet)": {
-    lines: ["NiMet"],
-    style: "bold",
-    domain: "nimet.gov.ng",
-    note: "Meteorology",
+  {
+    key: "nimet",
+    match: ["meteorological", "nimet"],
+    alt: "Nigerian Meteorological Agency",
   },
-  "Federal Ministry of Agriculture and Food Security": {
-    lines: ["Agriculture", "& Food Security"],
-    style: "stack",
-    domain: "fmard.gov.ng",
-    note: "Federal Ministry",
+  { key: "fao", match: ["food and agriculture organization", "fao"], alt: "FAO" },
+  { key: "jamb", match: ["joint admissions", "jamb"], alt: "JAMB" },
+  {
+    key: "waec",
+    match: ["west african examinations", "waec"],
+    alt: "West African Examinations Council",
   },
-  "Tertiary Education Trust Fund (TETFund)": {
-    lines: ["TETFund"],
-    style: "bold",
-    domain: "tetfund.gov.ng",
-    note: "Education Trust",
-  },
-  "Universal Basic Education Commission (UBEC)": {
-    lines: ["UBEC"],
-    style: "mono",
-    domain: "ubec.gov.ng",
-    note: "Basic Education",
-  },
-  "Nigerian Communications Commission (NCC)": {
-    lines: ["NCC"],
-    style: "mono",
-    domain: "ncc.gov.ng",
-    note: "Communications",
-  },
-  "Nigerian Electricity Regulatory Commission (NERC)": {
-    lines: ["NERC"],
-    style: "mono",
-    domain: "nerc.gov.ng",
-    note: "Electricity",
-  },
-  "Federal Road Safety Corps (FRSC)": {
-    lines: ["FRSC"],
-    style: "mono",
-    domain: "frsc.gov.ng",
-    note: "Road Safety",
-  },
-  "Nigerian Upstream Petroleum Regulatory Commission (NUPRC)": {
-    lines: ["NUPRC"],
-    style: "mono",
-    domain: "nuprc.gov.ng",
-    note: "Petroleum",
-  },
-  "National Emergency Management Agency (NEMA)": {
-    lines: ["NEMA"],
-    style: "mono",
-    domain: "nema.gov.ng",
-    note: "Emergency",
-  },
-  "World Bank": {
-    lines: ["World Bank"],
-    style: "bold",
-    domain: "worldbank.org",
-  },
-  UNICEF: { lines: ["UNICEF"], style: "bold", domain: "unicef.org" },
-  "World Health Organization (WHO)": {
-    lines: ["WHO"],
-    style: "track",
-    domain: "who.int",
-    note: "Health",
-  },
-  "Demographic and Health Surveys (DHS) Program": {
-    lines: ["DHS", "Program"],
-    style: "track",
-    domain: "dhsprogram.com",
-  },
-  "Food and Agriculture Organization (FAO)": {
-    lines: ["FAO"],
-    style: "track",
-    domain: "fao.org",
-    note: "Food & Agriculture",
-  },
-};
+  { key: "frsc", match: ["road safety", "frsc"], alt: "Federal Road Safety Corps" },
+  { key: "unicef", match: ["unicef"], alt: "UNICEF" },
+  { key: "worldbank", match: ["world bank"], alt: "World Bank" },
+];
 
-const STOPWORDS = new Set(["of", "and", "the", "for", "in", "on"]);
+/** Every logo the band can show, in the order it appears. */
+export const SOURCE_LOGOS: SourceLogo[] = LOGOS.map((logo) => ({
+  key: logo.key,
+  full: logo.alt,
+  alt: logo.alt,
+}));
 
-/**
- * Initials for a publisher we have no wordmark for: the first letter of each
- * significant word. "Federal Ministry of Health" → "FMH".
- */
-export function sourceInitials(name: string): string {
-  const words = name
-    .replace(/\([^)]*\)/g, " ")
-    .split(/[^A-Za-z0-9]+/)
-    .filter(Boolean)
-    .filter((word) => !STOPWORDS.has(word.toLowerCase()));
-
-  if (words.length === 0) {
-    const compact = name.replace(/[^A-Za-z0-9]/g, "");
-    return compact ? compact.slice(0, 3).toUpperCase() : "•";
+/** Map a publisher name to its logo key, or null when we have no mark. */
+export function sourceLogoKey(name: string): string | null {
+  const needle = name.toLowerCase();
+  for (const logo of LOGOS) {
+    if (logo.match.some((token) => needle.includes(token))) return logo.key;
   }
-  if (words.length === 1) return words[0].slice(0, 3).toUpperCase();
-  return words
-    .slice(0, 4)
-    .map((word) => word[0].toUpperCase())
-    .join("");
+  return null;
 }
 
-/**
- * Resolve a publisher name to its wordmark. Unknown names are set in the
- * monogram style with derived initials, so a new source never leaves a gap in
- * the band — it just gets a plainer mark until someone gives it a real one.
- */
-export function sourceWordmark(name: string): SourceWordmark {
-  const known = MARKS[name];
-  if (known) return { ...known, full: name };
-
-  return {
-    lines: [sourceInitials(name)],
-    style: "mono",
-    full: name,
-    domain: "",
-  };
-}
-
-/** Everything the band can show, in a stable order. */
-export function knownWordmarks(): string[] {
-  return Object.keys(MARKS);
+/** Resolve a publisher name to its logo, or null when we have no mark. */
+export function sourceLogo(name: string): SourceLogo | null {
+  const key = sourceLogoKey(name);
+  if (!key) return null;
+  const logo = LOGOS.find((entry) => entry.key === key)!;
+  return { key, full: name, alt: logo.alt };
 }
