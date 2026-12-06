@@ -34,3 +34,6 @@ python/.venv/
 # workspace
 .vscode/
 .idea/
+
+# Scratch design previews
+wordmark-preview.png

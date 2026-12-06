@@ -1,109 +1,136 @@
 /**
- * Brand marks for the data sources shown on the landing page.
+ * Wordmarks for the data sources on the landing page.
  *
- * Each publisher gets a short wordmark (what fits in a logo band) and a
- * monogram (what fills the tile next to it). Names that arrive from the
- * database are free text, so anything unmapped falls back to initials derived
- * from the name rather than breaking the row.
+ * Rather than borrowing agency crests, each publisher is set as a typographic
+ * wordmark — the way a masthead or a logo band works. The mark is the
+ * publisher's own name, arranged with the weight, casing, tracking and
+ * lettering treatment that suits it, plus a rule or accent drawn from the
+ * brand palette.
+ *
+ * Styles:
+ *  - `bold`   tight, heavy sentence case (World Bank, UNICEF)
+ *  - `track`  small caps with wide tracking (WHO, DHS)
+ *  - `stack`  two-line stacked lockup for long institutional names
+ *  - `mono`   condensed uppercase for abbreviations (NBS, CBN, NERC)
  */
 
-export type SourceMark = {
-  /** 1–3 character monogram for the tile. */
-  glyph: string;
-  /** Short wordmark shown beside the tile. */
-  name: string;
-  /** Full publisher name, for the accessible label. */
+export type WordmarkStyle = "bold" | "track" | "stack" | "mono";
+
+export type SourceWordmark = {
+  /** Name as it should be set, line by line. */
+  lines: string[];
+  style: WordmarkStyle;
+  /** Full publisher name for the accessible label. */
   full: string;
-  /** Official site, used as the link target. */
+  /** Official site, used for the link target. */
   domain: string;
+  /** Optional short qualifier printed under the mark. */
+  note?: string;
 };
 
-const MARKS: Record<string, Omit<SourceMark, "full">> = {
+const MARKS: Record<string, Omit<SourceWordmark, "full">> = {
   "National Bureau of Statistics (NBS)": {
-    glyph: "NBS",
-    name: "NBS",
+    lines: ["NBS"],
+    style: "mono",
     domain: "nigerianstat.gov.ng",
+    note: "Statistics",
   },
   "Central Bank of Nigeria (CBN)": {
-    glyph: "CBN",
-    name: "CBN",
+    lines: ["CBN"],
+    style: "mono",
     domain: "cbn.gov.ng",
+    note: "Central Bank",
   },
   "National Population Commission (NPC)": {
-    glyph: "NPC",
-    name: "NPC",
+    lines: ["NPC"],
+    style: "mono",
     domain: "nationalpopulation.gov.ng",
+    note: "Population",
   },
   "Nigerian Meteorological Agency (NiMet)": {
-    glyph: "NM",
-    name: "NiMet",
+    lines: ["NiMet"],
+    style: "bold",
     domain: "nimet.gov.ng",
+    note: "Meteorology",
   },
   "Federal Ministry of Agriculture and Food Security": {
-    glyph: "FMA",
-    name: "Agriculture",
+    lines: ["Agriculture", "& Food Security"],
+    style: "stack",
     domain: "fmard.gov.ng",
+    note: "Federal Ministry",
   },
   "Tertiary Education Trust Fund (TETFund)": {
-    glyph: "TET",
-    name: "TETFund",
+    lines: ["TETFund"],
+    style: "bold",
     domain: "tetfund.gov.ng",
+    note: "Education Trust",
   },
   "Universal Basic Education Commission (UBEC)": {
-    glyph: "UBEC",
-    name: "UBEC",
+    lines: ["UBEC"],
+    style: "mono",
     domain: "ubec.gov.ng",
+    note: "Basic Education",
   },
   "Nigerian Communications Commission (NCC)": {
-    glyph: "NCC",
-    name: "NCC",
+    lines: ["NCC"],
+    style: "mono",
     domain: "ncc.gov.ng",
+    note: "Communications",
   },
   "Nigerian Electricity Regulatory Commission (NERC)": {
-    glyph: "NERC",
-    name: "NERC",
+    lines: ["NERC"],
+    style: "mono",
     domain: "nerc.gov.ng",
+    note: "Electricity",
   },
   "Federal Road Safety Corps (FRSC)": {
-    glyph: "FRSC",
-    name: "FRSC",
+    lines: ["FRSC"],
+    style: "mono",
     domain: "frsc.gov.ng",
+    note: "Road Safety",
   },
   "Nigerian Upstream Petroleum Regulatory Commission (NUPRC)": {
-    glyph: "NP",
-    name: "NUPRC",
+    lines: ["NUPRC"],
+    style: "mono",
     domain: "nuprc.gov.ng",
+    note: "Petroleum",
   },
   "National Emergency Management Agency (NEMA)": {
-    glyph: "NEMA",
-    name: "NEMA",
+    lines: ["NEMA"],
+    style: "mono",
     domain: "nema.gov.ng",
+    note: "Emergency",
   },
-  "World Bank": { glyph: "WB", name: "World Bank", domain: "worldbank.org" },
-  UNICEF: { glyph: "UN", name: "UNICEF", domain: "unicef.org" },
+  "World Bank": {
+    lines: ["World Bank"],
+    style: "bold",
+    domain: "worldbank.org",
+  },
+  UNICEF: { lines: ["UNICEF"], style: "bold", domain: "unicef.org" },
   "World Health Organization (WHO)": {
-    glyph: "WHO",
-    name: "WHO",
+    lines: ["WHO"],
+    style: "track",
     domain: "who.int",
+    note: "Health",
   },
   "Demographic and Health Surveys (DHS) Program": {
-    glyph: "DHS",
-    name: "DHS",
+    lines: ["DHS", "Program"],
+    style: "track",
     domain: "dhsprogram.com",
   },
   "Food and Agriculture Organization (FAO)": {
-    glyph: "FAO",
-    name: "FAO",
+    lines: ["FAO"],
+    style: "track",
     domain: "fao.org",
+    note: "Food & Agriculture",
   },
 };
 
-/** Words that carry no identity in an acronym. */
 const STOPWORDS = new Set(["of", "and", "the", "for", "in", "on"]);
 
 /**
- * Initials for a publisher we have no mark for: the first letter of each
- * significant word, longest form first. "Federal Ministry of Health" → "FMH".
+ * Initials for a publisher we have no wordmark for: the first letter of each
+ * significant word. "Federal Ministry of Health" → "FMH".
  */
 export function sourceInitials(name: string): string {
   const words = name
@@ -123,15 +150,24 @@ export function sourceInitials(name: string): string {
     .join("");
 }
 
-/** Resolve a publisher name to its mark, falling back to derived initials. */
-export function sourceMark(name: string): SourceMark {
+/**
+ * Resolve a publisher name to its wordmark. Unknown names are set in the
+ * monogram style with derived initials, so a new source never leaves a gap in
+ * the band — it just gets a plainer mark until someone gives it a real one.
+ */
+export function sourceWordmark(name: string): SourceWordmark {
   const known = MARKS[name];
   if (known) return { ...known, full: name };
 
   return {
-    glyph: sourceInitials(name),
-    name,
+    lines: [sourceInitials(name)],
+    style: "mono",
     full: name,
     domain: "",
   };
+}
+
+/** Everything the band can show, in a stable order. */
+export function knownWordmarks(): string[] {
+  return Object.keys(MARKS);
 }
