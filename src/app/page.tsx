@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Hero, type HeroActivityItem } from "@/components/landing/hero";
 import { SectionHeading } from "@/components/landing/section-heading";
 import { SourceMarquee } from "@/components/landing/source-marquee";
+import { LiveEconomy } from "@/components/landing/live-economy";
+import { getNigeriaSnapshot } from "@/lib/live-data";
 import {
   DatasetShowcase,
   type ShowcaseDataset,
@@ -200,6 +202,10 @@ export default async function HomePage() {
     })),
   ];
 
+  // Live macro indicators. Failure here only removes the band — it never
+  // blocks the rest of the landing page.
+  const snapshot = await getNigeriaSnapshot();
+
   const statTiles = [
     { value: stats.datasets.toLocaleString("en-NG"), label: "Curated datasets" },
     { value: stats.competitions.toLocaleString("en-NG"), label: "Open competitions" },
@@ -214,6 +220,9 @@ export default async function HomePage() {
 
       {/* ── Sources ────────────────────────────────────────────────────── */}
       <SourceMarquee sources={marqueeSources} label="Data sources" />
+
+      {/* ── Live Nigerian indicators ───────────────────────────────────── */}
+      <LiveEconomy metrics={snapshot} />
 
       <section className="border-b border-slate-200 bg-white">
         <Container>
