@@ -81,7 +81,7 @@ export default async function MyDatasetsPage() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+          <div className="grid grid-cols-1 gap-2.5 min-[420px]:grid-cols-3 sm:gap-3">
             <AccountStat
               label="Published"
               value={formatNumber(published)}

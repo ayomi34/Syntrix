@@ -23,10 +23,10 @@ export function AccountStat({
   const body = (
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <span className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">
+        <span className="block text-[11px] font-semibold uppercase leading-tight tracking-[0.08em] text-slate-400 sm:tracking-[0.12em]">
           {label}
         </span>
-        <div className="mt-1.5 text-2xl font-semibold tracking-tight text-slate-900">
+        <div className="mt-1 text-xl font-semibold tracking-tight text-slate-900 sm:mt-1.5 sm:text-2xl">
           {value}
         </div>
         {hint ? (

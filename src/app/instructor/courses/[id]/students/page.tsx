@@ -112,7 +112,7 @@ export default async function CourseStudentsPage({ params }: { params: { id: str
       ) : (
         <>
           {/* Desktop table */}
-          <div className="hidden overflow-hidden rounded-xl border border-slate-200 bg-white shadow-card md:block">
+          <div className="hidden overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-card md:block">
             <table className="w-full text-sm">
               <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                 <tr>

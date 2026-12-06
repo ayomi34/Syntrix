@@ -182,7 +182,14 @@ green-grey neutral ramp for text, borders and surfaces.
   on phones, plus Kaggle-style underline tabs for status and level filters.
 * **Responsive rules.** 44px minimum touch targets, horizontally scrollable
   tab and chip rows, tables that scroll instead of overflowing, and safe-area
-  padding for notched phones.
+  padding for notched phones. Below 640px the small desktop type scale is
+  lifted (10px → 11.5px, 11px → 12.5px, 13px → 14px) so nothing needs a
+  pinch-zoom, long tokens wrap, and media is capped at the card width — no page
+  can render wider than the phone viewport.
+* **Footers.** The full marketing directory renders on the landing page only;
+  other public pages close with the slim legal bar
+  (`src/components/layout/slim-footer.tsx`) and the signed-in area keeps its
+  own `AccountFooter`.
 
 ### 10.1 Landing page — Kaggle structure, SYNTRIX content
 

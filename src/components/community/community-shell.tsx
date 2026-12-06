@@ -349,10 +349,10 @@ export function CommunityShell({
                             </span>
                           </div>
 
-                          <p className="mt-0.5 text-[14px] font-semibold leading-snug text-slate-900 group-hover:text-emerald-700">
+                          <p className="mt-0.5 break-words text-[14px] font-semibold leading-snug text-slate-900 group-hover:text-emerald-700">
                             {message.title}
                           </p>
-                          <p className="mt-0.5 line-clamp-2 text-[13px] leading-5 text-slate-600">
+                          <p className="mt-0.5 line-clamp-2 break-words text-[13px] leading-5 text-slate-600">
                             {message.excerpt}
                           </p>
 
